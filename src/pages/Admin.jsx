@@ -9,7 +9,7 @@ import ErrorState from '../components/ErrorState'
 export default function Admin() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('overview')
+  const [activeTab, setActiveTab] = useState('sales')
   const [users, setUsers] = useState([])
   const [listings, setListings] = useState([])
   const [purchases, setPurchases] = useState([])
@@ -17,14 +17,38 @@ export default function Admin() {
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [search, setSearch] = useState('')
+  const [lastUpdated, setLastUpdated] = useState(null)
+  const [updateFailed, setUpdateFailed] = useState(false)
 
   useEffect(() => {
     if (profile && !profile.is_admin) navigate('/dashboard')
     if (profile?.is_admin) fetchAll()
   }, [profile])
 
-  async function fetchAll() {
-    setFetchError(false)
+  // Keeps the page current while it's open: a new or changed order refreshes
+  // it right away, and everything else is refreshed every 30 seconds.
+  useEffect(() => {
+    if (!profile?.is_admin) return
+
+    const refresh = () => { if (!document.hidden) fetchAll({ background: true }) }
+    const timer = setInterval(refresh, 30000)
+    document.addEventListener('visibilitychange', refresh)
+    const channel = supabase
+      .channel('admin-purchases')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'purchases' }, refresh)
+      .subscribe()
+
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      supabase.removeChannel(channel)
+    }
+  }, [profile?.is_admin])
+
+  // A failed background refresh keeps the numbers already on screen and says
+  // so, instead of replacing the page with an error.
+  async function fetchAll({ background = false } = {}) {
+    if (!background) setFetchError(false)
     const [usersRes, listingsRes, purchasesRes, reportsRes] = await Promise.all([
       // Admin is internal-only, so full pagination UI is overkill — but the
       // queries were unbounded, which would get slow (and eventually hit
@@ -37,7 +61,8 @@ export default function Admin() {
     ])
 
     if (usersRes.error || listingsRes.error || purchasesRes.error || reportsRes.error) {
-      setFetchError(true)
+      if (background) setUpdateFailed(true)
+      else setFetchError(true)
       setLoading(false)
       return
     }
@@ -57,6 +82,9 @@ export default function Admin() {
     setListings(listingsData)
     setPurchases(purchasesData)
     setReports(reportsData)
+    setLastUpdated(new Date())
+    setUpdateFailed(false)
+    setFetchError(false)
 
     setLoading(false)
   }
@@ -139,7 +167,7 @@ export default function Admin() {
     <div className="page-body">
       <SiteNav active="admin" />
       <div style={{ padding: '4rem 5%' }}>
-        <ErrorState message="We couldn't load the admin dashboard right now." onRetry={fetchAll} dark />
+        <ErrorState message="We couldn't load the admin dashboard right now." onRetry={() => fetchAll()} dark />
       </div>
     </div>
   )
@@ -165,6 +193,13 @@ export default function Admin() {
   const verifiedSellers = users.filter(u => u.verified)
   const totalRevenue = completedPurchases.reduce((sum, p) => sum + Number(p.amount_platform), 0)
   const totalSales = completedPurchases.length
+  const now = new Date()
+  const revenueThisMonth = completedPurchases
+    .filter(p => {
+      const d = new Date(p.created_at)
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+    })
+    .reduce((sum, p) => sum + Number(p.amount_platform), 0)
   const stats = {
     totalUsers: users.length,
     totalListings: listings.length,
@@ -191,6 +226,13 @@ export default function Admin() {
         <div className="section-label">Admin</div>
         <h1>Admin <em>Dashboard</em></h1>
         <p>Manage users, listings, and platform revenue.</p>
+        {lastUpdated && (
+          <p role="status" style={{ fontSize: '.8rem', marginTop: '6px' }}>
+            {updateFailed
+              ? `⚠️ Couldn't refresh. Showing numbers from ${lastUpdated.toLocaleTimeString()}.`
+              : `● Live · updated ${lastUpdated.toLocaleTimeString()}`}
+          </p>
+        )}
       </div>
 
       <div className="dash-body">
@@ -215,7 +257,7 @@ export default function Admin() {
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
             <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Platform Revenue</div>
             <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '0 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>${stats.totalRevenue.toFixed(2)}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>your cut after payouts</div>
+            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>${revenueThisMonth.toFixed(2)} this month · before Stripe fees</div>
           </div>
         </div>
 
@@ -384,9 +426,9 @@ export default function Admin() {
             ) : completedPurchases.map(purchase => (
               <div key={purchase.id} className="cpc-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{purchase.listings?.title}</div>
+                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{purchase.listings?.title || purchase.listing_title}</div>
                   <div className="muted" style={{ fontSize: '.8rem' }}>
-                    Buyer: {purchase.profiles?.full_name} · {new Date(purchase.created_at).toLocaleDateString()}{purchase.quantity > 1 && ` · ${purchase.quantity} copies`}
+                    Buyer: {purchase.profiles?.full_name || purchase.guest_email || 'Guest'} · {new Date(purchase.created_at).toLocaleDateString()}{purchase.quantity > 1 && ` · ${purchase.quantity} copies`}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
