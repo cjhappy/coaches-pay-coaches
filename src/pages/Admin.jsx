@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
+import AdminTraffic from '../components/AdminTraffic'
 
 export default function Admin() {
   const { user, profile, signOut } = useAuth()
@@ -301,10 +302,11 @@ export default function Admin() {
         />
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px', marginBottom: '1.5rem', width: 'fit-content' }}>
+        <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px', marginBottom: '1.5rem', width: 'fit-content', maxWidth: '100%', flexWrap: 'wrap' }}>
           <button onClick={() => setActiveTab('users')} style={tabStyle('users')}>Users ({filteredUsers.length})</button>
           <button onClick={() => setActiveTab('listings')} style={tabStyle('listings')}>Listings ({filteredListings.length})</button>
           <button onClick={() => setActiveTab('sales')} style={tabStyle('sales')}>Sales ({completedPurchases.length})</button>
+          <button onClick={() => setActiveTab('traffic')} style={tabStyle('traffic')}>Traffic</button>
           <button onClick={() => setActiveTab('moderation')} style={{ ...tabStyle('moderation'), position: 'relative' }}>
             Moderation ({pendingReports.length})
             {pendingReports.length > 0 && activeTab !== 'moderation' && (
@@ -312,6 +314,8 @@ export default function Admin() {
             )}
           </button>
         </div>
+
+        {activeTab === 'traffic' && <AdminTraffic />}
 
         {/* Users Tab */}
         {activeTab === 'users' && (

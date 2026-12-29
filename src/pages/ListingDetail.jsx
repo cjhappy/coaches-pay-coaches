@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { track } from '../lib/track'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
@@ -109,6 +110,7 @@ export default function ListingDetail() {
       .single()
     if (!error) {
       setListing(data)
+      track('listing_view', data.id)
       fetchRelated(data)
     }
 
@@ -186,6 +188,8 @@ export default function ListingDetail() {
       })
       const data = await res.json()
       if (data.error) throw new Error(data.error)
+      // Give tracking a moment, but never hold up checkout for it
+      await Promise.race([track('checkout_start', listing.id), new Promise(r => setTimeout(r, 600))])
       window.location.href = data.url
     } catch (err) {
       const msg = err.message || ''
@@ -206,6 +210,7 @@ export default function ListingDetail() {
   }
 
   async function handleDownload() {
+    if (listing.price === 0) track('free_download', listing.id)
     const { data, error } = await supabase.storage
       .from('listings-files')
       .createSignedUrl(listing.file_url, 300)

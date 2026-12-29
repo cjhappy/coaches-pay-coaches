@@ -12,7 +12,7 @@ export default function Privacy() {
         <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: 'clamp(32px, 5vw, 52px)', textTransform: 'uppercase', marginBottom: '8px' }}>
           Privacy <em style={{ color: 'var(--navy)', background: 'var(--yellow)', fontStyle: 'normal', padding: '0 10px' }}>Policy</em>
         </h1>
-        <p className="muted" style={{ fontSize: '.9rem', marginBottom: '3rem' }}>Last updated: May 2025</p>
+        <p className="muted" style={{ fontSize: '.9rem', marginBottom: '3rem' }}>Last updated: December 2026</p>
 
         {[
           {
@@ -29,7 +29,7 @@ export default function Privacy() {
           },
           {
             title: '4. Cookies and Tracking',
-            body: 'We use cookies and similar technologies to keep you logged in and remember your preferences. We do not use third-party advertising cookies or tracking pixels. You can control cookies through your browser settings, but disabling them may affect your ability to use the Platform.'
+            body: 'We use cookies and similar technologies to keep you logged in and remember your preferences. We also count visits to the Platform using a random visit number saved in your browser, the listings you open, and the website that sent you here. We store these counts ourselves, without your name, email, or IP address. We do not use third-party advertising cookies or tracking pixels. You can control cookies through your browser settings, but disabling them may affect your ability to use the Platform.'
           },
           {
             title: '5. Data Security',
