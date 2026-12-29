@@ -13,7 +13,7 @@ const supabaseAuth = createClient(
   process.env.VITE_SUPABASE_ANON_KEY
 )
 
-const PLATFORM_PERCENT = 0.135
+const PLATFORM_PERCENT = 0.12
 const TRANSACTION_FEE = 0.99
 const ALLOWED_ORIGIN = process.env.SITE_URL || 'https://coachespaycoaches.org'
 
