@@ -5,46 +5,64 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_KEY
 )
 
-const ALLOWED_ORIGIN = process.env.SITE_URL || 'https://coachespaycoaches.org'
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+// Used only to verify the caller's identity from their access token.
+const supabaseAuth = createClient(
+  process.env.VITE_SUPABASE_URL,
+  process.env.VITE_SUPABASE_ANON_KEY
+)
 
-// Links any past guest purchases made with this email to the new account,
-// so "create a free account with this same email and it'll show up in
-// your library" (promised in the guest purchase confirmation email) is
-// actually true.
+const ALLOWED_ORIGIN = process.env.SITE_URL || 'https://coachespaycoaches.org'
+
+// Links past guest purchases to the logged-in account with the same email.
 //
-// Safe to run right after signup, before the email is confirmed: the new
-// account can't actually be logged into until Supabase's own email
-// confirmation link is clicked, so nobody can claim purchases made to an
-// inbox they don't control — by the time they can log in, they've already
-// proven they own that inbox.
+// The account and email come only from the verified login token, never from
+// the request body. Otherwise anyone could move another buyer's guest
+// purchases into their own library just by knowing that buyer's email.
 exports.handler = async (event) => {
   const headers = {
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Content-Type': 'application/json'
   }
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: '' }
 
+  const unauthorized = { statusCode: 401, headers, body: JSON.stringify({ error: 'Not authenticated' }) }
+
   try {
-    const { newUserId, email } = JSON.parse(event.body)
-    if (!newUserId || !UUID_RE.test(newUserId) || !email) {
-      return { statusCode: 200, headers, body: JSON.stringify({ claimed: 0 }) }
-    }
+    const authHeader = event.headers.authorization || event.headers.Authorization
+    const token = authHeader?.replace('Bearer ', '')
+    if (!token) return unauthorized
+
+    const { data: { user } = {}, error: authError } = await supabaseAuth.auth.getUser(token)
+    if (authError || !user?.email || !user.email_confirmed_at) return unauthorized
+
+    // Case-insensitive lookup, then an exact comparison here, so characters
+    // the lookup treats as wildcards can never match someone else's email.
+    const email = user.email.toLowerCase()
+    const { data: candidates, error: lookupError } = await supabaseAdmin
+      .from('purchases')
+      .select('id, guest_email')
+      .is('buyer_id', null)
+      .ilike('guest_email', email)
+    if (lookupError) throw lookupError
+
+    const ids = (candidates || [])
+      .filter(p => p.guest_email?.toLowerCase() === email)
+      .map(p => p.id)
+    if (ids.length === 0) return { statusCode: 200, headers, body: JSON.stringify({ claimed: 0 }) }
 
     const { data, error } = await supabaseAdmin
       .from('purchases')
-      .update({ buyer_id: newUserId })
+      .update({ buyer_id: user.id })
+      .in('id', ids)
       .is('buyer_id', null)
-      .eq('guest_email', email)
       .select('id')
-
     if (error) throw error
 
     return { statusCode: 200, headers, body: JSON.stringify({ claimed: (data || []).length }) }
   } catch (err) {
     console.error('Guest purchase claim failed:', err.message)
-    return { statusCode: 200, headers, body: JSON.stringify({ claimed: 0 }) }
+    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Could not link guest purchases' }) }
   }
 }

@@ -14,7 +14,29 @@ export default function Purchases() {
   const [error, setError] = useState(null)
   const justPurchased = searchParams.get('success') === 'true'
 
-  useEffect(() => { fetchPurchases() }, [])
+  useEffect(() => {
+    fetchPurchases()
+    claimGuestPurchases()
+  }, [])
+
+  // Links anything bought as a guest with this account's email, then reloads
+  // the list if something was added. The server reads the account and email
+  // from the login token.
+  async function claimGuestPurchases() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) return
+      const res = await fetch('/.netlify/functions/claim-guest-purchases', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${session.access_token}` }
+      })
+      if (!res.ok) return
+      const { claimed } = await res.json()
+      if (claimed > 0) fetchPurchases()
+    } catch (err) {
+      console.error('Guest purchase claim failed:', err.message)
+    }
+  }
 
   async function fetchPurchases() {
     const { data, error } = await supabase
