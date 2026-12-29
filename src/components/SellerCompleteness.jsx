@@ -17,7 +17,7 @@ export default function SellerCompleteness({ profile, listings, onConnectStripe 
       cta: 'Write Bio',
     },
     {
-      label: 'Stripe connected',
+      label: 'Stripe connected (needed for paid listings to show)',
       done: !!profile?.stripe_account_id,
       action: () => onConnectStripe ? onConnectStripe() : navigate('/seller'),
       cta: 'Connect Stripe',

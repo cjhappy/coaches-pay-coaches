@@ -141,6 +141,9 @@ export default function AuthForm({ onSuccess }) {
                   <span>List & sell my materials</span>
                 </button>
               </div>
+              {roles.seller && (
+                <p style={{ color: 'var(--muted)', fontSize: '.78rem', marginTop: '.5rem' }}>To sell, you'll connect a Stripe account. Paid listings show on the marketplace once that's done.</p>
+              )}
               {roles.buyer && roles.seller && (
                 <p style={{ color: 'var(--green)', fontSize: '.78rem', marginTop: '.5rem' }}>✓ You'll be able to both buy and sell</p>
               )}

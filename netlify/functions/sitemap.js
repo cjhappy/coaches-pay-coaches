@@ -32,11 +32,11 @@ exports.handler = async () => {
   try {
     const { data: listings } = await supabaseAdmin
       .from('listings')
-      .select('id, updated_at, created_at')
+      .select('id, updated_at, created_at, price, profiles(stripe_charges_enabled)')
       .order('created_at', { ascending: false })
       .limit(5000)
 
-    listingUrls = (listings || []).map(l => ({
+    listingUrls = (listings || []).filter(l => l.price === 0 || l.profiles?.stripe_charges_enabled).map(l => ({
       loc: `/listing/${l.id}`,
       lastmod: (l.updated_at || l.created_at)?.slice(0, 10),
       changefreq: 'weekly',

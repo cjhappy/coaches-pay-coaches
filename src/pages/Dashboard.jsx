@@ -23,7 +23,7 @@ function OnboardingGuide({ role }) {
   ]
 
   const sellerSteps = [
-    { icon: '🏦', title: 'Connect Stripe', desc: 'Go to My Store and connect your Stripe account to receive payouts.', action: () => navigate('/seller'), cta: 'My Store' },
+    { icon: '🏦', title: 'Connect Stripe', desc: 'Paid listings only show on the marketplace once Stripe is connected.', action: () => navigate('/seller'), cta: 'My Store' },
     { icon: '📤', title: 'Upload a Resource', desc: 'Create your first listing — add a title, description, file, and price.', action: () => navigate('/seller'), cta: 'Create Listing' },
     { icon: '📣', title: 'Share Your Listing', desc: 'Copy your listing link and share it on social media to drive sales.', action: () => navigate('/marketplace'), cta: 'View Marketplace' },
   ]

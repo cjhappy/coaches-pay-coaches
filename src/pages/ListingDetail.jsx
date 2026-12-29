@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
@@ -103,7 +104,7 @@ export default function ListingDetail() {
     // fetch verified from profiles too
     const { data, error } = await supabase
       .from('listings')
-      .select('*, profiles(full_name, stripe_account_id, avatar_url, verified)')
+      .select('*, profiles(full_name, stripe_charges_enabled, avatar_url, verified)')
       .eq('id', id)
       .single()
     if (!error) {
@@ -141,11 +142,13 @@ export default function ListingDetail() {
   }
 
   async function fetchRelated(currentListing) {
+    const readySellerIds = await getReadySellerIds().catch(() => [])
     const { data } = await supabase
       .from('listings')
       .select('*, profiles(full_name, verified)')
       .eq('sport', currentListing.sport)
       .neq('id', currentListing.id)
+      .or(buyableFilter(readySellerIds))
       .limit(3)
     setRelated(data || [])
   }
@@ -153,7 +156,7 @@ export default function ListingDetail() {
   async function handlePurchase() {
     if (!refundConsent) { setError('Please confirm you have read and agree to the no-refund policy.'); return }
 
-    if (!listing.profiles?.stripe_account_id) {
+    if (!listing.profiles?.stripe_charges_enabled) {
       setError('This seller has not set up payments yet. Please check back later.')
       return
     }
@@ -218,7 +221,7 @@ export default function ListingDetail() {
   if (loading) return <div className="page-body cream-page" style={{ padding: '4rem 5%' }}><span className="muted">Loading...</span></div>
   if (!listing) return <div className="page-body cream-page" style={{ padding: '4rem 5%' }}><span className="muted">Listing not found.</span></div>
 
-  const sellerReady = !!listing.profiles?.stripe_account_id
+  const sellerReady = !!listing.profiles?.stripe_charges_enabled
   const isOwnListing = user?.id === listing.seller_id
   const shareUrl = 'https://coachespaycoaches.org/listing/' + listing.id
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
@@ -367,15 +370,27 @@ export default function ListingDetail() {
               {isOwnListing ? (
                 <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '8px', padding: '1rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
                   This is your listing.
+                  {listing.price > 0 && !sellerReady && (
+                    <div style={{ marginTop: '.75rem', fontWeight: 500 }}>
+                      Buyers can't see it yet. <a href="/seller" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>Connect Stripe</a> to put it on the marketplace.
+                    </div>
+                  )}
                 </div>
               ) : listing.price === 0 ? (
                 <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center' }} onClick={handleDownload}>
                   Download Free
                 </button>
               ) : !sellerReady ? (
+                <>
+                {hasPurchased && (
+                  <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }} onClick={handleDownload}>
+                    Download Again
+                  </button>
+                )}
                 <div style={{ background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.3)', borderRadius: '8px', padding: '1rem', color: '#b91c1c', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
-                  Seller has not set up payments yet.
+                  This resource isn't available to buy yet.
                 </div>
+                </>
               ) : (
                 <>
                   {hasPurchased && (

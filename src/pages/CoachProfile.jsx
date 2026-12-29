@@ -101,7 +101,7 @@ export default function CoachProfile() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const [coach, setCoach] = useState(null)
-  const [listings, setListings] = useState([])
+  const [allListings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [followerCount, setFollowerCount] = useState(0)
   const [followingCount, setFollowingCount] = useState(0)
@@ -127,6 +127,9 @@ export default function CoachProfile() {
     }
     fetchReviews()
   }, [id])
+
+  // Only the coach sees their own paid listings before Stripe is ready
+  const listings = allListings.filter(l => l.price === 0 || coach?.stripe_charges_enabled || user?.id === id)
 
   async function fetchCoach() {
     setFetchError(false)

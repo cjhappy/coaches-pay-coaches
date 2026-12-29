@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
@@ -20,7 +21,9 @@ export default function Marketplace() {
   const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
-  const [sport, setSport] = useState('All')
+  const [searchParams] = useSearchParams()
+  const sportParam = searchParams.get('sport')
+  const [sport, setSport] = useState(SPORTS.includes(sportParam) ? sportParam : 'All')
   const [category, setCategory] = useState('All')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -67,14 +70,27 @@ export default function Marketplace() {
     setFetchError(false)
     const requestId = ++requestIdRef.current
 
+    let readySellerIds
+    try {
+      readySellerIds = await getReadySellerIds()
+    } catch {
+      if (requestId !== requestIdRef.current) return
+      setLoading(false)
+      setLoadingMore(false)
+      setFetchError(true)
+      return
+    }
+
     let query = supabase
       .from('listings')
       .select('*, profiles(full_name, avatar_url)', { count: 'exact' })
+      .or(buyableFilter(readySellerIds))
 
     if (sport !== 'All') query = query.eq('sport', sport)
     if (category !== 'All') query = query.eq('category', category)
     if (search.trim()) {
-      const term = search.trim().replace(/[%_]/g, '')
+      // Commas, quotes and parentheses would break the filter
+      const term = search.trim().replace(/[%_*,()"\\]/g, ' ').trim()
       query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
     }
     if (showFollowing) query = query.in('seller_id', followingIds)

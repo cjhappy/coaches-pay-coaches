@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import { supabase } from '../lib/supabase'
+import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import FeaturedResources from '../components/FeaturedResources'
 
 /* ── Hand-drawn "whiteboard play" doodles ──
    The brand guide's signature motif: chalk-style arrows, circles, and X's,
@@ -38,10 +40,14 @@ export default function Home() {
   const [activeSports, setActiveSports] = useState([])
 
   useEffect(() => {
-    supabase.from('listings').select('sport').then(({ data }) => {
-      if (!data) return
-      setActiveSports([...new Set(data.map(l => l.sport).filter(Boolean))])
-    })
+    // Sports with at least one listing a visitor can actually get, most first
+    async function loadSports() {
+      const { data } = await supabase.from('listings').select('sport').or(buyableFilter(await getReadySellerIds()))
+      const counts = {}
+      for (const { sport } of data || []) if (sport) counts[sport] = (counts[sport] || 0) + 1
+      setActiveSports(Object.keys(counts).sort((a, b) => counts[b] - counts[a]))
+    }
+    loadSports().catch(err => console.error('Could not load sports:', err.message))
   }, [])
 
   return (
@@ -141,6 +147,8 @@ export default function Home() {
         </div>
       </div>
 
+      <FeaturedResources />
+
       {/* WHY WE STARTED */}
       <section style={{ padding: '90px 5%', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
         <div className="section-label section-label-on-cream">Why We Started</div>
@@ -190,14 +198,10 @@ export default function Home() {
         <div className="section-label section-label-on-cream">Browse by Sport</div>
         <h2 className="section-title">Every sport. <em className="underline-scribble">Every level.</em></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '10px', marginTop: '48px' }}>
-          {[
-            { name: 'Basketball' }, { name: 'Soccer' }, { name: 'Football' }, { name: 'Baseball' },
-            { name: 'Hockey' }, { name: 'Volleyball' }, { name: 'Lacrosse' }, { name: 'Tennis' },
-            { name: 'Wrestling' }, { name: 'Golf' }, { name: 'Track & Field' }, { name: 'Swimming' },
-          ].filter(sport => activeSports.includes(sport.name)).map(sport => (
-            <div key={sport.name} className="sport-card" onClick={() => navigate('/marketplace')}>
-              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '15px', textTransform: 'uppercase', letterSpacing: '.3px' }}>{sport.name}</div>
-            </div>
+          {activeSports.map(sport => (
+            <button type="button" key={sport} className="sport-card" onClick={() => navigate('/marketplace?sport=' + encodeURIComponent(sport))}>
+              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '15px', textTransform: 'uppercase', letterSpacing: '.3px' }}>{sport}</div>
+            </button>
           ))}
         </div>
         <div style={{ textAlign: 'center', marginTop: '2rem' }}>

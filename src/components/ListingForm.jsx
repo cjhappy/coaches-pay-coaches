@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { sellerEarnings } from '../lib/buyable'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/imageCompress'
 
@@ -13,7 +14,7 @@ const FILE_MAX_MB = 100
 const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'sh', 'app', 'msi', 'scr', 'com', 'vbs', 'js', 'jar', 'apk', 'dmg']
 
 export default function ListingForm({ listing, onSave, onCancel }) {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const [title, setTitle] = useState(listing?.title || '')
   const [description, setDescription] = useState(listing?.description || '')
   const [price, setPrice] = useState(listing?.price ?? '')
@@ -141,6 +142,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
 
   const priceNum = parseFloat(price)
   const priceInvalid = priceNum > 0 && priceNum < 3
+  const willBeHidden = priceNum >= 3 && !profile?.stripe_charges_enabled
 
   return (
     <div className="cpc-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
@@ -197,7 +199,14 @@ export default function ListingForm({ listing, onSave, onCancel }) {
               </p>
             ) : (
               <p style={{ color: 'var(--muted-on-cream)', fontSize: '.78rem', marginTop: '4px' }}>
-                Enter $0 for a free listing, or $3.00 minimum for paid.
+                {priceNum >= 3
+                  ? <><strong style={{ color: 'var(--navy)' }}>You'll earn ${sellerEarnings(priceNum).toFixed(2)}</strong> per sale after our 12% + $0.99 fee.</>
+                  : 'Enter $0 for a free listing, or $3.00 minimum for paid.'}
+              </p>
+            )}
+            {willBeHidden && (
+              <p role="status" style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '8px', padding: '.6rem .75rem', color: 'var(--navy)', fontSize: '.8rem', marginTop: '8px', lineHeight: 1.5 }}>
+                <strong>This won't show on the marketplace until you connect Stripe.</strong> You can still save it now.
               </p>
             )}
           </div>

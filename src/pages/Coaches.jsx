@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { buyableFilter } from '../lib/buyable'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
@@ -41,6 +42,7 @@ export default function Coaches() {
         .from('listings')
         .select('id, sport, price')
         .eq('seller_id', seller.id)
+        .or(buyableFilter(seller.stripe_charges_enabled ? [seller.id] : []))
 
       const { count: followerCount } = await supabase
         .from('followers')
@@ -55,6 +57,8 @@ export default function Coaches() {
       return { ...seller, listings: listings || [], sports, avgPrice, followerCount: followerCount || 0 }
     }))
 
+    // Coaches with something to offer first, otherwise newest first
+    coachesWithStats.sort((a, b) => (b.listings.length > 0) - (a.listings.length > 0))
     setCoaches(coachesWithStats)
 
     if (user) {

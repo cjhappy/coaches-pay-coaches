@@ -59,7 +59,7 @@ exports.handler = async (event) => {
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#FDFB54;font-weight:900;">1.</span>
-                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Connect Stripe to get paid</span>
+                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Connect Stripe (your paid listings stay hidden until you do)</span>
                         </td></tr>
                         <tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#FDFB54;font-weight:900;">2.</span>

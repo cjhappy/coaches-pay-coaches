@@ -155,6 +155,9 @@ export default function SellerDashboard() {
       pollProfileUntilReady()
     }
     if (searchParams.get('stripe') === 'refresh') setStripeStatus('refresh')
+    // Our saved status can be out of date, and it now decides whether paid
+    // listings show, so check with Stripe whenever it says "not ready".
+    if (!searchParams.get('stripe') && profile?.stripe_account_id && !profile.stripe_charges_enabled) handleManualStripeRefresh()
   }, [])
 
   async function refreshProfile() {
@@ -285,6 +288,8 @@ export default function SellerDashboard() {
   const stripeConnected = !!profile?.stripe_account_id
   const stripeFullyActive = stripeConnected && profile?.stripe_charges_enabled && profile?.stripe_payouts_enabled
   const stripeIncomplete = stripeConnected && !stripeFullyActive
+  const canSell = !!profile?.stripe_charges_enabled
+  const hiddenCount = canSell ? 0 : listings.filter(l => l.price > 0).length
   const totalEarnings = sales.reduce((sum, s) => sum + Number(s.amount_seller), 0)
   const totalRevenue = sales.reduce((sum, s) => sum + Number(s.amount_total), 0)
 
@@ -303,8 +308,12 @@ export default function SellerDashboard() {
         {!stripeConnected && (
           <div className="cpc-card" style={{ padding: '1.5rem', marginBottom: '2rem', borderColor: 'var(--navy)', background: 'var(--yellow-dim)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <div>
-              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>Connect Stripe to Get Paid</div>
-              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.88rem' }}>Connect a Stripe account before buyers can purchase your listings.</p>
+              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>
+                {hiddenCount > 0
+                  ? `${hiddenCount} paid listing${hiddenCount > 1 ? 's are' : ' is'} hidden. Connect Stripe to show ${hiddenCount > 1 ? 'them' : 'it'}.`
+                  : 'Connect Stripe to sell your resources'}
+              </div>
+              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.88rem' }}>Paid listings only show on the marketplace after you connect Stripe, which is how you get paid. Free listings show right away.</p>
             </div>
             <button className="btn btn-green" onClick={handleConnectStripe} disabled={stripeLoading}>
               {stripeLoading ? 'Connecting...' : 'Connect Stripe'}
@@ -324,7 +333,9 @@ export default function SellerDashboard() {
                     Your Stripe account isn't fully set up yet.{' '}
                     {!profile?.stripe_charges_enabled && 'Charges are not enabled. '}
                     {!profile?.stripe_payouts_enabled && 'Payouts are not enabled. '}
-                    Complete your Stripe onboarding to start receiving payments.
+                    {hiddenCount > 0
+                      ? `Your ${hiddenCount} paid listing${hiddenCount > 1 ? 's' : ''} will stay hidden from the marketplace until you finish.`
+                      : 'Finish setup to start receiving payments.'}
                   </>
                 )}
               </p>
@@ -429,6 +440,9 @@ export default function SellerDashboard() {
                       <span className="tag">{listing.sport}</span>
                       <span className="tag">{listing.category}</span>
                     </div>
+                    {listing.price > 0 && !canSell && (
+                      <p style={{ color: '#8a5a09', fontSize: '.8rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect Stripe</p>
+                    )}
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
