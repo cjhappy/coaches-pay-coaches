@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 
@@ -29,7 +30,7 @@ export default function Admin() {
       // queries were unbounded, which would get slow (and eventually hit
       // Supabase's default row cap) as the platform grows. Bounding each to
       // the most recent 1000 rows keeps this fast without adding UI.
-      supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(1000),
+      supabase.from('profiles').select(PROFILE_COLUMNS).order('created_at', { ascending: false }).limit(1000),
       supabase.from('listings').select('*, profiles(full_name)').order('created_at', { ascending: false }).limit(1000),
       supabase.from('purchases').select('*, listings(title, price), profiles!purchases_buyer_id_fkey(full_name)').order('created_at', { ascending: false }).limit(1000),
       supabase.from('reports').select('*, reporter:profiles!reports_reporter_id_fkey(full_name), reported:profiles!reports_reported_user_id_fkey(full_name)').order('created_at', { ascending: false }).limit(1000)
@@ -41,7 +42,13 @@ export default function Admin() {
       return
     }
 
-    const usersData = usersRes.data || []
+    // Emails come from an admin-only database function. If it fails, the
+    // rest of the page still loads, just without emails.
+    const { data: emailRows, error: emailError } = await supabase.rpc('admin_user_emails')
+    if (emailError) console.error('Could not load user emails:', emailError.message)
+    const emailById = new Map((emailRows || []).map(r => [r.id, r.email]))
+
+    const usersData = (usersRes.data || []).map(u => ({ ...u, email: emailById.get(u.id) }))
     const listingsData = listingsRes.data || []
     const purchasesData = purchasesRes.data || []
     const reportsData = reportsRes.data || []

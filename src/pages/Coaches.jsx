@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
@@ -29,7 +30,7 @@ export default function Coaches() {
     setFetchError(false)
     const { data: sellers, error } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .in('role', ['seller', 'both'])
       .order('created_at', { ascending: false })
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import ListingForm from '../components/ListingForm'
 import Avatar from '../components/Avatar'
 import SellerCompleteness from '../components/SellerCompleteness'
@@ -159,7 +160,7 @@ export default function SellerDashboard() {
   async function refreshProfile() {
     const { data, error } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', profile.id)
       .single()
     if (!error && data) setProfile(data)

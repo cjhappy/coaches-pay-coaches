@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import StarRating from '../components/StarRating'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
@@ -131,7 +132,7 @@ export default function CoachProfile() {
     setFetchError(false)
     const { data: coachData, error } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', id)
       .single()
     if (error) { setLoading(false); setFetchError(true); return }
