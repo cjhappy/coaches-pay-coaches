@@ -142,7 +142,7 @@ export default function Coaches() {
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
-          {SPORTS.map(s => (
+          {SPORTS.filter(s => s === 'All' || s === sport || coaches.some(c => c.sports.includes(s))).map(s => (
             <button
               key={s}
               onClick={() => setSport(s)}

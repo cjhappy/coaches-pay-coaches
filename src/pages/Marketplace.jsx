@@ -32,6 +32,25 @@ export default function Marketplace() {
   const [followingIds, setFollowingIds] = useState(null) // null = not loaded yet
   const [fetchError, setFetchError] = useState(false)
   const requestIdRef = useRef(0)
+  const [inUse, setInUse] = useState({ sports: [], categories: [] })
+
+  // Only offer sports and categories that have a listing. The current pick
+  // always stays, so a filter never disappears while it's selected.
+  const sportOptions = SPORTS.filter(s => s === 'All' || s === sport || inUse.sports.includes(s))
+  const categoryOptions = CATEGORIES.filter(c => c === 'All' || c === category || inUse.categories.includes(c))
+
+  useEffect(() => {
+    async function loadFilters() {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('sport, category')
+        .or(buyableFilter(await getReadySellerIds()))
+      if (error) throw error
+      setInUse({ sports: data.map(l => l.sport), categories: data.map(l => l.category) })
+    }
+    // If this fails, show every filter rather than none
+    loadFilters().catch(() => setInUse({ sports: SPORTS, categories: CATEGORIES }))
+  }, [])
 
   // Debounce the search box so we're not firing a query on every keystroke.
   useEffect(() => {
@@ -179,13 +198,13 @@ export default function Marketplace() {
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label className="form-label">Sport</label>
             <select className="form-input" value={sport} onChange={e => setSport(e.target.value)}>
-              {SPORTS.map(s => <option key={s}>{s}</option>)}
+              {sportOptions.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label className="form-label">Category</label>
             <select className="form-input" value={category} onChange={e => setCategory(e.target.value)}>
-              {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+              {categoryOptions.map(c => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div style={{ flex: 1, minWidth: '140px' }}>
@@ -220,7 +239,7 @@ export default function Marketplace() {
 
         {/* Sport pills */}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
-          {SPORTS.map(s => (
+          {sportOptions.map(s => (
             <button
               key={s}
               onClick={() => setSport(s)}
