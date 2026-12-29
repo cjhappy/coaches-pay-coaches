@@ -4,6 +4,16 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 
 // Resend does not throw when it refuses an email — it resolves with
 // { error }. Turn that into a real error so failures are never logged as sent.
+const FROM = 'Coaches Pay Coaches <noreply@coachespaycoaches.org>'
+const esc = (text) => String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const emailButton = (url, label) => `<a href="${esc(url)}" style="display:inline-block;background:#FDFB54;border-radius:8px;padding:12px 28px;font-weight:800;font-size:14px;color:#0D3247;text-decoration:none;">${label}</a>`
+const simpleEmail = (title, body) => `<!DOCTYPE html>
+<html><body style="margin:0;padding:40px 20px;background:#0D3247;font-family:Arial,sans-serif;">
+<div style="max-width:520px;margin:0 auto;background:#123c53;border-radius:16px;padding:36px;">
+<p style="font-weight:800;font-size:14px;color:#ffffff;margin:0 0 24px;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</p>
+<h1 style="font-size:24px;color:#ffffff;margin:0 0 16px;">${title}</h1>${body}
+</div></body></html>`
+
 async function sendEmail(message) {
   const { data, error } = await resend.emails.send(message)
   if (error) throw new Error(`Resend refused email: ${error.message || error.name}`)
@@ -99,6 +109,35 @@ exports.handler = async (event) => {
           path: 'https://coachespaycoaches.org/onboarding-guide.pdf',
           filename: 'CPC-Onboarding-Guide.pdf'
         }]
+      })
+    }
+
+    if (type === 'downloads') {
+      await sendEmail({
+        from: FROM,
+        to: data.to,
+        subject: 'Your download links 📥',
+        html: simpleEmail('Your Download Links', `
+          <p style="color:#a9bdc9;font-size:15px;line-height:1.7;margin:0 0 24px;">Here are new links for everything you bought. They work for 30 days, so save a copy of each file.</p>
+          ${data.items.map(i => `
+          <p style="color:#ffffff;font-size:15px;font-weight:700;margin:0 0 8px;">${esc(i.title)}</p>
+          <p style="margin:0 0 24px;">${emailButton(i.url, 'Download')}</p>`).join('')}
+          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;">Didn't ask for this? You can ignore it.</p>`)
+      })
+    }
+
+    if (type === 'order_alert') {
+      const row = (label, value) => value ? `<p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0 0 6px;"><span style="color:#a9bdc9;">${label}:</span> ${esc(value)}</p>` : ''
+      await sendEmail({
+        from: FROM,
+        to: data.to,
+        subject: data.test ? 'Test: order alerts are working' : `⚠️ Order problem: ${data.listingTitle || 'a purchase'}`,
+        html: data.test
+          ? simpleEmail('Alerts Are Working', '<p style="color:#a9bdc9;font-size:15px;line-height:1.7;margin:0;">This is only a test. You\'ll get an email like this if a buyer pays and their order or download email fails.</p>')
+          : simpleEmail('A Buyer May Not Have Their File', `
+          <p style="color:#a9bdc9;font-size:15px;line-height:1.7;margin:0 0 20px;">Someone paid, but finishing their order failed. Stripe will keep retrying for up to three days. Check with the buyer if they haven't gotten their file.</p>
+          ${row('Resource', data.listingTitle)}${row('Buyer', data.buyerEmail)}${row('Paid', data.amount)}${row('Problem', data.problem)}
+          ${data.paymentId ? `<p style="margin:20px 0 0;">${emailButton('https://dashboard.stripe.com/payments/' + encodeURIComponent(data.paymentId), 'Open in Stripe')}</p>` : ''}`)
       })
     }
 
@@ -372,7 +411,7 @@ exports.handler = async (event) => {
 
                       ${data.isGuest ? `
                       <p style="color:#7a95ae;font-size:12.5px;line-height:1.6;margin:22px 0 0;">
-                        This link works for 30 days. Want it saved somewhere permanent? <a href="https://coachespaycoaches.org/auth" style="color:#FDFB54;text-decoration:none;">Create a free account</a> with this same email and future purchases (and this one) will live in your library.
+                        This link works for 30 days. Lost it later? <a href="https://coachespaycoaches.org/find-order" style="color:#FDFB54;text-decoration:none;">Get a new link</a>. Want it saved somewhere permanent? <a href="https://coachespaycoaches.org/auth" style="color:#FDFB54;text-decoration:none;">Create a free account</a> with this same email and future purchases (and this one) will live in your library.
                       </p>
                       ` : ''}
                     </td>

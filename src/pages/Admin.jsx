@@ -96,10 +96,36 @@ export default function Admin() {
     setListings(prev => prev.filter(l => l.id !== id))
   }
 
+  async function callAdminFunction(name, body) {
+    const { data: { session } } = await supabase.auth.getSession()
+    const res = await fetch(`/.netlify/functions/${name}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+      body: JSON.stringify(body || {}),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'Something went wrong')
+    return data
+  }
+
+  async function sendTestAlert() {
+    try {
+      const { sentTo } = await callAdminFunction('test-alert')
+      alert('Test alert sent to ' + sentTo.join(' and '))
+    } catch (err) {
+      alert('The test alert failed: ' + err.message)
+    }
+  }
+
   async function deleteProfile(id) {
-    if (!confirm('Delete this profile? This cannot be undone and will remove all their data.')) return
-    await supabase.from('profiles').delete().eq('id', id)
-    setUsers(prev => prev.filter(u => u.id !== id))
+    if (!confirm('Delete this account? This removes their login, profile and listings, and cannot be undone.')) return
+    try {
+      await callAdminFunction('admin-delete-user', { userId: id })
+      setUsers(prev => prev.filter(u => u.id !== id))
+      setListings(prev => prev.filter(l => l.seller_id !== id))
+    } catch (err) {
+      alert(err.message)
+    }
   }
 
   async function toggleAdmin(userId, currentValue) {
@@ -182,6 +208,8 @@ export default function Admin() {
   })
 
   const completedPurchases = purchases.filter(p => p.status === 'completed')
+  // Give the email a few minutes before calling it a problem
+  const undelivered = completedPurchases.filter(p => p.delivery_status === 'pending' && Date.now() - new Date(p.created_at) > 5 * 60000)
   const pendingReports = reports.filter(r => r.status === 'pending')
 
   // Derived directly from the live users/listings/purchases state on every
@@ -423,6 +451,10 @@ export default function Admin() {
         {/* Sales Tab */}
         {activeTab === 'sales' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
+            <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '.85rem' }}>
+              <span>{undelivered.length > 0 ? `⚠️ ${undelivered.length} download email${undelivered.length === 1 ? " hasn't" : "s haven't"} gone out` : 'You get an email if an order fails.'}</span>
+              <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '12px' }} onClick={sendTestAlert}>Send Test Alert</button>
+            </div>
             {completedPurchases.length === 0 ? (
               <div className="cpc-card" style={{ padding: '2.5rem', textAlign: 'center' }}>
                 <p className="muted">No completed sales yet.</p>
@@ -434,6 +466,7 @@ export default function Admin() {
                   <div className="muted" style={{ fontSize: '.8rem' }}>
                     Buyer: {purchase.profiles?.full_name || purchase.guest_email || 'Guest'} · {new Date(purchase.created_at).toLocaleDateString()}{purchase.quantity > 1 && ` · ${purchase.quantity} copies`}
                   </div>
+                  {undelivered.includes(purchase) && <div style={{ color: '#b91c1c', fontSize: '.8rem', fontWeight: 700, marginTop: '4px' }}>⚠️ Download email not sent. Contact this buyer.</div>}
                 </div>
                 <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ textAlign: 'right' }}>

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { track } from '../lib/track'
+import { openFile, requestFile } from '../lib/download'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
@@ -210,12 +211,19 @@ export default function ListingDetail() {
   }
 
   async function handleDownload() {
-    if (listing.price === 0) track('free_download', listing.id)
-    const { data, error } = await supabase.storage
-      .from('listings-files')
-      .createSignedUrl(listing.file_url, 300)
-    if (error) setError('Could not generate download link.')
-    else window.open(data.signedUrl, '_blank')
+    setError(null)
+    try {
+      await openFile(async () => {
+        // Free files need no account, so the server hands out the link
+        if (listing.price === 0) return (await requestFile({ listingId: listing.id })).url
+        const { data, error } = await supabase.storage.from('listings-files').createSignedUrl(listing.file_url, 300)
+        if (error) throw error
+        return data.signedUrl
+      })
+      if (listing.price === 0) track('free_download', listing.id)
+    } catch {
+      setError('Could not open the file. Please try again.')
+    }
   }
 
   async function handleSignOut() {

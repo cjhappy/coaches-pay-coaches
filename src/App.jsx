@@ -20,6 +20,7 @@ const Marketplace = lazy(() => import('./pages/Marketplace'))
 const ListingDetail = lazy(() => import('./pages/ListingDetail'))
 const Purchases = lazy(() => import('./pages/Purchases'))
 const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'))
+const FindOrder = lazy(() => import('./pages/FindOrder'))
 const CoachProfile = lazy(() => import('./pages/CoachProfile'))
 const Coaches = lazy(() => import('./pages/Coaches'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
@@ -56,6 +57,7 @@ function App() {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/listing/:id" element={<ListingDetail />} />
           <Route path="/checkout-success" element={<CheckoutSuccess />} />
+          <Route path="/find-order" element={<FindOrder />} />
           <Route path="/coach/:id" element={<CoachProfile />} />
           <Route path="/coaches" element={<Coaches />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

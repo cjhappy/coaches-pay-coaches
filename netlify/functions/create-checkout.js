@@ -113,7 +113,7 @@ exports.handler = async (event) => {
       // with), told to check their email for the download link.
       success_url: isGuest
         ? `${returnUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`
-        : `${returnUrl}/purchases?success=true`,
+        : `${returnUrl}/purchases?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${returnUrl}/listing/${listingId}?cancelled=true`,
       payment_intent_data: {
         application_fee_amount: platformFeeInCents,

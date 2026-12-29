@@ -1,10 +1,36 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
 const { createClient } = require('@supabase/supabase-js')
+const { ADMIN_EMAILS, requestEmail } = require('../lib/email')
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_KEY
 )
+
+// Emails the admins once per order, however many times Stripe retries
+async function alertAdmins(stripeEvent, problem) {
+  const alertId = `alert_${stripeEvent.id}`
+  try {
+    const { data: sent } = await supabase
+      .from('processed_webhook_events').select('id').eq('stripe_event_id', alertId).maybeSingle()
+    if (sent) return
+
+    const session = stripeEvent.data.object
+    const { data: listing } = await supabase
+      .from('listings').select('title').eq('id', session.metadata?.listing_id).maybeSingle()
+    await requestEmail('order_alert', {
+      to: ADMIN_EMAILS,
+      problem,
+      listingTitle: listing?.title,
+      buyerEmail: session.customer_details?.email || session.customer_email,
+      amount: session.amount_total != null ? `$${(session.amount_total / 100).toFixed(2)}` : null,
+      paymentId: session.payment_intent,
+    })
+    await supabase.from('processed_webhook_events').insert({ stripe_event_id: alertId })
+  } catch (err) {
+    console.error(`Could not alert admins about ${stripeEvent.id}:`, err.message)
+  }
+}
 
 exports.handler = async (event) => {
   const sig = event.headers['stripe-signature']
@@ -90,6 +116,8 @@ exports.handler = async (event) => {
         // find its way back to the right purchase row.
         stripe_payment_intent_id: session.payment_intent || null,
         status: 'completed',
+        // Becomes 'sent' once the buyer's email goes out. Admin flags the rest.
+        delivery_status: 'pending',
         // Snapshot of listing at time of purchase
         listing_title: listing?.title || null,
         listing_sport: listing?.sport || null,
@@ -188,6 +216,9 @@ exports.handler = async (event) => {
           if (results?.buyer !== 'sent') {
             throw new Error(`Buyer email not sent for session ${session.id}`)
           }
+          const { error: deliveryError } = await supabase
+            .from('purchases').update({ delivery_status: 'sent' }).eq('stripe_session_id', session.id)
+          if (deliveryError) console.error('Could not save delivery status:', deliveryError.message)
       }
     }
 
@@ -237,7 +268,7 @@ exports.handler = async (event) => {
         }
 
         const disputeAmount = (dispute.amount / 100).toFixed(2)
-        const recipients = [process.env.ADMIN_EMAIL, seller?.email].filter(Boolean)
+        const recipients = [...ADMIN_EMAILS, seller?.email].filter(Boolean)
 
         const siteUrl = process.env.SITE_URL || 'https://coachespaycoaches.org'
         for (const to of recipients) {
@@ -252,7 +283,7 @@ exports.handler = async (event) => {
                 type: 'dispute',
                 data: {
                   to,
-                  isAdmin: to === process.env.ADMIN_EMAIL,
+                  isAdmin: ADMIN_EMAILS.includes(to),
                   sellerName: seller?.full_name || 'Seller',
                   listingTitle: purchase.listing_title || 'a listing',
                   amount: disputeAmount,
@@ -275,6 +306,7 @@ exports.handler = async (event) => {
 
   } catch (err) {
     console.error(`Error processing event ${stripeEvent.id}:`, err.message)
+    if (stripeEvent.type === 'checkout.session.completed') await alertAdmins(stripeEvent, err.message)
     return { statusCode: 500, body: 'Processing failed' }
   }
 

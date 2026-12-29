@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { openFile } from '../lib/download'
 import SiteNav from '../components/SiteNav'
 
 export default function Purchases() {
@@ -10,14 +11,27 @@ export default function Purchases() {
   const [searchParams] = useSearchParams()
   const [purchases, setPurchases] = useState([])
   const [loading, setLoading] = useState(true)
+  const [waiting, setWaiting] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
   const [error, setError] = useState(null)
   const justPurchased = searchParams.get('success') === 'true'
 
   useEffect(() => {
-    fetchPurchases()
+    waitForNewOrder()
     claimGuestPurchases()
   }, [])
+
+  // Right after checkout, the order can take a few seconds to be saved
+  async function waitForNewOrder() {
+    const sessionId = searchParams.get('session_id')
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const orders = await fetchPurchases()
+      if (!sessionId || orders?.some(p => p.stripe_session_id === sessionId)) break
+      setWaiting(true)
+      await new Promise(r => setTimeout(r, 2000))
+    }
+    setWaiting(false)
+  }
 
   // Links anything bought as a guest with this account's email, then reloads
   // the list if something was added. The server reads the account and email
@@ -47,6 +61,7 @@ export default function Purchases() {
       .order('created_at', { ascending: false })
     if (!error) setPurchases(data)
     setLoading(false)
+    return data
   }
 
   // Use live listing data if available, fall back to snapshot
@@ -62,13 +77,14 @@ export default function Purchases() {
     if (!fileUrl) { setError('File is no longer available.'); return }
     setDownloadingId(purchase.id)
     setError(null)
-    const { data, error } = await supabase.storage
-      .from('listings-files')
-      .createSignedUrl(fileUrl, 300)
-    if (error) {
-      setError('Could not generate download link.')
-    } else {
-      window.open(data.signedUrl, '_blank')
+    try {
+      await openFile(async () => {
+        const { data, error } = await supabase.storage.from('listings-files').createSignedUrl(fileUrl, 300)
+        if (error) throw error
+        return data.signedUrl
+      })
+    } catch {
+      setError('Could not open the file. Please try again.')
     }
     setDownloadingId(null)
   }
@@ -91,13 +107,13 @@ export default function Purchases() {
       <div className="dash-body">
         {justPurchased && (
           <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.9rem' }}>
-            ✅ Purchase successful! Your resource is ready to download below.
+            {waiting ? 'Payment received. Adding your resource to your library...' : '✅ Purchase successful! Your resource is ready to download below.'}
           </div>
         )}
 
         {error && <p className="auth-error" style={{ marginBottom: '1rem' }}>{error}</p>}
 
-        {loading ? (
+        {loading || (waiting && purchases.length === 0) ? (
           <p className="muted">Loading...</p>
         ) : purchases.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
