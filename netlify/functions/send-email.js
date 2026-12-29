@@ -2,6 +2,14 @@ const { Resend } = require('resend')
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+// Resend does not throw when it refuses an email — it resolves with
+// { error }. Turn that into a real error so failures are never logged as sent.
+async function sendEmail(message) {
+  const { data, error } = await resend.emails.send(message)
+  if (error) throw new Error(`Resend refused email: ${error.message || error.name}`)
+  return data
+}
+
 // This function is only ever called server-to-server, by our own stripe-webhook
 // function — never directly from the browser. INTERNAL_FUNCTION_SECRET is a
 // shared secret only our own functions know, so a stranger can't call this
@@ -18,7 +26,7 @@ exports.handler = async (event) => {
     const { type, data } = JSON.parse(event.body)
 
     if (type === 'welcome') {
-      await resend.emails.send({
+      await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.sellerEmail,
         subject: 'Welcome to Coaches Pay Coaches — let\'s get you set up 🏆',
@@ -95,7 +103,7 @@ exports.handler = async (event) => {
     }
 
     if (type === 'dispute') {
-      await resend.emails.send({
+      await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.to,
         subject: `⚠️ Payment disputed — "${data.listingTitle}"`,
@@ -164,7 +172,7 @@ exports.handler = async (event) => {
     }
 
     if (type === 'comment') {
-      await resend.emails.send({
+      await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.sellerEmail,
         subject: `New comment on "${data.listingTitle}" 💬`,
@@ -233,9 +241,9 @@ exports.handler = async (event) => {
       // catch before the second resend.emails.send() call ever ran.
       const results = { seller: 'skipped', buyer: 'skipped' }
 
-      // Email to seller
-      try {
-      await resend.emails.send({
+      // Email to seller (skipped when the webhook is only retrying the buyer)
+      if (!data.buyerOnly) try {
+      await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.sellerEmail,
         subject: 'You made a sale! 🏆',
@@ -311,7 +319,7 @@ exports.handler = async (event) => {
 
       // Email to buyer
       try {
-      await resend.emails.send({
+      await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.buyerEmail,
         subject: 'Your purchase is ready! 📥',

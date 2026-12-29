@@ -22,7 +22,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: 'Webhook Error: ' + err.message }
   }
 
-  // 2. Return 200 immediately
+  // 2. Success response. Failures return 500 instead, so Stripe retries.
   const response = { statusCode: 200, body: JSON.stringify({ received: true }) }
 
   // 3. Check for duplicate event
@@ -34,7 +34,7 @@ exports.handler = async (event) => {
 
   if (lookupError) {
     console.error('Idempotency lookup error:', lookupError.message)
-    return response
+    return { statusCode: 500, body: 'Event lookup failed' }
   }
 
   if (existing) {
@@ -42,17 +42,7 @@ exports.handler = async (event) => {
     return response
   }
 
-  // 4. Mark event as processed
-  const { error: insertError } = await supabase
-    .from('processed_webhook_events')
-    .insert({ stripe_event_id: stripeEvent.id })
-
-  if (insertError) {
-    console.error('Failed to record event ID:', insertError.message)
-    return response
-  }
-
-  // 5. Handle events
+  // 4. Handle events
   try {
     if (stripeEvent.type === 'checkout.session.completed') {
       const session = stripeEvent.data.object
@@ -66,13 +56,24 @@ exports.handler = async (event) => {
       const guestName = isGuest ? (session.customer_details?.name || 'Coach') : null
 
       // Fetch listing snapshot before inserting purchase
-      const { data: listing } = await supabase
+      const { data: listing, error: listingError } = await supabase
         .from('listings')
         .select('title, sport, category, thumbnail_url, file_name, file_url')
         .eq('id', listing_id)
-        .single()
+        .maybeSingle()
+      if (listingError) throw new Error(`Listing lookup failed: ${listingError.message}`)
 
-      await supabase.from('purchases').insert({
+      // A retry of this event may find the purchase already saved
+      const { data: priorRows, error: priorError } = await supabase
+        .from('purchases')
+        .select('id')
+        .eq('stripe_session_id', session.id)
+        .limit(1)
+      if (priorError) throw new Error(`Purchase lookup failed: ${priorError.message}`)
+      const alreadySaved = (priorRows || []).length > 0
+
+      if (!alreadySaved) {
+      const { error: purchaseError } = await supabase.from('purchases').insert({
         buyer_id: isGuest ? null : buyer_id,
         guest_email: guestEmail,
         listing_id,
@@ -94,6 +95,8 @@ exports.handler = async (event) => {
         listing_file_name: listing?.file_name || null,
         listing_file_url: listing?.file_url || null,
       })
+      if (purchaseError) throw new Error(`Purchase save failed: ${purchaseError.message}`)
+      }
 
       const { data: seller } = await supabase
         .from('profiles')
@@ -114,7 +117,7 @@ exports.handler = async (event) => {
         buyerName = buyer?.full_name
         buyerEmail = buyer?.email
 
-        if (listing && buyer && seller) {
+        if (!alreadySaved && listing && buyer && seller) {
           // In-app notification for the seller, alongside the email below.
           // Uses the service-role client, so this runs regardless of RLS.
           // (Guest buyers have no profile row to notify from, so this only
@@ -135,19 +138,23 @@ exports.handler = async (event) => {
       // them a direct signed download link good for 30 days.
       let buyerDownloadUrl = null
       if (isGuest && listing?.file_url) {
-        const { data: signed } = await supabase.storage
+        const { data: signed, error: signError } = await supabase.storage
           .from('listings-files')
           .createSignedUrl(listing.file_url, 60 * 60 * 24 * 30)
-        buyerDownloadUrl = signed?.signedUrl || null
+        if (signError || !signed?.signedUrl) {
+          throw new Error(`Download link failed for ${listing.file_url}: ${signError?.message || 'no URL returned'}`)
+        }
+        buyerDownloadUrl = signed.signedUrl
       }
 
-      if (listing && seller && buyerEmail) {
+      if (!listing || !seller || !buyerEmail) {
+        throw new Error(`Cannot email buyer for session ${session.id}: missing ${!listing ? 'listing' : !seller ? 'seller' : 'buyer email'}`)
+      } else {
         // SITE_URL falling back here matters — without it, a missing env
         // var turns this into a fetch to "undefined/.netlify/...", which
         // throws and gets swallowed by the outer catch below with no
         // useful trace of why sale emails stopped going out.
         const siteUrl = process.env.SITE_URL || 'https://coachespaycoaches.org'
-        try {
           const emailRes = await fetch(`${siteUrl}/.netlify/functions/send-email`, {
             method: 'POST',
             headers: {
@@ -166,15 +173,17 @@ exports.handler = async (event) => {
                 amountSeller: parseFloat(amount_seller).toFixed(2),
                 buyerDownloadUrl,
                 isGuest,
+                buyerOnly: alreadySaved,
               }
             })
           })
           if (!emailRes.ok) {
-            console.error('send-email (sale) returned', emailRes.status, await emailRes.text())
+            throw new Error(`send-email (sale) returned ${emailRes.status}: ${await emailRes.text()}`)
           }
-        } catch (emailErr) {
-          console.error('send-email (sale) request failed:', emailErr.message)
-        }
+          const { results } = await emailRes.json()
+          if (results?.buyer !== 'sent') {
+            throw new Error(`Buyer email not sent for session ${session.id}`)
+          }
       }
     }
 
@@ -262,7 +271,14 @@ exports.handler = async (event) => {
 
   } catch (err) {
     console.error(`Error processing event ${stripeEvent.id}:`, err.message)
+    return { statusCode: 500, body: 'Processing failed' }
   }
+
+  // 5. Mark as processed only once everything above worked
+  const { error: insertError } = await supabase
+    .from('processed_webhook_events')
+    .insert({ stripe_event_id: stripeEvent.id })
+  if (insertError) console.error('Failed to record event ID:', insertError.message)
 
   return response
 }
