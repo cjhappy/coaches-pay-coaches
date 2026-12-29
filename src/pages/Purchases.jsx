@@ -121,6 +121,7 @@ export default function Purchases() {
                     <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', color: 'var(--navy)' }}>
                       {getTitle(purchase)}
                     </div>
+                    {purchase.quantity > 1 && <span className="tag">{purchase.quantity} copies</span>}
                     {!purchase.listings && (
                       <span className="muted" style={{ fontSize: '10px', border: '1px solid var(--border-on-cream)', padding: '2px 6px', borderRadius: '100px' }}>Removed</span>
                     )}

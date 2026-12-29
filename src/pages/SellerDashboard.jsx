@@ -463,6 +463,7 @@ export default function SellerDashboard() {
                       <div style={{ display: 'flex', gap: '6px', marginBottom: '4px' }}>
                         <span className="tag">{sale.listings?.sport}</span>
                         <span className="tag">{sale.listings?.category}</span>
+                        {sale.quantity > 1 && <span className="tag">{sale.quantity} copies</span>}
                       </div>
                       <div className="muted" style={{ fontSize: '.78rem' }}>{new Date(sale.created_at).toLocaleDateString()}</div>
                     </div>

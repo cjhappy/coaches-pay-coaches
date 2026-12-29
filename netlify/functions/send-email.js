@@ -276,7 +276,7 @@ exports.handler = async (event) => {
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Resource</span>
-                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}</span>
+                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
                         </td></tr>
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Sale Price</span>
@@ -352,7 +352,7 @@ exports.handler = async (event) => {
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Resource</span>
-                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}</span>
+                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
                         </td></tr>
                         <tr><td style="padding:6px 0;">
                           <span style="color:#7a95ae;font-size:13px;">Amount Paid</span>

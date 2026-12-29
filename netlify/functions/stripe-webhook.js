@@ -48,6 +48,8 @@ exports.handler = async (event) => {
       const session = stripeEvent.data.object
       const { listing_id, buyer_id, seller_id, amount_total, amount_seller, amount_platform, is_guest } = session.metadata
       const isGuest = is_guest === 'true' || !buyer_id
+      // Checkouts started before the quantity option have no quantity
+      const quantity = parseInt(session.metadata.quantity, 10) || 1
 
       // Stripe Checkout always collects an email in payment mode, even for
       // a guest with no account — that's the only contact info we have for
@@ -78,6 +80,7 @@ exports.handler = async (event) => {
         guest_email: guestEmail,
         listing_id,
         seller_id,
+        quantity,
         amount_total: parseFloat(amount_total),
         amount_seller: parseFloat(amount_seller),
         amount_platform: parseFloat(amount_platform),
@@ -169,6 +172,7 @@ exports.handler = async (event) => {
                 buyerEmail,
                 buyerName,
                 listingTitle: listing.title,
+                quantity,
                 amountTotal: parseFloat(amount_total).toFixed(2),
                 amountSeller: parseFloat(amount_seller).toFixed(2),
                 buyerDownloadUrl,

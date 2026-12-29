@@ -74,6 +74,8 @@ function VerifiedBadge() {
   )
 }
 
+const MAX_QUANTITY = 50 // must match create-checkout.js
+
 export default function ListingDetail() {
   const { id } = useParams()
   const { user, profile, signOut } = useAuth()
@@ -88,6 +90,7 @@ export default function ListingDetail() {
   const [hasReviewed, setHasReviewed] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [refundConsent, setRefundConsent] = useState(false)
+  const [quantity, setQuantity] = useState(1)
 
   useEffect(() => {
     fetchListing()
@@ -122,8 +125,8 @@ export default function ListingDetail() {
         .eq('buyer_id', user.id)
         .eq('listing_id', id)
         .eq('status', 'completed')
-        .maybeSingle()
-      setHasPurchased(!!purchaseData)
+        .limit(1)
+      setHasPurchased((purchaseData || []).length > 0)
 
       const { data: reviewCheck } = await supabase
         .from('reviews')
@@ -176,7 +179,7 @@ export default function ListingDetail() {
           // a missing/no session as a guest checkout, not an error.
           ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {})
         },
-        body: JSON.stringify({ listingId: listing.id, buyerId: profile?.id, returnUrl: window.location.origin })
+        body: JSON.stringify({ listingId: listing.id, buyerId: profile?.id, quantity, returnUrl: window.location.origin })
       })
       const data = await res.json()
       if (data.error) throw new Error(data.error)
@@ -373,12 +376,19 @@ export default function ListingDetail() {
                 <div style={{ background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.3)', borderRadius: '8px', padding: '1rem', color: '#b91c1c', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
                   Seller has not set up payments yet.
                 </div>
-              ) : hasPurchased ? (
-                <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center' }} onClick={handleDownload}>
-                  Download Again
-                </button>
               ) : (
                 <>
+                  {hasPurchased && (
+                    <>
+                      <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center' }} onClick={handleDownload}>
+                        Download Again
+                      </button>
+                      <p className="muted" style={{ fontSize: '.85rem', fontWeight: 700, margin: '1.25rem 0 .75rem' }}>
+                        Need more copies?
+                      </p>
+                    </>
+                  )}
+
                   <div style={{ background: 'rgba(55,109,127,0.08)', border: '1px solid rgba(55,109,127,0.3)', borderRadius: '8px', padding: '0.9rem 1rem', marginBottom: '1rem' }}>
                     <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--teal)', marginBottom: '4px' }}>
                       🔒 Seller Protected Marketplace
@@ -386,6 +396,17 @@ export default function ListingDetail() {
                     <p className="muted" style={{ fontSize: '.78rem', lineHeight: 1.5, margin: 0 }}>
                       All sales are final. Digital files cannot be returned once delivered. Coaches on this platform have invested real time and expertise into their work.
                     </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                    <span style={{ color: 'var(--navy)', fontSize: '.85rem', fontWeight: 700 }}>Copies</span>
+                    <div style={{ display: 'flex', alignItems: 'center', border: '1.5px solid var(--navy)', borderRadius: '8px', overflow: 'hidden' }}>
+                      <button type="button" aria-label="Fewer copies" disabled={quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                        style={{ width: '40px', height: '40px', border: 'none', background: 'transparent', color: 'var(--navy)', fontSize: '1.2rem', cursor: quantity <= 1 ? 'not-allowed' : 'pointer', opacity: quantity <= 1 ? 0.35 : 1 }}>−</button>
+                      <span aria-live="polite" style={{ minWidth: '36px', textAlign: 'center', color: 'var(--navy)', fontWeight: 800 }}>{quantity}</span>
+                      <button type="button" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(q => Math.min(MAX_QUANTITY, q + 1))}
+                        style={{ width: '40px', height: '40px', border: 'none', background: 'transparent', color: 'var(--navy)', fontSize: '1.2rem', cursor: quantity >= MAX_QUANTITY ? 'not-allowed' : 'pointer', opacity: quantity >= MAX_QUANTITY ? 0.35 : 1 }}>+</button>
+                    </div>
                   </div>
 
                   <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', marginBottom: '1rem' }}>
@@ -409,7 +430,7 @@ export default function ListingDetail() {
                     onClick={handlePurchase}
                     disabled={purchasing}
                   >
-                    {purchasing ? 'Redirecting...' : 'Purchase $' + Number(listing.price).toFixed(2)}
+                    {purchasing ? 'Redirecting...' : (quantity > 1 ? `Purchase ${quantity} copies · $` : 'Purchase $') + (Number(listing.price) * quantity).toFixed(2)}
                   </button>
 
                   {!user && (

@@ -386,7 +386,7 @@ export default function Admin() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{purchase.listings?.title}</div>
                   <div className="muted" style={{ fontSize: '.8rem' }}>
-                    Buyer: {purchase.profiles?.full_name} · {new Date(purchase.created_at).toLocaleDateString()}
+                    Buyer: {purchase.profiles?.full_name} · {new Date(purchase.created_at).toLocaleDateString()}{purchase.quantity > 1 && ` · ${purchase.quantity} copies`}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>

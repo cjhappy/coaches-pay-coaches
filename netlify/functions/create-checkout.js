@@ -14,7 +14,8 @@ const supabaseAuth = createClient(
 )
 
 const PLATFORM_PERCENT = 0.12
-const TRANSACTION_FEE = 0.99
+const TRANSACTION_FEE = 0.99 // once per order, not per copy
+const MAX_QUANTITY = 50
 const ALLOWED_ORIGIN = process.env.SITE_URL || 'https://coachespaycoaches.org'
 
 exports.handler = async (event) => {
@@ -42,7 +43,10 @@ exports.handler = async (event) => {
       user = data.user
     }
 
-    const { listingId, buyerId } = JSON.parse(event.body)
+    const { listingId, buyerId, quantity = 1 } = JSON.parse(event.body)
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      throw new Error(`Quantity must be between 1 and ${MAX_QUANTITY}`)
+    }
     const isGuest = !user
 
     // 2. If logged in, the caller can only ever check out as themselves
@@ -87,7 +91,8 @@ exports.handler = async (event) => {
     }
 
     const priceInCents = Math.round(listing.price * 100)
-    const platformFeeInCents = Math.round((listing.price * PLATFORM_PERCENT + TRANSACTION_FEE) * 100)
+    const totalInCents = priceInCents * quantity
+    const platformFeeInCents = Math.round(totalInCents * PLATFORM_PERCENT + TRANSACTION_FEE * 100)
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -100,7 +105,7 @@ exports.handler = async (event) => {
           },
           unit_amount: priceInCents,
         },
-        quantity: 1,
+        quantity,
       }],
       mode: 'payment',
       // Stripe substitutes {CHECKOUT_SESSION_ID} itself — guests land on a
@@ -119,9 +124,10 @@ exports.handler = async (event) => {
         buyer_id: isGuest ? '' : buyerId,
         is_guest: isGuest ? 'true' : 'false',
         seller_id: listing.seller_id,
-        amount_total: listing.price,
-        amount_platform: (listing.price * PLATFORM_PERCENT + TRANSACTION_FEE).toFixed(2),
-        amount_seller: (listing.price - listing.price * PLATFORM_PERCENT - TRANSACTION_FEE).toFixed(2),
+        quantity,
+        amount_total: (totalInCents / 100).toFixed(2),
+        amount_platform: (platformFeeInCents / 100).toFixed(2),
+        amount_seller: ((totalInCents - platformFeeInCents) / 100).toFixed(2),
       }
     })
 
