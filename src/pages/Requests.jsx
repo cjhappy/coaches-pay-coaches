@@ -9,6 +9,7 @@ import SiteNav from '../components/SiteNav'
 import Avatar from '../components/Avatar'
 import ReportButton from '../components/ReportButton'
 import ErrorState from '../components/ErrorState'
+import { authPath } from '../lib/authPath'
 
 const FIELDS = `id, user_id, title, details, sport, category, status, created_at,
   author:profiles!resource_requests_user_id_fkey(full_name, avatar_url),
@@ -173,7 +174,7 @@ function RequestCard({ request: r, startOpen, myListings, onChange }) {
             </div>
           ))}
           {user ? <ReplyForm requestId={r.id} myListings={myListings} onDone={onChange} />
-            : <button type="button" className="btn btn-ghost-dark" onClick={() => navigate('/auth')}>Log In to Reply</button>}
+            : <button type="button" className="btn btn-ghost-dark" onClick={() => navigate(authPath())}>Log In to Reply</button>}
         </div>
       )}
     </article>
@@ -211,7 +212,7 @@ export default function Requests() {
   }, [user?.id, canSell, profile?.stripe_charges_enabled])
 
   function startForm() {
-    if (!user) navigate('/auth')
+    if (!user) navigate(authPath({ next: '/requests?new=1' }))
     else setParams({ new: '1' })
   }
 
@@ -245,7 +246,7 @@ export default function Requests() {
           />
         )}
         {wantsForm && !user && (
-          <p className="request-note"><Link className="text-link" to="/auth">Log in or sign up</Link> to post a request. It's free.</p>
+          <p className="request-note"><Link className="text-link" to={authPath()}>Log in or sign up</Link> to post a request. It's free.</p>
         )}
 
         {!id && (sports.length > 1 || foundCount > 0) && (

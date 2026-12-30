@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import StarRating from '../components/StarRating'
@@ -13,6 +13,7 @@ import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import BundleShelf from '../components/BundleShelf'
 import { notify } from '../lib/notify'
+import { authPath } from '../lib/authPath'
 
 function CopyLinkButton({ url }) {
   const [copied, setCopied] = useState(false)
@@ -135,49 +136,26 @@ export default function CoachProfile() {
 
   async function fetchCoach() {
     setFetchError(false)
-    const { data: coachData, error } = await supabase
-      .from('profiles')
-      .select(PROFILE_COLUMNS)
-      .eq('id', id)
-      .single()
-    if (error) { setLoading(false); setFetchError(true); return }
-    if (!coachData) { setLoading(false); return }
-    setCoach(coachData)
-
-    const { data: listingsData } = await supabase
-      .from('listings')
-      .select('*')
-      .eq('seller_id', id)
-      .order('created_at', { ascending: false })
+    const followers = () => supabase.from('followers').select('*', { count: 'exact', head: true })
+    const [{ data: coachData, error }, { data: listingsData }, { count: fCount }, { count: fgCount }, { data: followData }] = await Promise.all([
+      supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).maybeSingle(),
+      supabase.from('listings').select('*').eq('seller_id', id).order('created_at', { ascending: false }),
+      followers().eq('following_id', id),
+      followers().eq('follower_id', id),
+      user ? supabase.from('followers').select('id').eq('follower_id', user.id).eq('following_id', id).maybeSingle() : { data: null },
+    ])
+    // 22P02 is an address that isn't a real coach id
+    if (error && error.code !== '22P02') { setLoading(false); setFetchError(true); return }
+    setCoach(coachData || null)
     setListings(listingsData || [])
-
-    const { count: fCount } = await supabase
-      .from('followers')
-      .select('*', { count: 'exact', head: true })
-      .eq('following_id', id)
     setFollowerCount(fCount || 0)
-
-    const { count: fgCount } = await supabase
-      .from('followers')
-      .select('*', { count: 'exact', head: true })
-      .eq('follower_id', id)
     setFollowingCount(fgCount || 0)
-
-    if (user) {
-      const { data: followData } = await supabase
-        .from('followers')
-        .select('id')
-        .eq('follower_id', user.id)
-        .eq('following_id', id)
-        .maybeSingle()
-      setIsFollowing(!!followData)
-    }
-
+    setIsFollowing(!!followData)
     setLoading(false)
   }
 
   async function handleFollow() {
-    if (!user) { navigate('/auth'); return }
+    if (!user) { navigate(authPath()); return }
     setFollowLoading(true)
     if (isFollowing) {
       await supabase.from('followers').delete().eq('follower_id', user.id).eq('following_id', id)
@@ -201,7 +179,12 @@ export default function CoachProfile() {
       </div>
     </div>
   )
-  if (!coach) return <div className="page-body cream-page" style={{ padding: '4rem 5%' }}><span className="muted">Coach not found.</span></div>
+  if (!coach) return (
+    <div className="page-body cream-page">
+      <SiteNav active="coaches" />
+      <p style={{ padding: '4rem 5%', color: 'var(--navy)' }}>We couldn't find that coach. <Link className="text-link" to="/coaches">See all coaches</Link>.</p>
+    </div>
+  )
 
   const sports = [...new Set(listings.map(l => l.sport))]
   const shareUrl = 'https://coachespaycoaches.org/coach/' + coach.id

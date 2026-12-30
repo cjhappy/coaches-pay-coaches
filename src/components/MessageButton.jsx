@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { authPath } from '../lib/authPath'
 
 export default function MessageButton({ sellerId, listingId, listingTitle, variant = 'ghost', style }) {
   const { user } = useAuth()
@@ -9,7 +10,7 @@ export default function MessageButton({ sellerId, listingId, listingTitle, varia
   const [loading, setLoading] = useState(false)
 
   async function handleMessage() {
-    if (!user) { navigate('/auth'); return }
+    if (!user) { navigate(authPath()); return }
     if (user.id === sellerId) return
     setLoading(true)
 
@@ -26,7 +27,7 @@ export default function MessageButton({ sellerId, listingId, listingTitle, varia
         query = query.is('listing_id', null)
       }
 
-      const { data: existing } = await query.maybeSingle()
+      const { data: existing } = await query.order('created_at', { ascending: true }).limit(1).maybeSingle()
 
       if (existing) {
         navigate('/messages?convo=' + existing.id)
@@ -46,6 +47,7 @@ export default function MessageButton({ sellerId, listingId, listingTitle, varia
       }
     } catch (err) {
       console.error(err)
+      alert('We could not open that conversation. Please try again.')
     }
 
     setLoading(false)

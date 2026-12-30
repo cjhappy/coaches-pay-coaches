@@ -60,7 +60,8 @@ export default async (request, context) => {
   }
 
   let html = await response.text()
-  html = applyMeta(html, meta, url.href)
+  // Without ?utm_source and the like, so shared links all count as one page
+  html = applyMeta(html, meta, SITE_URL + url.pathname)
 
   return new Response(html, {
     status: response.status,
@@ -156,7 +157,7 @@ function applyMeta(html, meta, canonicalUrl) {
   html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${description}$2`)
   html = html.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
   html = html.replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`)
-  html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`)
+  html = html.replace('</head>', () => `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n</head>`)
 
   return html
 }

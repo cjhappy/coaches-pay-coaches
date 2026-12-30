@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
@@ -26,10 +28,10 @@ export default function ResetPassword() {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        <div className="auth-logo">
-          <div className="badge">CPC</div>
-          COACHES <em>PAY</em> COACHES
-        </div>
+        <img src="/cpc-logo-tagline.svg" alt="Coaches Pay Coaches" className="auth-logo-img" />
+        {!user ? (
+          <p className="auth-sub">This reset link has expired or was already used. <Link to="/auth" style={{ color: 'var(--yellow)', fontWeight: 700 }}>Go to Log In</Link> and choose "Forgot password?" to get a new one.</p>
+        ) : <>
         <p className="auth-sub">Choose a new password.</p>
         <form onSubmit={handleSubmit}>
           <label>New Password
@@ -44,6 +46,7 @@ export default function ResetPassword() {
             {loading ? 'Updating...' : 'Update Password →'}
           </button>
         </form>
+        </>}
       </div>
     </div>
   )

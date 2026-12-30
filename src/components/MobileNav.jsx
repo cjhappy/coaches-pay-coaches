@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
+import { authPath } from '../lib/authPath'
 
 export default function MobileNav() {
   const { user, profile } = useAuth()
@@ -27,7 +28,7 @@ export default function MobileNav() {
       paddingBottom: 'env(safe-area-inset-bottom)'
     }} className="mobile-bottom-nav">
       <NavItem label="Feed" onClick={() => navigate('/feed')} active={active('/feed')} />
-      <NavItem label="Browse" onClick={() => navigate('/marketplace')} active={active('/marketplace') || active('/listing')} />
+      <NavItem label="Browse" onClick={() => navigate('/marketplace')} active={active('/marketplace') || active('/listing') || active('/resources') || active('/bundle')} />
       <NavItem label="Coaches" onClick={() => navigate('/coaches')} active={active('/coaches') || active('/coach')} />
       {user && <NavItem label="Messages" onClick={() => navigate('/messages')} active={active('/messages')} badge={unreadCount} />}
       {user && (profile?.role === 'seller' || profile?.role === 'both') && (
@@ -37,7 +38,7 @@ export default function MobileNav() {
         <NavItem label="Library" onClick={() => navigate('/purchases')} active={active('/purchases')} />
       )}
       {!user && (
-        <NavItem label="Sign In" onClick={() => navigate('/auth')} active={active('/auth')} />
+        <NavItem label="Sign In" onClick={() => navigate(authPath())} active={active('/auth')} />
       )}
     </div>
   )

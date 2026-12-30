@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { buyableFilter } from '../lib/buyable'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
@@ -29,46 +28,29 @@ export default function Coaches() {
 
   async function fetchCoaches() {
     setFetchError(false)
-    const { data: sellers, error } = await supabase
-      .from('profiles')
-      .select(PROFILE_COLUMNS)
-      .in('role', ['seller', 'both'])
-      .order('created_at', { ascending: false })
+    // Listings and follower counts come along in the same request
+    const [{ data: sellers, error }, { data: followingData }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select(PROFILE_COLUMNS + ', listings(id, sport, price), followers!followers_following_id_fkey(count)')
+        .in('role', ['seller', 'both'])
+        .order('created_at', { ascending: false }),
+      user ? supabase.from('followers').select('following_id').eq('follower_id', user.id) : { data: [] },
+    ])
 
     if (error || !sellers) { setLoading(false); setFetchError(true); return }
 
-    const coachesWithStats = await Promise.all(sellers.map(async seller => {
-      const { data: listings } = await supabase
-        .from('listings')
-        .select('id, sport, price')
-        .eq('seller_id', seller.id)
-        .or(buyableFilter(seller.stripe_charges_enabled ? [seller.id] : []))
-
-      const { count: followerCount } = await supabase
-        .from('followers')
-        .select('*', { count: 'exact', head: true })
-        .eq('following_id', seller.id)
-
-      const sports = [...new Set((listings || []).map(l => l.sport))]
-      const avgPrice = listings?.length > 0
-        ? listings.reduce((sum, l) => sum + Number(l.price), 0) / listings.length
-        : 0
-
-      return { ...seller, listings: listings || [], sports, avgPrice, followerCount: followerCount || 0 }
-    }))
+    const coachesWithStats = sellers.map(({ followers, listings: all, ...seller }) => {
+      // Paid listings only count once the seller can take payments
+      const listings = (all || []).filter(l => l.price === 0 || seller.stripe_charges_enabled)
+      return { ...seller, listings, sports: [...new Set(listings.map(l => l.sport))], followerCount: followers?.[0]?.count || 0 }
+    })
 
     // Coaches with something to offer first, otherwise newest first
     coachesWithStats.sort((a, b) => (b.listings.length > 0) - (a.listings.length > 0))
     setCoaches(coachesWithStats)
 
-    if (user) {
-      const { data: followingData } = await supabase
-        .from('followers')
-        .select('following_id')
-        .eq('follower_id', user.id)
-      setFollowingIds((followingData || []).map(f => f.following_id))
-    }
-
+    setFollowingIds((followingData || []).map(f => f.following_id))
     setLoading(false)
   }
 
@@ -137,7 +119,7 @@ export default function Coaches() {
             </button>
           )}
           <div className="muted" style={{ fontSize: '.85rem' }}>
-            {filtered.length} coach{filtered.length !== 1 ? 'es' : ''}
+            {loading || fetchError ? '' : `${filtered.length} coach${filtered.length !== 1 ? 'es' : ''}`}
           </div>
         </div>
 

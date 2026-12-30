@@ -1,11 +1,19 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
-export default function AuthForm({ onSuccess }) {
+// A new key when the address changes, so "Log In" and "Sign Up" links also
+// work for someone who is already on this page
+export default function AuthForm() {
+  const { search } = useLocation()
+  return <Form key={search} />
+}
+
+function Form() {
   const { signIn, signUp } = useAuth()
   const [mode, setMode] = useState(new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login')
-  const [roles, setRoles] = useState({ buyer: true, seller: false })
+  const [roles, setRoles] = useState({ buyer: true, seller: new URLSearchParams(window.location.search).get('sell') === '1' })
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -94,8 +102,8 @@ export default function AuthForm({ onSuccess }) {
       }
     } else {
       const { error } = await signIn({ email, password, rememberMe })
+      // On success the app moves on to the page they came for
       if (error) setError(error.message)
-      else onSuccess?.()
     }
     setLoading(false)
   }
@@ -162,18 +170,10 @@ export default function AuthForm({ onSuccess }) {
 
           {mode === 'login' && !forgotPassword && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }} onClick={() => setRememberMe(!rememberMe)}>
-                <div style={{
-                  width: '18px', height: '18px', borderRadius: '4px',
-                  border: '1px solid', borderColor: rememberMe ? 'var(--green)' : 'var(--border)',
-                  background: rememberMe ? 'var(--green)' : 'transparent',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0, transition: 'all .2s'
-                }}>
-                  {rememberMe && <span style={{ color: 'var(--navy)', fontSize: '11px', fontWeight: 900 }}>✓</span>}
-                </div>
-                <span style={{ color: 'var(--muted)', fontSize: '.85rem' }}>Remember me</span>
-              </div>
+              <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', margin: 0, cursor: 'pointer', color: 'var(--muted)', fontSize: '.85rem', fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>
+                <input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: '18px', height: '18px', margin: 0, padding: 0, accentColor: '#FDFB54' }} />
+                Remember me
+              </label>
               <button type="button" onClick={() => { setForgotPassword(true); setError(null); setMessage(null) }} style={{ background: 'none', border: 'none', color: 'var(--green)', fontSize: '.85rem', cursor: 'pointer', padding: 0 }}>
                 Forgot password?
               </button>

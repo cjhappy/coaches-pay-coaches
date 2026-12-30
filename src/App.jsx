@@ -7,6 +7,8 @@ import Home from './pages/Home'
 import MobileNav from './components/MobileNav'
 import SiteFooter from './components/SiteFooter'
 import Analytics from './components/Analytics'
+import PageChange from './components/PageChange'
+import { getNext } from './lib/authPath'
 import AnnouncementBar from './components/AnnouncementBar'
 import LoadingScreen from './components/LoadingScreen'
 
@@ -50,11 +52,12 @@ function App() {
   return (
     <BrowserRouter>
       <Analytics />
+      <PageChange />
       <AnnouncementBar />
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/auth" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm onSuccess={() => window.location.href = '/dashboard'} />} />
+          <Route path="/auth" element={user ? <Navigate to={getNext()} replace /> : <AuthForm />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />

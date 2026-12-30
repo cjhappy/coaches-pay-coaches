@@ -36,7 +36,7 @@ export default function Marketplace() {
   const [search, setSearch] = useState(searchParam)
   const [sort, setSort] = useState('newest')
   const [showFollowing, setShowFollowing] = useState(false)
-  const [followingIds, setFollowingIds] = useState(null) // null = not loaded yet
+  const [followingIds, setFollowingIds] = useState(user ? null : []) // null = not loaded yet
   const [fetchError, setFetchError] = useState(false)
   const requestIdRef = useRef(0)
   const [inUse, setInUse] = useState({ sports: [], categories: [] })
@@ -72,8 +72,6 @@ export default function Marketplace() {
     if (user) {
       supabase.from('followers').select('following_id').eq('follower_id', user.id)
         .then(({ data }) => setFollowingIds((data || []).map(f => f.following_id)))
-    } else {
-      setFollowingIds([])
     }
   }, [user])
 
@@ -112,7 +110,7 @@ export default function Marketplace() {
 
     let query = supabase
       .from('listings')
-      .select('*, profiles(full_name, avatar_url)', { count: 'exact' })
+      .select('*, profiles(full_name, avatar_url), reviews(rating)', { count: 'exact' })
       .or(buyableFilter(readySellerIds))
 
     if (sport !== 'All') query = query.eq('sport', sport)
@@ -144,19 +142,8 @@ export default function Marketplace() {
       return
     }
 
-    const listingIds = data.map(l => l.id)
-    const { data: reviewsData } = listingIds.length
-      ? await supabase.from('reviews').select('listing_id, rating').in('listing_id', listingIds)
-      : { data: [] }
-
-    const reviewMap = {}
-    reviewsData?.forEach(r => {
-      if (!reviewMap[r.listing_id]) reviewMap[r.listing_id] = []
-      reviewMap[r.listing_id].push(r.rating)
-    })
-
-    const combined = data.map(l => {
-      const ratings = reviewMap[l.id] || []
+    const combined = data.map(({ reviews, ...l }) => {
+      const ratings = (reviews || []).map(r => r.rating)
       const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0
       return { ...l, avgRating, reviewCount: ratings.length }
     })
@@ -247,7 +234,7 @@ export default function Marketplace() {
             </button>
           )}
           <div className="muted" style={{ fontSize: '.85rem', paddingBottom: '0.1rem' }}>
-            {totalCount} result{totalCount !== 1 ? 's' : ''}
+            {loading || fetchError ? '' : `${totalCount} result${totalCount !== 1 ? 's' : ''}`}
           </div>
         </div>
 

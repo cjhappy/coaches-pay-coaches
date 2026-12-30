@@ -6,6 +6,7 @@ import Avatar from '../components/Avatar'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 import ReportButton from '../components/ReportButton'
+import { authPath } from '../lib/authPath'
 
 function PostCard({ post, currentUser, onDelete }) {
   const navigate = useNavigate()
@@ -14,7 +15,7 @@ function PostCard({ post, currentUser, onDelete }) {
   const [likeLoading, setLikeLoading] = useState(false)
 
   async function handleLike() {
-    if (!currentUser) { navigate('/auth'); return }
+    if (!currentUser) { navigate(authPath()); return }
     setLikeLoading(true)
     if (liked) {
       await supabase.from('likes').delete()

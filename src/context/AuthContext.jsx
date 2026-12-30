@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, rememberLogin } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 
 const AuthContext = createContext({})
@@ -48,11 +48,8 @@ export function AuthProvider({ children }) {
   }
 
   async function signIn({ email, password, rememberMe = true }) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-      options: { persistSession: rememberMe }
-    })
+    rememberLogin(rememberMe)
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     return { data, error }
   }
 

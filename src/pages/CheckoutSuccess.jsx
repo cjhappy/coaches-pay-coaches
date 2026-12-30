@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
 import { DrawnTile } from '../components/BrandMarks'
 import { openFile, requestFile } from '../lib/download'
+import { authPath } from '../lib/authPath'
 
 const linkStyle = { color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }
 
@@ -65,7 +66,7 @@ export default function CheckoutSuccess() {
                 We're also emailing you a link that works for 30 days. If it doesn't arrive, <Link to="/find-order" style={linkStyle}>send it again</Link>.
               </p>
               <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-                <Link to="/auth" style={linkStyle}>Create a free account</Link> with the same email to keep this in your library.
+                <Link to={authPath({ signup: true, next: '/purchases' })} style={linkStyle}>Create a free account</Link> with the same email to keep this in your library.
               </p>
             </>
           )}

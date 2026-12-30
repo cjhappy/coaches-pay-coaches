@@ -48,8 +48,9 @@ function AvatarUploader({ profile, onUpdate }) {
       .upload(path, compressed, { upsert: true })
     if (!uploadError) {
       const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path)
-      await supabase.from('profiles').update({ avatar_url: publicUrl }).eq('id', profile.id)
+      // The file name never changes, so the address has to, or browsers keep the old photo
       const bustUrl = publicUrl + '?t=' + Date.now()
+      await supabase.from('profiles').update({ avatar_url: bustUrl }).eq('id', profile.id)
       setPreviewUrl(bustUrl)
       onUpdate(bustUrl)
     } else {

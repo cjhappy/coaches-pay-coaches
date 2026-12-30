@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { authPath } from '../lib/authPath'
 
 export default function SaveButton({ listingId, dark, size = 'normal' }) {
   const { user } = useAuth()
@@ -27,7 +28,7 @@ export default function SaveButton({ listingId, dark, size = 'normal' }) {
 
   async function toggle(e) {
     e.stopPropagation()
-    if (!user) { navigate('/auth'); return }
+    if (!user) { navigate(authPath()); return }
     setLoading(true)
     if (saved) {
       await supabase.from('saved_listings').delete().eq('user_id', user.id).eq('listing_id', listingId)

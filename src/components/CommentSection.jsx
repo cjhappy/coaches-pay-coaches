@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { notify } from '../lib/notify'
 import ReportButton from './ReportButton'
 import EmptyState from './EmptyState'
+import { authPath } from '../lib/authPath'
 
 const COMMENT_LIMIT = 500
 
@@ -32,7 +33,7 @@ export default function CommentSection({ listing }) {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!user) { navigate('/auth'); return }
+    if (!user) { navigate(authPath()); return }
     const trimmed = text.trim()
     if (!trimmed) return
 

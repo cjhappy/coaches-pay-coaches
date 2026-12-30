@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { track } from '../lib/track'
 import { money } from '../lib/bundles'
+import { authPath } from '../lib/authPath'
 
 const MAX_QUANTITY = 50 // must match create-checkout.js
 
@@ -138,7 +139,7 @@ export default function BuyPanel({ listing, bundle, initialError }) {
 
       {!user && (
         <p className="muted" style={{ fontSize: '.78rem', textAlign: 'center', lineHeight: 1.5 }}>
-          Buying as a guest. We'll email your download. <Link className="text-link" to="/auth">Log in</Link> to keep it in your library.
+          Buying as a guest. We'll email your download. <Link className="text-link" to={authPath()}>Log in</Link> to keep it in your library.
         </p>
       )}
     </div>

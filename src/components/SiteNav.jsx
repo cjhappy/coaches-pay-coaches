@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
+import { authPath } from '../lib/authPath'
 
 const PAGES = [
   { label: 'Browse', path: '/marketplace', key: 'marketplace' },
@@ -55,8 +56,8 @@ export default function SiteNav({ active }) {
 
   const accountItems = [
     { label: 'Dashboard', path: '/dashboard', show: true, key: 'dashboard' },
-    { label: 'My Store', path: '/seller', show: profile?.role === 'seller' || profile?.role === 'both', key: 'seller' },
-    { label: 'My Library', path: '/purchases', show: profile?.role === 'buyer' || profile?.role === 'both', key: 'purchases' },
+    { label: isSeller ? 'My Store' : 'Start Selling', path: '/seller', show: !!profile, key: 'seller' },
+    { label: 'My Library', path: '/purchases', show: true, key: 'purchases' },
     { label: 'Saved', path: '/saved', show: true, key: 'saved' },
     { label: 'Messages', path: '/messages', show: true, key: 'messages', badge: unreadCount },
     { label: 'Account Settings', path: '/settings', show: true, key: 'settings' },
@@ -113,8 +114,8 @@ export default function SiteNav({ active }) {
           </li>
         ) : (
           <>
-            <li><Link to="/auth">Log In</Link></li>
-            <li><Link className="nav-cta" to="/auth?mode=signup">Sign Up</Link></li>
+            <li><Link to={authPath()}>Log In</Link></li>
+            <li><Link className="nav-cta" to={authPath({ signup: true })}>Sign Up</Link></li>
           </>
         )}
       </ul>
@@ -150,8 +151,8 @@ export default function SiteNav({ active }) {
             )}
             {!user && (
               <>
-                <a onClick={() => go('/auth')}>Log In</a>
-                <a className="mobile-menu-cta" onClick={() => go('/auth?mode=signup')}>Sign Up</a>
+                <a onClick={() => go(authPath())}>Log In</a>
+                <a className="mobile-menu-cta" onClick={() => go(authPath({ signup: true }))}>Sign Up</a>
               </>
             )}
           </div>

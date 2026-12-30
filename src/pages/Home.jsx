@@ -9,11 +9,13 @@ import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import FeaturedResources from '../components/FeaturedResources'
 import { sportPath } from '../lib/catalog'
+import { authPath } from '../lib/authPath'
 
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [activeSports, setActiveSports] = useState([])
+  const startSelling = () => navigate(user ? '/seller' : authPath({ sell: true, next: '/seller' }))
 
   useEffect(() => {
     // Sports with at least one listing a visitor can actually get, most first
@@ -49,7 +51,7 @@ export default function Home() {
         .hero-btns-el { animation: fadeUp .6s ease .3s both; }
         .hero-pills-el { animation: fadeUp .6s ease .4s both; }
 
-        .sport-pill { display:inline-flex; align-items:center; gap:7px; background: rgba(253,251,84,0.08); border: 1.5px solid rgba(253,251,84,0.35); color: var(--cream); font-family: var(--font-sub); font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 7px 16px; border-radius: 100px; transition: all .2s; cursor: default; }
+        .sport-pill { display:inline-flex; align-items:center; gap:7px; background: rgba(253,251,84,0.08); border: 1.5px solid rgba(253,251,84,0.35); color: var(--cream); font-family: var(--font-sub); font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 7px 16px; border-radius: 100px; transition: all .2s; text-decoration: none; }
         .sport-pill:hover { border-color: var(--yellow); background: rgba(253,251,84,0.14); }
 
         .sport-card { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 22px 14px; text-align: center; cursor: pointer; transition: all .2s; color: var(--navy); }
@@ -79,12 +81,12 @@ export default function Home() {
 
         <div className="hero-btns-el" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
           <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse What Coaches Share →</button>
-          <button className="btn btn-ghost" onClick={() => navigate(user ? '/seller' : '/auth')}>Share Your Content</button>
+          <button className="btn btn-ghost" onClick={startSelling}>Share Your Content</button>
         </div>
 
-        <div className="hero-pills-el" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '40px', position: 'relative', zIndex: 2 }}>
-          {['Basketball', 'Soccer', 'Football', 'Baseball', 'Hockey', 'Nutrition'].map(s => (
-            <span key={s} className="sport-pill">{s}</span>
+        <div className="hero-pills-el" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '40px', minHeight: '34px', position: 'relative', zIndex: 2 }}>
+          {activeSports.slice(0, 6).map(s => (
+            <Link key={s} className="sport-pill" to={sportPath(s)}>{s}</Link>
           ))}
         </div>
       </section>
@@ -119,7 +121,7 @@ export default function Home() {
             Whether you're a youth coach with a practice system that works, a nutritionist with meal plans that fuel performance, or a sports psychologist with mental-game protocols, your knowledge and collaboration has value here.
           </p>
         </div>
-        <button className="btn btn-green" style={{ marginTop: '2rem' }} onClick={() => navigate(user ? '/marketplace' : '/auth')}>
+        <button className="btn btn-green" style={{ marginTop: '2rem' }} onClick={() => navigate(user ? '/marketplace' : authPath({ signup: true }))}>
           Join the Community →
         </button>
       </section>
@@ -199,7 +201,7 @@ export default function Home() {
               Every coach, trainer, and sports professional has something worth passing on. Create your profile, upload what you've built, and help other coaches do their jobs better.
             </p>
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-              <button className="btn btn-green" onClick={() => navigate(user ? '/seller' : '/auth')}>Become a Seller →</button>
+              <button className="btn btn-green" onClick={startSelling}>Become a Seller →</button>
               <button className="btn btn-ghost" onClick={() => navigate('/marketplace')}>Browse Resources</button>
             </div>
           </div>
@@ -221,7 +223,7 @@ export default function Home() {
               <li><a onClick={() => navigate('/marketplace')}>Marketplace</a></li>
               <li><a onClick={() => navigate('/coaches')}>Coaches</a></li>
               <li><a onClick={() => navigate('/requests')}>Requests</a></li>
-              <li><a onClick={() => navigate('/auth')}>Sign Up</a></li>
+              <li><a onClick={() => navigate(user ? '/dashboard' : authPath({ signup: true }))}>{user ? 'Dashboard' : 'Sign Up'}</a></li>
               <li><a href="/onboarding-guide.pdf" download>Getting Started Guide</a></li>
               <li><a onClick={() => navigate('/find-order')}>Lost Your Download?</a></li>
             </ul>
@@ -230,7 +232,7 @@ export default function Home() {
           <div className="footer-col">
             <h4>Sellers</h4>
             <ul>
-              <li><a onClick={() => navigate('/auth')}>Start Selling</a></li>
+              <li><a onClick={startSelling}>Start Selling</a></li>
               <li><a onClick={() => navigate('/seller')}>My Store</a></li>
             </ul>
           </div>

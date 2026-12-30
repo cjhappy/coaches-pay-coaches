@@ -160,8 +160,8 @@ export default function Dashboard() {
         <div className="section-label">Quick Actions</div>
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '1rem' }}>
           <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse Marketplace →</button>
-          {isBuyer && <button className="btn btn-ghost-dark" onClick={() => navigate('/purchases')}>My Library</button>}
-          {isSeller && <button className="btn btn-ghost-dark" onClick={() => navigate('/seller')}>My Store</button>}
+          <button className="btn btn-ghost-dark" onClick={() => navigate('/purchases')}>My Library</button>
+          <button className="btn btn-ghost-dark" onClick={() => navigate('/seller')}>{isSeller ? 'My Store' : 'Start Selling'}</button>
         </div>
       </div>
     </div>

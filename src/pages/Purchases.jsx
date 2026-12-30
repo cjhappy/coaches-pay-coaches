@@ -61,7 +61,8 @@ export default function Purchases() {
       .eq('buyer_id', profile.id)
       .eq('status', 'completed')
       .order('created_at', { ascending: false })
-    if (!error) { setPurchases(data); fetchUpdates(data) }
+    if (error) setError('We could not load your library. Refresh the page to try again.')
+    else { setPurchases(data); fetchUpdates(data) }
     setLoading(false)
     return data
   }
@@ -130,7 +131,7 @@ export default function Purchases() {
 
         {loading || (waiting && purchases.length === 0) ? (
           <p className="muted">Loading...</p>
-        ) : purchases.length === 0 ? (
+        ) : purchases.length === 0 && error ? null : purchases.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
             <DrawnTile mark="play" />
             <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't purchased anything yet.</p>

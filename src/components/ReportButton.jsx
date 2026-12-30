@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { authPath } from '../lib/authPath'
 
 const REASONS = ['Spam or misleading', 'Inappropriate content', 'Harassment', 'Not coaching-related', 'Other']
 
@@ -15,7 +16,7 @@ export default function ReportButton({ contentType, contentId, reportedUserId, c
   const [done, setDone] = useState(false)
 
   async function handleSubmit() {
-    if (!user) { navigate('/auth'); return }
+    if (!user) { navigate(authPath()); return }
     if (!reason) return
     setSubmitting(true)
     const { error } = await supabase.from('reports').insert({

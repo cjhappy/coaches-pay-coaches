@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -22,6 +22,7 @@ import BuyPanel from '../components/BuyPanel'
 import BundleShelf from '../components/BundleShelf'
 import ShareGraphic from '../components/ShareGraphic'
 import { sportPath } from '../lib/catalog'
+import ErrorState from '../components/ErrorState'
 
 function CopyLinkButton({ url }) {
   const [copied, setCopied] = useState(false)
@@ -98,8 +99,19 @@ export default function ListingDetail() {
   const [hasReviewed, setHasReviewed] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [makingGraphic, setMakingGraphic] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const latest = useRef(0)
 
   useEffect(() => {
+    // Opening a related listing starts clean instead of showing the last one
+    setLoading(true)
+    setListing(null)
+    setFailed(false)
+    setError(null)
+    setRelated([])
+    setHasPurchased(false)
+    setHasReviewed(false)
+    setShowReviewForm(false)
     fetchListing()
     if (new URLSearchParams(window.location.search).get('cancelled') === 'true') {
       setError('Checkout was cancelled. No charge was made.')
@@ -107,45 +119,26 @@ export default function ListingDetail() {
   }, [id])
 
   async function fetchListing() {
-    // fetch verified from profiles too
-    const { data, error } = await supabase
-      .from('listings')
-      .select('*, profiles(full_name, stripe_charges_enabled, avatar_url, verified)')
-      .eq('id', id)
-      .single()
-    if (!error) {
+    // A slower answer for a listing they've already left is ignored
+    const request = ++latest.current
+    const [{ data, error }, { data: reviewData }, { data: purchaseData }, { data: reviewCheck }] = await Promise.all([
+      supabase.from('listings').select('*, profiles(full_name, stripe_charges_enabled, avatar_url, verified)').eq('id', id).maybeSingle(),
+      supabase.from('reviews').select('*, profiles(full_name, avatar_url)').eq('listing_id', id).order('created_at', { ascending: false }),
+      user ? supabase.from('purchases').select('id').eq('buyer_id', user.id).eq('listing_id', id).eq('status', 'completed').limit(1) : { data: [] },
+      user ? supabase.from('reviews').select('id').eq('buyer_id', user.id).eq('listing_id', id).limit(1) : { data: [] },
+    ])
+    if (request !== latest.current) return
+    // 22P02 is an address that isn't a real listing id
+    if (error && error.code !== '22P02') { setFailed(true); setLoading(false); return }
+    if (data) {
       setListing(data)
       track('listing_view', data.id)
       addRecent(data.id)
       fetchRelated(data)
     }
-
-    const { data: reviewData } = await supabase
-      .from('reviews')
-      .select('*, profiles(full_name, avatar_url)')
-      .eq('listing_id', id)
-      .order('created_at', { ascending: false })
     setReviews(reviewData || [])
-
-    if (user) {
-      const { data: purchaseData } = await supabase
-        .from('purchases')
-        .select('id')
-        .eq('buyer_id', user.id)
-        .eq('listing_id', id)
-        .eq('status', 'completed')
-        .limit(1)
-      setHasPurchased((purchaseData || []).length > 0)
-
-      const { data: reviewCheck } = await supabase
-        .from('reviews')
-        .select('id')
-        .eq('buyer_id', user.id)
-        .eq('listing_id', id)
-        .maybeSingle()
-      setHasReviewed(!!reviewCheck)
-    }
-
+    setHasPurchased((purchaseData || []).length > 0)
+    setHasReviewed((reviewCheck || []).length > 0)
     setLoading(false)
   }
 
@@ -158,7 +151,7 @@ export default function ListingDetail() {
       .neq('id', currentListing.id)
       .or(buyableFilter(readySellerIds))
       .limit(3)
-    setRelated(data || [])
+    if (currentListing.id === id) setRelated(data || [])
   }
 
   async function handleDownload() {
@@ -182,8 +175,16 @@ export default function ListingDetail() {
     navigate('/auth')
   }
 
-  if (loading) return <div className="page-body cream-page" style={{ padding: '4rem 5%' }}><span className="muted">Loading...</span></div>
-  if (!listing) return <div className="page-body cream-page" style={{ padding: '4rem 5%' }}><span className="muted">Listing not found.</span></div>
+  if (loading || failed || !listing) return (
+    <div className="page-body cream-page">
+      <SiteNav active="marketplace" />
+      <div style={{ padding: '4rem 5%' }}>
+        {loading ? <p className="muted">Loading...</p>
+          : failed ? <ErrorState message="We couldn't load this resource right now." onRetry={() => { setFailed(false); setLoading(true); fetchListing() }} />
+          : <p style={{ color: 'var(--navy)' }}>This resource is no longer available. <Link className="text-link" to="/marketplace">Browse everything</Link>.</p>}
+      </div>
+    </div>
+  )
 
   const sellerReady = !!listing.profiles?.stripe_charges_enabled
   const isOwnListing = user?.id === listing.seller_id
@@ -264,7 +265,7 @@ export default function ListingDetail() {
             )}
 
             <div className="section-label">About this resource</div>
-            <p style={{ color: 'var(--navy)', lineHeight: 1.8, fontSize: '.95rem', marginTop: '0.5rem' }}>
+            <p style={{ color: 'var(--navy)', lineHeight: 1.8, fontSize: '.95rem', marginTop: '0.5rem', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
               {listing.description}
             </p>
 
@@ -382,7 +383,7 @@ export default function ListingDetail() {
                     </p>
                   </div>
 
-                  <BuyPanel listing={listing} />
+                  <BuyPanel key={listing.id} listing={listing} />
                 </>
               )}
 
