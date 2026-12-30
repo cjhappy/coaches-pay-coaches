@@ -1,10 +1,22 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEmailPreferences } from '../hooks/useEmailPreferences'
 import { supabase } from '../lib/supabase'
 import SiteNav from '../components/SiteNav'
 import ReportButton from '../components/ReportButton'
 import ErrorState from '../components/ErrorState'
+
+function MessageEmailSwitch() {
+  const { preferences, setPreference } = useEmailPreferences()
+  if (!preferences) return null
+  return (
+    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '10px', color: 'var(--off)', fontSize: '.85rem', cursor: 'pointer' }}>
+      Email me new messages
+      <input type="checkbox" role="switch" className="switch on-navy" checked={preferences.message_emails} onChange={e => setPreference('message_emails', e.target.checked)} />
+    </label>
+  )
+}
 
 export default function Messages() {
   const { user, profile, signOut } = useAuth()
@@ -175,6 +187,7 @@ export default function Messages() {
         }}>
           <div style={{ padding: '1.25rem', borderBottom: '1px solid var(--border)' }}>
             <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase' }}>Messages</div>
+            <MessageEmailSwitch />
           </div>
 
           {fetchError ? (

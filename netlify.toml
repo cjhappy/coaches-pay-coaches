@@ -1,5 +1,9 @@
 [build]
 
+# Monday mornings, 9am to noon Eastern in winter. Repeats only catch up.
+[functions."weekly-recap"]
+  schedule = "0 14-17 * * 1"
+
 [[edge_functions]]
   path = "/listing/*"
   function = "social-meta"

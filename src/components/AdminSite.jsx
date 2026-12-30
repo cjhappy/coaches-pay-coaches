@@ -27,6 +27,14 @@ export default function AdminSite() {
     setStatus(error || !data?.length ? "Couldn't save. Please try again." : 'Saved. Visitors see it the next time they load a page.')
   }
 
+  const [recapStatus, setRecapStatus] = useState(null)
+  async function sendRecap() {
+    setRecapStatus('Sending...')
+    const { data: { session } } = await supabase.auth.getSession()
+    const res = await fetch('/.netlify/functions/test-recap', { method: 'POST', headers: { 'Authorization': `Bearer ${session?.access_token}` } }).catch(() => null)
+    setRecapStatus(res?.ok ? 'Sent. Check your inbox.' : "Couldn't send it. Please try again.")
+  }
+
   if (!form) return <p className="muted">{status || 'Loading...'}</p>
   return (
     <form onSubmit={save} className="cpc-card" style={{ padding: '1.5rem', maxWidth: '640px' }}>
@@ -42,6 +50,12 @@ export default function AdminSite() {
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem' }}>
         <button className="btn btn-green">Save</button>
         {status && <span role="status" style={{ color: 'var(--navy)', fontSize: '.88rem' }}>{status}</span>}
+      </div>
+      <h2 className="shelf-title" style={{ margin: '2rem 0 .5rem' }}>Weekly recap</h2>
+      <p className="muted" style={{ fontSize: '.9rem', marginBottom: '1rem' }}>Goes out Monday mornings to people who turned it on. Send yourself yours to see how it looks.</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-ghost-dark" onClick={sendRecap}>Send Me My Recap</button>
+        {recapStatus && <span role="status" style={{ color: 'var(--navy)', fontSize: '.88rem' }}>{recapStatus}</span>}
       </div>
     </form>
   )

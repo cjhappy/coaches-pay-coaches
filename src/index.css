@@ -149,6 +149,20 @@ html.has-bar { --bar: 40px; }
 .hero-search .nav-search { max-width: 520px; text-align: left; }
 .hero-search .nav-search input { height: 52px; font-size: 16px; }
 
+/* ── SWITCHES ── */
+.switch { appearance: none; position: relative; flex-shrink: 0; width: 46px; height: 26px; border: 2px solid var(--navy); border-radius: 100px; background: var(--white); cursor: pointer; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--navy); transition: transform .15s; }
+.switch:checked { background: var(--yellow); }
+.switch:checked::after { transform: translateX(20px); }
+.switch:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.switch.on-navy { border-color: var(--off); background: transparent; }
+.switch.on-navy::after { background: var(--off); }
+.switch.on-navy:checked { background: var(--yellow); border-color: var(--yellow); }
+.switch.on-navy:checked::after { background: var(--navy); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--border-on-cream); color: var(--navy); cursor: pointer; }
+.switch-row strong { display: block; margin-bottom: 3px; }
+.switch-row .muted { font-size: .85rem; line-height: 1.5; }
+
 /* ── BUTTONS ── */
 .btn {
   font-family: var(--font-sub);

@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js')
+const { unsubscribeUrl } = require('../lib/unsubscribe')
 
 const supabaseAdmin = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -52,6 +53,12 @@ exports.handler = async (event) => {
       return { statusCode: 200, headers, body: JSON.stringify({ sent: false }) }
     }
 
+    // Off unless they turned it on in Account Settings
+    const { data: preferences, error: preferenceError } = await supabaseAdmin
+      .from('email_preferences').select('comment_emails').eq('user_id', listing.seller_id).maybeSingle()
+    if (preferenceError) throw preferenceError
+    if (!preferences?.comment_emails) return { statusCode: 200, headers, body: JSON.stringify({ sent: false }) }
+
     const { data: seller } = await supabaseAdmin
       .from('profiles')
       .select('full_name, email')
@@ -81,6 +88,7 @@ exports.handler = async (event) => {
           commenterName: commenter?.full_name || 'A coach',
           listingId,
           listingTitle: listing.title,
+          unsubscribeUrl: unsubscribeUrl(listing.seller_id, 'comment_emails'),
           commentText: commentText.slice(0, COMMENT_PREVIEW_LIMIT),
         }
       })

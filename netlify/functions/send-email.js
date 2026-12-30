@@ -122,11 +122,40 @@ exports.handler = async (event) => {
         from: FROM,
         to: data.to,
         subject: `New message from ${data.senderName}`,
+        headers: { 'List-Unsubscribe': `<${data.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
         html: simpleEmail(`${esc(data.senderName)} sent you a message`, `
           ${data.listingTitle ? `<p style="color:#a9bdc9;font-size:14px;margin:0 0 16px;">About: ${esc(data.listingTitle)}</p>` : ''}
           <p style="color:#ffffff;font-size:15px;line-height:1.7;margin:0 0 24px;padding:16px;background:#0D3247;border-radius:8px;white-space:pre-line;">${esc(data.preview)}</p>
           <p style="margin:0 0 20px;">${emailButton('https://coachespaycoaches.org/messages?convo=' + encodeURIComponent(data.conversationId), 'Read and Reply')}</p>
-          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;">Reply on the site. Replies to this email aren't delivered.</p>`)
+          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;">Reply on the site. Replies to this email aren't delivered. <a href="${esc(data.unsubscribeUrl)}" style="color:#FDFB54;">Turn off these emails</a>.</p>`)
+      })
+    }
+
+    if (type === 'recap') {
+      const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
+      const stat = (value, label) => `<tr><td style="padding:10px 0;border-bottom:1px solid #1d4d68;color:#a9bdc9;font-size:14px;">${label}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #1d4d68;color:#ffffff;font-size:18px;font-weight:800;">${value}</td></tr>`
+      const rows = [
+        data.is_seller && stat(data.sales, 'Sales'),
+        data.is_seller && stat(`$${Number(data.earnings).toFixed(2)}`, 'You earned'),
+        data.is_seller && stat(data.views, 'Listing views'),
+        (data.is_seller || data.followers > 0) && stat(data.followers, 'New followers'),
+        data.reviews > 0 && stat(data.reviews, 'New reviews'),
+        data.comments > 0 && stat(data.comments, 'New comments'),
+      ].filter(Boolean).join('')
+      const firstName = String(data.name || 'Coach').trim().split(/\s+/)[0]
+      await sendEmail({
+        from: FROM,
+        to: data.to,
+        subject: data.sales > 0 ? `Your week: ${count(data.sales, 'sale', 'sales')}, $${Number(data.earnings).toFixed(2)} earned` : 'Your week on Coaches Pay Coaches',
+        headers: { 'List-Unsubscribe': `<${data.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+        html: simpleEmail(`Your week, ${esc(firstName)}`, `
+          ${rows ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">${rows}</table>` : ''}
+          ${data.top_listing ? `<p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0 0 24px;"><span style="color:#a9bdc9;">Most viewed:</span> ${esc(data.top_listing)}</p>` : ''}
+          ${data.unread > 0 ? `<p style="color:#ffffff;font-size:15px;margin:0 0 14px;">You have ${count(data.unread, 'unread message', 'unread messages')}.</p><p style="margin:0 0 28px;">${emailButton('https://coachespaycoaches.org/messages', 'Read Messages')}</p>` : ''}
+          ${data.new_listings.length ? `<p style="color:#a9bdc9;font-size:14px;margin:0 0 10px;">New from coaches you follow</p>${data.new_listings.map(l => `<p style="margin:0 0 10px;font-size:15px;"><a href="https://coachespaycoaches.org/listing/${encodeURIComponent(l.id)}" style="color:#FDFB54;font-weight:700;">${esc(l.title)}</a> <span style="color:#a9bdc9;">by ${esc(l.coach)}</span></p>`).join('')}<div style="height:18px;"></div>` : ''}
+          ${!rows && !data.unread && !data.new_listings.length ? '<p style="color:#a9bdc9;font-size:15px;line-height:1.7;margin:0 0 24px;">It was a quiet week. Nothing new to report.</p>' : ''}
+          <p style="margin:0 0 24px;">${emailButton('https://coachespaycoaches.org/' + (data.is_seller ? 'seller' : 'dashboard'), data.is_seller ? 'Open My Store' : 'Open My Dashboard')}</p>
+          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;">You turned on the weekly recap. <a href="${esc(data.unsubscribeUrl)}" style="color:#FDFB54;">Turn off these emails</a>.</p>`)
       })
     }
 
@@ -209,6 +238,7 @@ exports.handler = async (event) => {
       await sendEmail({
         from: 'Coaches Pay Coaches <noreply@coachespaycoaches.org>',
         to: data.sellerEmail,
+        headers: { 'List-Unsubscribe': `<${data.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
         subject: `New comment on "${data.listingTitle}" 💬`,
         html: `
           <!DOCTYPE html>
@@ -225,18 +255,18 @@ exports.handler = async (event) => {
                   <tr>
                     <td style="padding:40px;">
                       <p style="font-weight:900;font-size:26px;text-transform:uppercase;color:#ffffff;margin:0 0 8px;">New Comment 💬</p>
-                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 20px;">${data.commenterName || 'Someone'} commented on <strong style="color:#ffffff;">${data.listingTitle}</strong>:</p>
+                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 20px;">${data.commenterName || 'Someone'} commented on <strong style="color:#ffffff;">${esc(data.listingTitle)}</strong>:</p>
 
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:18px 20px;margin-bottom:28px;">
                         <tr><td>
-                          <p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0;">"${data.commentText}"</p>
+                          <p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0;">"${esc(data.commentText)}"</p>
                         </td></tr>
                       </table>
 
                       <table cellpadding="0" cellspacing="0">
                         <tr>
                           <td style="background:#FDFB54;border-radius:8px;">
-                            <a href="https://coachespaycoaches.org/listing/${data.listingId}" style="display:inline-block;padding:12px 28px;font-weight:800;font-size:14px;text-transform:uppercase;color:#0D3247;text-decoration:none;">
+                            <a href="https://coachespaycoaches.org/listing/${esc(data.listingId)}" style="display:inline-block;padding:12px 28px;font-weight:800;font-size:14px;text-transform:uppercase;color:#0D3247;text-decoration:none;">
                               View & Reply →
                             </a>
                           </td>
@@ -246,6 +276,7 @@ exports.handler = async (event) => {
                   </tr>
                   <tr>
                     <td style="background:#0D3247;padding:18px 40px;border-top:1px solid rgba(255,255,255,0.07);">
+                      <p style="color:#7a95ae;font-size:12px;margin:0 0 8px;"><a href="${esc(data.unsubscribeUrl)}" style="color:#FDFB54;">Turn off comment emails</a></p>
                       <p style="color:#7a95ae;font-size:12px;margin:0;">© 2026 Coaches Pay Coaches · <a href="https://coachespaycoaches.org" style="color:#FDFB54;text-decoration:none;">coachespaycoaches.org</a></p>
                     </td>
                   </tr>

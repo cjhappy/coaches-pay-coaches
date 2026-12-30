@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { reply } = require('../lib/http')
 const { requestEmail } = require('../lib/email')
+const { unsubscribeUrl } = require('../lib/unsubscribe')
 
 const supabaseAdmin = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
 const supabaseAuth = createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY)
@@ -30,6 +31,12 @@ exports.handler = async (event) => {
     if (!convo || ![convo.buyer_id, convo.seller_id].includes(sender)) return reply(403, { error: 'Unknown message' })
     const recipientId = convo.buyer_id === sender ? convo.seller_id : convo.buyer_id
 
+    // Off unless they turned it on in Account Settings
+    const { data: preferences, error: preferenceError } = await supabaseAdmin
+      .from('email_preferences').select('message_emails').eq('user_id', recipientId).maybeSingle()
+    if (preferenceError) throw preferenceError
+    if (!preferences?.message_emails) return reply(200, { sent: false })
+
     const key = { conversation_id: message.conversation_id, recipient_id: recipientId }
     const { data: last, error: logError } = await supabaseAdmin.from('message_emails').select('sent_at').match(key).maybeSingle()
     if (logError) throw logError
@@ -45,6 +52,7 @@ exports.handler = async (event) => {
       listingTitle: convo.listings?.title,
       preview: message.content.length > 300 ? message.content.slice(0, 300) + '...' : message.content,
       conversationId: message.conversation_id,
+      unsubscribeUrl: unsubscribeUrl(recipientId, 'message_emails'),
     })
     const { error: saveError } = await supabaseAdmin.from('message_emails').upsert({ ...key, sent_at: new Date().toISOString() })
     if (saveError) console.error('Could not log message email:', saveError.message)
