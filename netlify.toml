@@ -13,6 +13,10 @@
   function = "social-meta"
 
 [[edge_functions]]
+  path = "/bundle/*"
+  function = "social-meta"
+
+[[edge_functions]]
   path = "/coach/*"
   function = "social-meta"
 

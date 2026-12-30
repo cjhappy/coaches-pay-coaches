@@ -152,6 +152,7 @@ export default function Purchases() {
                     <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', color: 'var(--navy)' }}>
                       {getTitle(purchase)}
                     </div>
+                    {purchase.license === 'team' && <span className="tag">Team license</span>}
                     {purchase.quantity > 1 && <span className="tag">{purchase.quantity} copies</span>}
                     {!purchase.listings && (
                       <span className="muted" style={{ fontSize: '10px', border: '1px solid var(--border-on-cream)', padding: '2px 6px', borderRadius: '100px' }}>Removed</span>
@@ -162,7 +163,7 @@ export default function Purchases() {
                     {getCategory(purchase) && <span className="tag">{getCategory(purchase)}</span>}
                   </div>
                   <div className="muted" style={{ fontSize: '.8rem' }}>
-                    {getFileName(purchase) && `${getFileName(purchase)} · `}Purchased {new Date(purchase.created_at).toLocaleDateString()}
+                    {getFileName(purchase) && `${getFileName(purchase)} · `}Purchased {new Date(purchase.created_at).toLocaleDateString()}{purchase.bundle_title && `, in ${purchase.bundle_title}`}
                   </div>
                   {getUpdate(purchase) && (
                     <p style={{ color: 'var(--navy)', fontSize: '.85rem', marginTop: '8px', lineHeight: 1.5 }}>
@@ -173,7 +174,7 @@ export default function Purchases() {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>
                   <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem' }}>
-                    {purchase.amount_total === 0 ? 'FREE' : `$${Number(purchase.amount_total).toFixed(2)}`}
+                    {Number(purchase.amount_total) === 0 ? (purchase.bundle_id ? 'INCLUDED' : 'FREE') : `$${Number(purchase.amount_total).toFixed(2)}`}
                   </div>
                   <button
                     className="btn btn-green"

@@ -21,11 +21,12 @@ export default function CheckoutSuccess() {
     requestFile({ sessionId }).then(setOrder).catch(err => setError(err.message))
   }, [sessionId])
 
-  async function handleDownload() {
+  // Links are short-lived, so a new one is made for each click
+  async function handleDownload(index = 0) {
     setOpening(true)
     setError(null)
     try {
-      await openFile(async () => (await requestFile({ sessionId })).url)
+      await openFile(async () => (await requestFile({ sessionId })).files[index].url)
     } catch (err) {
       setError(err.message)
     }
@@ -49,8 +50,13 @@ export default function CheckoutSuccess() {
             <>
               {order?.title && <p style={{ color: 'var(--navy)', fontWeight: 700, marginBottom: '1.25rem' }}>{order.title}</p>}
               {!order && !error && <p className="muted" role="status" style={{ marginBottom: '1.5rem' }}>Getting your file...</p>}
-              {order && (
-                <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center', marginBottom: '1.25rem' }} onClick={handleDownload} disabled={opening}>
+              {order?.files?.length > 1 && order.files.map((f, i) => (
+                <button key={i} className="btn btn-green" style={{ width: '100%', justifyContent: 'space-between', textTransform: 'none', marginBottom: '.75rem' }} onClick={() => handleDownload(i)} disabled={opening}>
+                  <span style={{ textAlign: 'left' }}>{f.title}</span><span>Download</span>
+                </button>
+              ))}
+              {order && !(order.files?.length > 1) && (
+                <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center', marginBottom: '1.25rem' }} onClick={() => handleDownload()} disabled={opening}>
                   {opening ? 'Opening...' : 'Download Now'}
                 </button>
               )}

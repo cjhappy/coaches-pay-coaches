@@ -34,6 +34,7 @@ export default async (request, context) => {
 
   const url = new URL(request.url)
   const listingMatch = url.pathname.match(/^\/listing\/([^/]+)/)
+  const bundleMatch = url.pathname.match(/^\/bundle\/([0-9a-f-]{36})/)
   const sportMatch = url.pathname.match(/^\/resources\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/)
   const coachMatch = url.pathname.match(/^\/coach\/([^/]+)/)
 
@@ -41,6 +42,8 @@ export default async (request, context) => {
   try {
     if (listingMatch) {
       meta = await fetchListingMeta(listingMatch[1])
+    } else if (bundleMatch) {
+      meta = await fetchBundleMeta(bundleMatch[1])
     } else if (sportMatch) {
       meta = await fetchSportMeta(sportMatch[1], sportMatch[2])
     } else if (coachMatch) {
@@ -74,6 +77,16 @@ async function fetchListingMeta(id) {
     title: `${listing.title} — Coaches Pay Coaches`,
     description: (listing.description || '').slice(0, 200) || `${price} coaching resource on Coaches Pay Coaches.`,
     image: listing.thumbnail_url || FALLBACK_IMAGE,
+  }
+}
+
+async function fetchBundleMeta(id) {
+  const rows = await supabaseGet(`bundles?id=eq.${id}&select=title,description,price&limit=1`)
+  if (!rows?.[0]) return null
+  return {
+    title: `${rows[0].title} — Coaches Pay Coaches`,
+    description: (rows[0].description || `A bundle of coaching resources for $${Number(rows[0].price).toFixed(2)}.`).slice(0, 200),
+    image: FALLBACK_IMAGE,
   }
 }
 

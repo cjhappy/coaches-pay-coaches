@@ -33,6 +33,7 @@ const Feed = lazy(() => import('./pages/Feed'))
 const RefundPolicy = lazy(() => import('./pages/Refunds'))
 const AccountSettings = lazy(() => import('./pages/AccountSettings'))
 const SportPage = lazy(() => import('./pages/SportPage'))
+const BundleDetail = lazy(() => import('./pages/BundleDetail'))
 const Requests = lazy(() => import('./pages/Requests'))
 const Saved = lazy(() => import('./pages/Saved'))
 
@@ -62,6 +63,7 @@ function App() {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/resources/:sport/:category?" element={<SportPage />} />
           <Route path="/requests/:id?" element={<Requests />} />
+          <Route path="/bundle/:id" element={<BundleDetail />} />
           <Route path="/listing/:id" element={<ListingDetail />} />
           <Route path="/checkout-success" element={<CheckoutSuccess />} />
           <Route path="/find-order" element={<FindOrder />} />

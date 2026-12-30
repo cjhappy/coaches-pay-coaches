@@ -332,12 +332,12 @@ exports.handler = async (event) => {
                   <tr>
                     <td style="padding:40px;">
                       <p style="font-weight:900;font-size:28px;text-transform:uppercase;color:#ffffff;margin:0 0 8px;">You Made a Sale! 🎉</p>
-                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 28px;">Great news, ${data.sellerName} — someone just purchased your resource.</p>
+                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 28px;">Great news, ${esc(data.sellerName)} — someone just purchased your resource.</p>
 
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Resource</span>
-                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
+                          <span style="color:#ffffff;font-size:13px;float:right;">${esc(data.listingTitle)}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
                         </td></tr>
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Sale Price</span>
@@ -399,12 +399,12 @@ exports.handler = async (event) => {
                   <tr>
                     <td style="padding:40px;">
                       <p style="font-weight:900;font-size:28px;text-transform:uppercase;color:#ffffff;margin:0 0 8px;">Your Purchase is Ready! 📥</p>
-                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 28px;">Thanks for your purchase, ${data.buyerName}! Your resource is ready to download.</p>
+                      <p style="color:#7a95ae;font-size:15px;line-height:1.7;margin:0 0 28px;">Thanks for your purchase, ${esc(data.buyerName)}! Your resource is ready to download.</p>
 
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#7a95ae;font-size:13px;">Resource</span>
-                          <span style="color:#ffffff;font-size:13px;float:right;">${data.listingTitle}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
+                          <span style="color:#ffffff;font-size:13px;float:right;">${esc(data.listingTitle)}${data.quantity > 1 ? ` × ${data.quantity} copies` : ''}</span>
                         </td></tr>
                         <tr><td style="padding:6px 0;">
                           <span style="color:#7a95ae;font-size:13px;">Amount Paid</span>
@@ -412,6 +412,8 @@ exports.handler = async (event) => {
                         </td></tr>
                       </table>
 
+                      ${data.isTeam ? '<p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0 0 24px;">Your team license lets you share this with your whole coaching staff.</p>' : ''}
+                      ${data.downloads ? data.downloads.map(d => `<p style="color:#ffffff;font-size:15px;font-weight:700;margin:0 0 8px;">${esc(d.title)}</p><p style="margin:0 0 22px;">${emailButton(d.url, 'Download')}</p>`).join('') : `
                       <table cellpadding="0" cellspacing="0">
                         <tr>
                           <td style="background:#FDFB54;border-radius:8px;">
@@ -420,11 +422,11 @@ exports.handler = async (event) => {
                             </a>
                           </td>
                         </tr>
-                      </table>
+                      </table>`}
 
                       ${data.isGuest ? `
                       <p style="color:#7a95ae;font-size:12.5px;line-height:1.6;margin:22px 0 0;">
-                        This link works for 30 days. Lost it later? <a href="https://coachespaycoaches.org/find-order" style="color:#FDFB54;text-decoration:none;">Get a new link</a>. Want it saved somewhere permanent? <a href="https://coachespaycoaches.org/auth" style="color:#FDFB54;text-decoration:none;">Create a free account</a> with this same email and future purchases (and this one) will live in your library.
+                        ${data.downloads ? 'These links work' : 'This link works'} for 30 days. Lost it later? <a href="https://coachespaycoaches.org/find-order" style="color:#FDFB54;text-decoration:none;">Get a new link</a>. Want it saved somewhere permanent? <a href="https://coachespaycoaches.org/auth" style="color:#FDFB54;text-decoration:none;">Create a free account</a> with this same email and future purchases (and this one) will live in your library.
                       </p>
                       ` : ''}
                     </td>

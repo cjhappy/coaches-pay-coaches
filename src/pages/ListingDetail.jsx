@@ -18,6 +18,8 @@ import Avatar from '../components/Avatar'
 import SaveButton from '../components/SaveButton'
 import CommentSection from '../components/CommentSection'
 import EmptyState from '../components/EmptyState'
+import BuyPanel from '../components/BuyPanel'
+import BundleShelf from '../components/BundleShelf'
 import ShareGraphic from '../components/ShareGraphic'
 import { sportPath } from '../lib/catalog'
 
@@ -83,23 +85,18 @@ function VerifiedBadge() {
   )
 }
 
-const MAX_QUANTITY = 50 // must match create-checkout.js
-
 export default function ListingDetail() {
   const { id } = useParams()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const [listing, setListing] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [purchasing, setPurchasing] = useState(false)
   const [error, setError] = useState(null)
   const [reviews, setReviews] = useState([])
   const [related, setRelated] = useState([])
   const [hasPurchased, setHasPurchased] = useState(false)
   const [hasReviewed, setHasReviewed] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
-  const [refundConsent, setRefundConsent] = useState(false)
-  const [quantity, setQuantity] = useState(1)
   const [makingGraphic, setMakingGraphic] = useState(false)
 
   useEffect(() => {
@@ -162,60 +159,6 @@ export default function ListingDetail() {
       .or(buyableFilter(readySellerIds))
       .limit(3)
     setRelated(data || [])
-  }
-
-  async function handlePurchase() {
-    if (!refundConsent) { setError('Please confirm you have read and agree to the no-refund policy.'); return }
-
-    if (!listing.profiles?.stripe_charges_enabled) {
-      setError('This seller has not set up payments yet. Please check back later.')
-      return
-    }
-    if (listing.price > 0 && listing.price < 3) {
-      setError('This listing has an invalid price. Please contact support.')
-      return
-    }
-    if (profile?.id === listing.seller_id) {
-      setError('You cannot purchase your own listing.')
-      return
-    }
-
-    setPurchasing(true)
-    setError(null)
-
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/.netlify/functions/create-checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // Omit Authorization entirely for guests — create-checkout treats
-          // a missing/no session as a guest checkout, not an error.
-          ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {})
-        },
-        body: JSON.stringify({ listingId: listing.id, buyerId: profile?.id, quantity, returnUrl: window.location.origin })
-      })
-      const data = await res.json()
-      if (data.error) throw new Error(data.error)
-      // Give tracking a moment, but never hold up checkout for it
-      await Promise.race([track('checkout_start', listing.id), new Promise(r => setTimeout(r, 600))])
-      window.location.href = data.url
-    } catch (err) {
-      const msg = err.message || ''
-      if (msg.includes('not finished Stripe onboarding') || msg.includes('not connected Stripe')) {
-        setError('This seller hasn\'t finished setting up payments yet. Please check back later.')
-      } else if (msg.includes('stripe_account_id') || msg.includes('Stripe')) {
-        setError('Payment setup issue with this seller. Please try again later.')
-      } else if (msg.includes('Listing not found')) {
-        setError('This listing is no longer available.')
-      } else if (msg.includes('network') || msg.includes('fetch')) {
-        setError('Network error — please check your connection and try again.')
-      } else {
-        setError('Something went wrong. Please try again or contact support.')
-      }
-    }
-
-    setPurchasing(false)
   }
 
   async function handleDownload() {
@@ -324,6 +267,8 @@ export default function ListingDetail() {
             <p style={{ color: 'var(--navy)', lineHeight: 1.8, fontSize: '.95rem', marginTop: '0.5rem' }}>
               {listing.description}
             </p>
+
+            <BundleShelf title="Get it in a bundle" sellerId={listing.seller_id} listingId={listing.id} style={{ marginTop: '2.5rem' }} />
 
             <div style={{ marginTop: '2.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
@@ -437,49 +382,7 @@ export default function ListingDetail() {
                     </p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                    <span style={{ color: 'var(--navy)', fontSize: '.85rem', fontWeight: 700 }}>Copies</span>
-                    <div style={{ display: 'flex', alignItems: 'center', border: '1.5px solid var(--navy)', borderRadius: '8px', overflow: 'hidden' }}>
-                      <button type="button" aria-label="Fewer copies" disabled={quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                        style={{ width: '40px', height: '40px', border: 'none', background: 'transparent', color: 'var(--navy)', fontSize: '1.2rem', cursor: quantity <= 1 ? 'not-allowed' : 'pointer', opacity: quantity <= 1 ? 0.35 : 1 }}>−</button>
-                      <span aria-live="polite" style={{ minWidth: '36px', textAlign: 'center', color: 'var(--navy)', fontWeight: 800 }}>{quantity}</span>
-                      <button type="button" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(q => Math.min(MAX_QUANTITY, q + 1))}
-                        style={{ width: '40px', height: '40px', border: 'none', background: 'transparent', color: 'var(--navy)', fontSize: '1.2rem', cursor: quantity >= MAX_QUANTITY ? 'not-allowed' : 'pointer', opacity: quantity >= MAX_QUANTITY ? 0.35 : 1 }}>+</button>
-                    </div>
-                  </div>
-
-                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', marginBottom: '1rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={refundConsent}
-                      onChange={e => { setRefundConsent(e.target.checked); setError(null) }}
-                      style={{ marginTop: '3px', accentColor: 'var(--green)', flexShrink: 0, width: '15px', height: '15px', cursor: 'pointer' }}
-                    />
-                    <span className="muted" style={{ fontSize: '.78rem', lineHeight: 1.5 }}>
-                      I understand that all sales are final. I have reviewed the listing and agree to the{' '}
-                      <a href="/refunds" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>
-                        no-refund policy
-                      </a>.
-                    </span>
-                  </label>
-
-                  <button
-                    className="btn btn-green"
-                    style={{ width: '100%', justifyContent: 'center', opacity: refundConsent ? 1 : 0.45, cursor: refundConsent ? 'pointer' : 'not-allowed' }}
-                    onClick={handlePurchase}
-                    disabled={purchasing}
-                  >
-                    {purchasing ? 'Redirecting...' : (quantity > 1 ? `Purchase ${quantity} copies · $` : 'Purchase $') + (Number(listing.price) * quantity).toFixed(2)}
-                  </button>
-
-                  {!user && (
-                    <p className="muted" style={{ fontSize: '.75rem', textAlign: 'center', marginTop: '10px', lineHeight: 1.5 }}>
-                      Buying as a guest — we'll email your download link.{' '}
-                      <a href="/auth" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>
-                        Log in
-                      </a> to save it to a library instead.
-                    </p>
-                  )}
+                  <BuyPanel listing={listing} />
                 </>
               )}
 

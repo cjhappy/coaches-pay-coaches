@@ -12,6 +12,7 @@ import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import EmptyState from '../components/EmptyState'
 import ShareGraphic from '../components/ShareGraphic'
+import SellerOffers from '../components/SellerOffers'
 import OpenRequests from '../components/OpenRequests'
 import { compressImage } from '../lib/imageCompress'
 
@@ -305,6 +306,7 @@ export default function SellerDashboard() {
   const stripeIncomplete = stripeConnected && !stripeFullyActive
   const canSell = !!profile?.stripe_charges_enabled
   const hiddenCount = canSell ? 0 : listings.filter(l => l.price > 0).length
+  const orderCount = new Set(sales.map(s => s.stripe_session_id || s.id)).size // a bundle is one order
   const totalEarnings = sales.reduce((sum, s) => sum + Number(s.amount_seller), 0)
   const totalRevenue = sales.reduce((sum, s) => sum + Number(s.amount_total), 0)
 
@@ -407,7 +409,7 @@ export default function SellerDashboard() {
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
             <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Sales</div>
-            <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{sales.length}</div>
+            <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{orderCount}</div>
             <div className="muted" style={{ fontSize: '.78rem', marginTop: '4px' }}>completed orders</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
@@ -424,7 +426,10 @@ export default function SellerDashboard() {
             Listings ({listings.length})
           </button>
           <button onClick={() => setActiveTab('sales')} style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '.9rem', fontWeight: 500, transition: 'all .2s', background: activeTab === 'sales' ? 'var(--navy)' : 'transparent', color: activeTab === 'sales' ? 'var(--yellow)' : 'var(--muted-on-cream)' }}>
-            Sales ({sales.length})
+            Sales ({orderCount})
+          </button>
+          <button onClick={() => setActiveTab('offers')} style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '.9rem', fontWeight: 500, transition: 'all .2s', background: activeTab === 'offers' ? 'var(--navy)' : 'transparent', color: activeTab === 'offers' ? 'var(--yellow)' : 'var(--muted-on-cream)' }}>
+            Bundles & Codes
           </button>
         </div>
 
@@ -477,6 +482,8 @@ export default function SellerDashboard() {
           </>
         )}
 
+        {activeTab === 'offers' && <SellerOffers listings={listings} sales={sales} canSell={canSell} />}
+
         {activeTab === 'sales' && (
           <>
             <RevenueChart sales={sales} />
@@ -494,10 +501,13 @@ export default function SellerDashboard() {
                     )}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>{sale.listings?.title}</div>
-                      <div style={{ display: 'flex', gap: '6px', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
                         <span className="tag">{sale.listings?.sport}</span>
                         <span className="tag">{sale.listings?.category}</span>
                         {sale.quantity > 1 && <span className="tag">{sale.quantity} copies</span>}
+                        {sale.license === 'team' && <span className="tag">Team license</span>}
+                        {sale.bundle_title && <span className="tag">Bundle: {sale.bundle_title}</span>}
+                        {sale.discount_code && <span className="tag">{sale.discount_code}</span>}
                       </div>
                       <div className="muted" style={{ fontSize: '.78rem' }}>{new Date(sale.created_at).toLocaleDateString()}</div>
                     </div>

@@ -9,6 +9,7 @@ import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import SaveButton from '../components/SaveButton'
 import RecentlyViewed from '../components/RecentlyViewed'
+import BundleShelf from '../components/BundleShelf'
 import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { getSport } from '../lib/visitor'
 import { SPORTS as ALL_SPORTS, CATEGORIES as ALL_CATEGORIES } from '../lib/catalog'
@@ -203,6 +204,8 @@ export default function Marketplace() {
       <div style={{ padding: '2rem 5%' }}>
 
         {!search && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginBottom: '2rem' }} />}
+
+        {!search && category === 'All' && <BundleShelf title="Bundles" sport={sport === 'All' ? null : sport} style={{ marginBottom: '2rem' }} />}
 
         {/* Filter bar */}
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1.5rem' }}>

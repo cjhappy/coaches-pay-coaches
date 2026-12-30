@@ -223,7 +223,8 @@ export default function Admin() {
   const buyers = users.filter(u => u.role === 'buyer' || u.role === 'both')
   const verifiedSellers = users.filter(u => u.verified)
   const totalRevenue = completedPurchases.reduce((sum, p) => sum + Number(p.amount_platform), 0)
-  const totalSales = completedPurchases.length
+  // A bundle has a row for each file but is one sale
+  const totalSales = new Set(completedPurchases.map(p => p.stripe_session_id || p.id)).size
   const now = new Date()
   const revenueThisMonth = completedPurchases
     .filter(p => {
@@ -335,7 +336,7 @@ export default function Admin() {
         <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px', marginBottom: '1.5rem', width: 'fit-content', maxWidth: '100%', flexWrap: 'wrap' }}>
           <button onClick={() => setActiveTab('users')} style={tabStyle('users')}>Users ({filteredUsers.length})</button>
           <button onClick={() => setActiveTab('listings')} style={tabStyle('listings')}>Listings ({filteredListings.length})</button>
-          <button onClick={() => setActiveTab('sales')} style={tabStyle('sales')}>Sales ({completedPurchases.length})</button>
+          <button onClick={() => setActiveTab('sales')} style={tabStyle('sales')}>Sales ({totalSales})</button>
           <button onClick={() => setActiveTab('traffic')} style={tabStyle('traffic')}>Traffic</button>
           <button onClick={() => setActiveTab('site')} style={tabStyle('site')}>Site</button>
           <button onClick={() => setActiveTab('moderation')} style={{ ...tabStyle('moderation'), position: 'relative' }}>

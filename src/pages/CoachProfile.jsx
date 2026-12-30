@@ -11,6 +11,7 @@ import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
+import BundleShelf from '../components/BundleShelf'
 import { notify } from '../lib/notify'
 
 function CopyLinkButton({ url }) {
@@ -347,6 +348,7 @@ export default function CoachProfile() {
       <CoachReviews sellerId={id} reviews={reviews} loading={reviewsLoading} />
 
       <div className="dash-body">
+        <BundleShelf title="Bundles" sellerId={coach.id} limit={20} style={{ marginBottom: '2.5rem' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
           <div className="section-label" style={{ margin: 0 }}>
             Resources by {coach.full_name?.split(' ')[0]}

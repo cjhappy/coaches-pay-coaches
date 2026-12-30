@@ -33,7 +33,7 @@ export default function Terms() {
           },
           {
             title: '5. Buyer Terms',
-            body: 'All purchases are final. We do not offer refunds except in cases where the purchased content is materially different from what was described, or if the file is corrupted and cannot be accessed. By purchasing, you receive a personal, non-transferable license to use the materials for your own coaching purposes. You may not resell, redistribute, or share purchased materials.'
+            body: 'All purchases are final. We do not offer refunds except in cases where the purchased content is materially different from what was described, or if the file is corrupted and cannot be accessed. By purchasing, you receive a personal, non-transferable license to use the materials for your own coaching purposes. You may not resell, redistribute, or share purchased materials. If you buy a team license, you may also share the materials with the coaching staff of your own team or program, but not outside it.'
           },
           {
             title: '6. Prohibited Content',

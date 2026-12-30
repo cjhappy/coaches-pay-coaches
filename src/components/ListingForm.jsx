@@ -33,6 +33,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
   const [title, setTitle] = useState(listing?.title || '')
   const [description, setDescription] = useState(listing?.description || '')
   const [price, setPrice] = useState(listing?.price ?? '')
+  const [teamPrice, setTeamPrice] = useState(listing?.team_price ?? '')
   const [sport, setSport] = useState(listing?.sport || '')
   const [category, setCategory] = useState(listing?.category || '')
   const [file, setFile] = useState(null)
@@ -91,6 +92,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
 
     const priceError = validatePrice(price)
     if (priceError) { setError(priceError); return }
+    if (teamPriceInvalid) { setError('The team license has to cost more than a single copy.'); return }
 
     setLoading(true)
 
@@ -128,6 +130,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         title,
         description,
         price: parseFloat(price) || 0,
+        team_price: priceNum >= 3 && teamPrice !== '' ? parseFloat(teamPrice) : null,
         sport,
         category,
         file_url,
@@ -164,6 +167,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
 
   const priceNum = parseFloat(price)
   const priceInvalid = priceNum > 0 && priceNum < 3
+  const teamPriceInvalid = priceNum >= 3 && teamPrice !== '' && !(parseFloat(teamPrice) > priceNum && parseFloat(teamPrice) <= 10000)
   const willBeHidden = priceNum >= 3 && !profile?.stripe_charges_enabled
 
   return (
@@ -233,6 +237,18 @@ export default function ListingForm({ listing, onSave, onCancel }) {
             )}
           </div>
 
+          {priceNum >= 3 && (
+            <div>
+              <label className="form-label" htmlFor="team-price">Team license price (optional)</label>
+              <input id="team-price" className="form-input" type="number" min="0" step="0.01" value={teamPrice} onChange={e => setTeamPrice(e.target.value)} placeholder="Leave empty for none" />
+              <p style={{ color: teamPriceInvalid ? '#b91c1c' : 'var(--muted-on-cream)', fontSize: '.78rem', marginTop: '4px', lineHeight: 1.5 }}>
+                {teamPriceInvalid ? `It has to be more than $${priceNum.toFixed(2)}.`
+                  : teamPrice !== '' ? <>You'll earn ${sellerEarnings(parseFloat(teamPrice)).toFixed(2)} per team license.</>
+                  : 'Lets one buyer share the file with their whole coaching staff.'}
+              </p>
+            </div>
+          )}
+
           <div>
             <label className="form-label">Thumbnail Image (optional)</label>
             <input className="form-input" type="file" accept="image/*" onChange={handleThumbnailChange} />
@@ -258,7 +274,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         {error && <p className="auth-error">{error}</p>}
 
         <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-          <button type="submit" className="btn btn-green" disabled={loading || priceInvalid}>
+          <button type="submit" className="btn btn-green" disabled={loading || priceInvalid || teamPriceInvalid}>
             {loading ? 'Saving...' : listing ? 'Save Changes →' : 'Publish Listing →'}
           </button>
           <button type="button" className="btn btn-ghost-dark" onClick={onCancel}>Cancel</button>

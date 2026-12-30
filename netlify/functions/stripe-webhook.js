@@ -1,6 +1,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
 const { createClient } = require('@supabase/supabase-js')
 const { ADMIN_EMAILS, requestEmail } = require('../lib/email')
+const { toCents, split } = require('../lib/pricing')
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -21,7 +22,7 @@ async function alertAdmins(stripeEvent, problem) {
     await requestEmail('order_alert', {
       to: ADMIN_EMAILS,
       problem,
-      listingTitle: listing?.title,
+      listingTitle: session.metadata?.bundle_title || listing?.title,
       buyerEmail: session.customer_details?.email || session.customer_email,
       amount: session.amount_total != null ? `$${(session.amount_total / 100).toFixed(2)}` : null,
       paymentId: session.payment_intent,
@@ -83,13 +84,18 @@ exports.handler = async (event) => {
       const guestEmail = isGuest ? (session.customer_details?.email || session.customer_email || null) : null
       const guestName = isGuest ? (session.customer_details?.name || 'Coach') : null
 
-      // Fetch listing snapshot before inserting purchase
-      const { data: listing, error: listingError } = await supabase
+      // A bundle has several listings. Everything else has one.
+      const listingIds = session.metadata.listing_ids?.split(',') || [listing_id]
+      const { data: foundListings, error: listingError } = await supabase
         .from('listings')
-        .select('title, sport, category, thumbnail_url, file_name, file_url')
-        .eq('id', listing_id)
-        .maybeSingle()
+        .select('id, title, sport, category, price, thumbnail_url, file_name, file_url')
+        .in('id', listingIds)
       if (listingError) throw new Error(`Listing lookup failed: ${listingError.message}`)
+      const listings = listingIds.map(id => (foundListings || []).find(l => l.id === id)).filter(Boolean)
+      const bundleTitle = session.metadata.bundle_title || null
+      const isTeam = session.metadata.license === 'team'
+      const listing = listings[0]
+      const orderTitle = bundleTitle || (listing && listing.title + (isTeam ? ' (team license)' : ''))
 
       // A retry of this event may find the purchase already saved
       const { data: priorRows, error: priorError } = await supabase
@@ -101,32 +107,48 @@ exports.handler = async (event) => {
       const alreadySaved = (priorRows || []).length > 0
 
       if (!alreadySaved) {
-      const { error: purchaseError } = await supabase.from('purchases').insert({
-        buyer_id: isGuest ? null : buyer_id,
-        guest_email: guestEmail,
-        listing_id,
-        seller_id,
-        quantity,
-        amount_total: parseFloat(amount_total),
-        amount_seller: parseFloat(amount_seller),
-        amount_platform: parseFloat(amount_platform),
-        stripe_session_id: session.id,
-        // Disputes/chargebacks reference the payment_intent, not the
-        // checkout session, so this is what lets the dispute handler below
-        // find its way back to the right purchase row.
-        stripe_payment_intent_id: session.payment_intent || null,
-        status: 'completed',
-        // Becomes 'sent' once the buyer's email goes out. Admin flags the rest.
-        delivery_status: 'pending',
-        // Snapshot of listing at time of purchase
-        listing_title: listing?.title || null,
-        listing_sport: listing?.sport || null,
-        listing_category: listing?.category || null,
-        listing_thumbnail_url: listing?.thumbnail_url || null,
-        listing_file_name: listing?.file_name || null,
-        listing_file_url: listing?.file_url || null,
-      })
-      if (purchaseError) throw new Error(`Purchase save failed: ${purchaseError.message}`)
+        // One row per file, so the library, reviews and new versions work the
+        // same for bundles. The money is shared out by each file's own price.
+        const rows = listings.length ? listings : [null]
+        const weights = rows.map(l => toCents(l?.price || 0))
+        if (!weights.some(Boolean)) weights.fill(1)
+        const totals = split(toCents(amount_total), weights)
+        const fees = split(toCents(amount_platform), weights)
+        const { error: purchaseError } = await supabase.from('purchases').insert(rows.map((l, i) => ({
+          buyer_id: isGuest ? null : buyer_id,
+          guest_email: guestEmail,
+          listing_id: l?.id || listing_id,
+          seller_id,
+          quantity,
+          license: isTeam ? 'team' : 'single',
+          discount_code: session.metadata.discount_code || null,
+          discount_code_id: session.metadata.discount_code_id || null,
+          bundle_id: session.metadata.bundle_id || null,
+          bundle_title: bundleTitle,
+          amount_total: totals[i] / 100,
+          amount_seller: (totals[i] - fees[i]) / 100,
+          amount_platform: fees[i] / 100,
+          stripe_session_id: session.id,
+          // Disputes/chargebacks reference the payment_intent, not the
+          // checkout session, so this is what lets the dispute handler below
+          // find its way back to the right purchase rows.
+          stripe_payment_intent_id: session.payment_intent || null,
+          status: 'completed',
+          // Becomes 'sent' once the buyer's email goes out. Admin flags the rest.
+          delivery_status: 'pending',
+          // Snapshot of listing at time of purchase
+          listing_title: l?.title || null,
+          listing_sport: l?.sport || null,
+          listing_category: l?.category || null,
+          listing_thumbnail_url: l?.thumbnail_url || null,
+          listing_file_name: l?.file_name || null,
+          listing_file_url: l?.file_url || null,
+        })))
+        if (purchaseError) throw new Error(`Purchase save failed: ${purchaseError.message}`)
+      }
+      // The rest of the bundle still goes out, and the admins hear about the gap
+      if (listings.length && listings.length < listingIds.length) {
+        await alertAdmins(stripeEvent, `${listingIds.length - listings.length} file(s) in this bundle were deleted before the order finished`)
       }
 
       const { data: seller } = await supabase
@@ -159,7 +181,7 @@ exports.handler = async (event) => {
             actor_id: buyer_id,
             actor_name: buyer.full_name,
             content_id: listing_id,
-            content_title: listing.title,
+            content_title: orderTitle,
           })
         }
       }
@@ -167,15 +189,17 @@ exports.handler = async (event) => {
       // Guests have no library to log back into, so instead of pointing
       // them at /purchases like the email does for logged-in buyers, hand
       // them a direct signed download link good for 30 days.
-      let buyerDownloadUrl = null
-      if (isGuest && listing?.file_url) {
-        const { data: signed, error: signError } = await supabase.storage
-          .from('listings-files')
-          .createSignedUrl(listing.file_url, 60 * 60 * 24 * 30)
-        if (signError || !signed?.signedUrl) {
-          throw new Error(`Download link failed for ${listing.file_url}: ${signError?.message || 'no URL returned'}`)
+      const downloads = []
+      if (isGuest) {
+        for (const l of listings.filter(l => l.file_url)) {
+          const { data: signed, error: signError } = await supabase.storage
+            .from('listings-files')
+            .createSignedUrl(l.file_url, 60 * 60 * 24 * 30)
+          if (signError || !signed?.signedUrl) {
+            throw new Error(`Download link failed for ${l.file_url}: ${signError?.message || 'no URL returned'}`)
+          }
+          downloads.push({ title: l.title, url: signed.signedUrl })
         }
-        buyerDownloadUrl = signed.signedUrl
       }
 
       if (!listing || !seller || !buyerEmail) {
@@ -199,11 +223,13 @@ exports.handler = async (event) => {
                 sellerName: seller.full_name,
                 buyerEmail,
                 buyerName,
-                listingTitle: listing.title,
+                listingTitle: orderTitle,
                 quantity,
                 amountTotal: parseFloat(amount_total).toFixed(2),
                 amountSeller: parseFloat(amount_seller).toFixed(2),
-                buyerDownloadUrl,
+                buyerDownloadUrl: downloads.length === 1 ? downloads[0].url : null,
+                downloads: downloads.length > 1 ? downloads : null,
+                isTeam,
                 isGuest,
                 buyerOnly: alreadySaved,
               }
@@ -240,17 +266,19 @@ exports.handler = async (event) => {
     if (stripeEvent.type === 'charge.dispute.created') {
       const dispute = stripeEvent.data.object
 
-      const { data: purchase } = await supabase
+      // A bundle has several rows for one payment
+      const { data: disputed } = await supabase
         .from('purchases')
-        .select('id, listing_title, amount_total, seller_id')
+        .select('id, listing_title, bundle_title, seller_id')
         .eq('stripe_payment_intent_id', dispute.payment_intent)
-        .maybeSingle()
+      const purchase = disputed?.[0]
+      const disputedTitle = purchase?.bundle_title || purchase?.listing_title
 
       if (purchase) {
         await supabase
           .from('purchases')
           .update({ status: 'disputed', dispute_status: dispute.status, dispute_reason: dispute.reason })
-          .eq('id', purchase.id)
+          .in('id', disputed.map(p => p.id))
 
         const { data: seller } = await supabase
           .from('profiles')
@@ -263,7 +291,7 @@ exports.handler = async (event) => {
             user_id: purchase.seller_id,
             type: 'dispute',
             content_id: purchase.id,
-            content_title: purchase.listing_title,
+            content_title: disputedTitle,
           })
         }
 
@@ -285,7 +313,7 @@ exports.handler = async (event) => {
                   to,
                   isAdmin: ADMIN_EMAILS.includes(to),
                   sellerName: seller?.full_name || 'Seller',
-                  listingTitle: purchase.listing_title || 'a listing',
+                  listingTitle: disputedTitle || 'a listing',
                   amount: disputeAmount,
                   reason: dispute.reason,
                   purchaseId: purchase.id,
