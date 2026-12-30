@@ -55,7 +55,8 @@ function NavItem({ label, onClick, active, badge }) {
         flexDirection: 'column',
         alignItems: 'center',
         gap: '4px',
-        padding: '4px 10px',
+        padding: '4px 0',
+        minWidth: 0,
         position: 'relative',
         flex: 1
       }}
@@ -73,7 +74,7 @@ function NavItem({ label, onClick, active, badge }) {
         fontFamily: "'Archivo Condensed', sans-serif",
         fontWeight: active ? 800 : 600,
         textTransform: 'uppercase',
-        letterSpacing: '.08em',
+        letterSpacing: '.02em',
         color: active ? '#FDFB54' : '#9fb2bd',
         transition: 'color .2s'
       }}>{label}</span>

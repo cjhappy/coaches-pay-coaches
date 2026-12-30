@@ -26,8 +26,9 @@ export default function Marketplace() {
   const sportParam = searchParams.get('sport')
   const [sport, setSport] = useState(SPORTS.includes(sportParam) ? sportParam : 'All')
   const [category, setCategory] = useState('All')
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const searchParam = searchParams.get('search') || ''
+  const [searchInput, setSearchInput] = useState(searchParam)
+  const [search, setSearch] = useState(searchParam)
   const [sort, setSort] = useState('newest')
   const [showFollowing, setShowFollowing] = useState(false)
   const [followingIds, setFollowingIds] = useState(null) // null = not loaded yet
@@ -110,7 +111,7 @@ export default function Marketplace() {
     if (category !== 'All') query = query.eq('category', category)
     if (search.trim()) {
       // Commas, quotes and parentheses would break the filter
-      const term = search.trim().replace(/[%_*,()"\\]/g, ' ').trim()
+      const term = search.trim().replace(/[%_*,()"\\]/g, ' ').replace(/\s+/g, ' ').trim()
       query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
     }
     if (showFollowing) query = query.in('seller_id', followingIds)

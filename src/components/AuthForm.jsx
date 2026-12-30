@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 
 export default function AuthForm({ onSuccess }) {
   const { signIn, signUp } = useAuth()
-  const [mode, setMode] = useState('login')
+  const [mode, setMode] = useState(new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login')
   const [roles, setRoles] = useState({ buyer: true, seller: false })
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')

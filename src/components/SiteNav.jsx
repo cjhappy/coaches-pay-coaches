@@ -1,9 +1,31 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
+
+const PAGES = [
+  { label: 'Browse', path: '/marketplace', key: 'marketplace' },
+  { label: 'Coaches', path: '/coaches', key: 'coaches' },
+  { label: 'Feed', path: '/feed', key: 'feed' },
+]
+
+function NavSearch({ onSearch }) {
+  const [term, setTerm] = useState('')
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (term.trim()) onSearch(term.trim())
+  }
+  return (
+    <form className="nav-search" role="search" onSubmit={handleSubmit}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+      </svg>
+      <input type="search" aria-label="Search resources" placeholder="Search drills, plans, playbooks" value={term} onChange={e => setTerm(e.target.value)} />
+    </form>
+  )
+}
 
 export default function SiteNav({ active }) {
   const navigate = useNavigate()
@@ -25,6 +47,11 @@ export default function SiteNav({ active }) {
     navigate(path)
   }
 
+  const search = term => go('/marketplace?search=' + encodeURIComponent(term))
+  const isSeller = profile?.role === 'seller' || profile?.role === 'both'
+  // The marketplace has its own, bigger search box
+  const showSearch = active !== 'marketplace'
+
   const accountItems = [
     { label: 'Dashboard', path: '/dashboard', show: true, key: 'dashboard' },
     { label: 'My Store', path: '/seller', show: profile?.role === 'seller' || profile?.role === 'both', key: 'seller' },
@@ -37,29 +64,34 @@ export default function SiteNav({ active }) {
 
   return (
     <nav className="cpc-nav">
-      <a className="cpc-logo" onClick={() => go('/')}>
-        <img src="/cpc-logo-stacked.svg" alt="Coaches Pay Coaches" style={{ height: 64, width: 'auto', display: 'block' }} />
-      </a>
+      <Link className="cpc-logo" to="/" onClick={() => setMenuOpen(false)}>
+        <img src="/cpc-logo-wide.svg" alt="Coaches Pay Coaches home" />
+      </Link>
 
-      {/* Desktop: primary content links, always visible */}
-      <ul className="nav-links">
-        <li><a className={active === 'marketplace' ? 'active' : ''} onClick={() => go('/marketplace')}>Browse</a></li>
-        <li><a className={active === 'coaches' ? 'active' : ''} onClick={() => go('/coaches')}>Coaches</a></li>
-        <li><a className={active === 'feed' ? 'active' : ''} onClick={() => go('/feed')}>Feed</a></li>
+      {/* Desktop */}
+      <ul className="nav-links nav-pages">
+        {PAGES.map(p => (
+          <li key={p.key}><Link to={p.path} className={active === p.key ? 'active' : ''} aria-current={active === p.key ? 'page' : undefined}>{p.label}</Link></li>
+        ))}
+      </ul>
 
+      <div className="nav-middle">{showSearch && <NavSearch onSearch={search} />}</div>
+
+      <ul className="nav-links nav-account">
         {user ? (
-          <li style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {profile && (isSeller
+              ? <Link className="nav-cta" to="/seller">Sell a Resource</Link>
+              : <Link className="nav-cta" to="/purchases">My Library</Link>)}
             <NotificationBell />
             <div style={{ position: 'relative' }}>
-            <a
-              onClick={() => setAccountOpen(v => !v)}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: 1 }}
-            >
-              <Avatar url={profile?.avatar_url} name={profile?.full_name} size={30} radius={8} />
+            <button type="button" className="nav-avatar" aria-label="Account menu" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)}>
+              <Avatar url={profile?.avatar_url} name={profile?.full_name} size={38} radius={10} />
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: accountOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M2 4l4 4 4-4" /></svg>
               {unreadCount > 0 && (
                 <span style={{ position: 'absolute', top: '-2px', right: '-2px', width: '9px', height: '9px', borderRadius: '50%', background: '#b91c1c', border: '2px solid var(--cream)' }} />
               )}
-            </a>
+            </button>
             {accountOpen && (
               <>
                 <div className="account-menu-backdrop" onClick={() => setAccountOpen(false)} />
@@ -79,7 +111,10 @@ export default function SiteNav({ active }) {
             </div>
           </li>
         ) : (
-          <li><a className="nav-cta" onClick={() => go('/auth')}>Get Started</a></li>
+          <>
+            <li><Link to="/auth">Log In</Link></li>
+            <li><Link className="nav-cta" to="/auth?mode=signup">Sign Up</Link></li>
+          </>
         )}
       </ul>
 
@@ -94,9 +129,10 @@ export default function SiteNav({ active }) {
         <>
           <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)} />
           <div className="mobile-menu">
-            <a className={active === 'marketplace' ? 'active' : ''} onClick={() => go('/marketplace')}>Browse</a>
-            <a className={active === 'coaches' ? 'active' : ''} onClick={() => go('/coaches')}>Coaches</a>
-            <a className={active === 'feed' ? 'active' : ''} onClick={() => go('/feed')}>Feed</a>
+            {showSearch && <NavSearch onSearch={search} />}
+            {PAGES.map(p => (
+              <a key={p.key} className={active === p.key ? 'active' : ''} onClick={() => go(p.path)}>{p.label}</a>
+            ))}
 
             {user && (
               <>
@@ -112,7 +148,10 @@ export default function SiteNav({ active }) {
               </>
             )}
             {!user && (
-              <a className="mobile-menu-cta" onClick={() => go('/auth')}>Get Started →</a>
+              <>
+                <a onClick={() => go('/auth')}>Log In</a>
+                <a className="mobile-menu-cta" onClick={() => go('/auth?mode=signup')}>Sign Up</a>
+              </>
             )}
           </div>
         </>
