@@ -9,6 +9,7 @@ import SellerCompleteness from '../components/SellerCompleteness'
 import StorefrontEditor from '../components/StorefrontEditor'
 import RevenueChart from '../components/RevenueChart'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import EmptyState from '../components/EmptyState'
 import { compressImage } from '../lib/imageCompress'
 
@@ -470,7 +471,7 @@ export default function SellerDashboard() {
                     {sale.listings?.thumbnail_url ? (
                       <img src={sale.listings.thumbnail_url} alt={sale.listings.title} style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} loading="lazy" decoding="async" />
                     ) : (
-                      <div style={{ width: '70px', height: '70px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.75rem', flexShrink: 0 }}>📋</div>
+                      <ListingPlaceholder height={70} style={{ width: '70px' }} />
                     )}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>{sale.listings?.title}</div>

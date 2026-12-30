@@ -10,7 +10,7 @@ const emailButton = (url, label) => `<a href="${esc(url)}" style="display:inline
 const simpleEmail = (title, body) => `<!DOCTYPE html>
 <html><body style="margin:0;padding:40px 20px;background:#0D3247;font-family:Arial,sans-serif;">
 <div style="max-width:520px;margin:0 auto;background:#123c53;border-radius:16px;padding:36px;">
-<p style="font-weight:800;font-size:14px;color:#ffffff;margin:0 0 24px;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</p>
+<div style="margin:0 0 24px;"><img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;"></div>
 <h1 style="font-size:24px;color:#ffffff;margin:0 0 16px;">${title}</h1>${body}
 </div></body></html>`
 
@@ -49,16 +49,7 @@ exports.handler = async (event) => {
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#123c53;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;">
                   <tr>
                     <td style="background:#0D3247;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,0.07);">
-                      <table cellpadding="0" cellspacing="0">
-                        <tr>
-                          <td style="width:40px;height:40px;background:#FDFB54;border-radius:8px;text-align:center;vertical-align:middle;">
-                            <span style="font-weight:900;font-size:13px;color:#0D3247;">CPC</span>
-                          </td>
-                          <td style="padding-left:10px;">
-                            <span style="font-weight:800;font-size:15px;color:#ffffff;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</span>
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;">
                     </td>
                   </tr>
                   <tr>
@@ -155,16 +146,7 @@ exports.handler = async (event) => {
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#123c53;border:1px solid rgba(220,80,80,0.25);border-radius:16px;overflow:hidden;">
                   <tr>
                     <td style="background:#0D3247;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,0.07);">
-                      <table cellpadding="0" cellspacing="0">
-                        <tr>
-                          <td style="width:40px;height:40px;background:#e05c5c;border-radius:8px;text-align:center;vertical-align:middle;">
-                            <span style="font-weight:900;font-size:13px;color:#0D3247;">CPC</span>
-                          </td>
-                          <td style="padding-left:10px;">
-                            <span style="font-weight:800;font-size:15px;color:#ffffff;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</span>
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;">
                     </td>
                   </tr>
                   <tr>
@@ -224,16 +206,7 @@ exports.handler = async (event) => {
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#123c53;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;">
                   <tr>
                     <td style="background:#0D3247;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,0.07);">
-                      <table cellpadding="0" cellspacing="0">
-                        <tr>
-                          <td style="width:40px;height:40px;background:#FDFB54;border-radius:8px;text-align:center;vertical-align:middle;">
-                            <span style="font-weight:900;font-size:13px;color:#0D3247;">CPC</span>
-                          </td>
-                          <td style="padding-left:10px;">
-                            <span style="font-weight:800;font-size:15px;color:#ffffff;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</span>
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;">
                     </td>
                   </tr>
                   <tr>
@@ -295,16 +268,7 @@ exports.handler = async (event) => {
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#123c53;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;">
                   <tr>
                     <td style="background:#0D3247;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,0.07);">
-                      <table cellpadding="0" cellspacing="0">
-                        <tr>
-                          <td style="width:40px;height:40px;background:#FDFB54;border-radius:8px;text-align:center;vertical-align:middle;">
-                            <span style="font-weight:900;font-size:13px;color:#0D3247;">CPC</span>
-                          </td>
-                          <td style="padding-left:10px;">
-                            <span style="font-weight:800;font-size:15px;color:#ffffff;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</span>
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;">
                     </td>
                   </tr>
                   <tr>
@@ -371,16 +335,7 @@ exports.handler = async (event) => {
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#123c53;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;">
                   <tr>
                     <td style="background:#0D3247;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,0.07);">
-                      <table cellpadding="0" cellspacing="0">
-                        <tr>
-                          <td style="width:40px;height:40px;background:#FDFB54;border-radius:8px;text-align:center;vertical-align:middle;">
-                            <span style="font-weight:900;font-size:13px;color:#0D3247;">CPC</span>
-                          </td>
-                          <td style="padding-left:10px;">
-                            <span style="font-weight:800;font-size:15px;color:#ffffff;">COACHES <span style="color:#FDFB54;">PAY</span> COACHES</span>
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://coachespaycoaches.org/email-logo.png" width="230" height="28" alt="Coaches Pay Coaches" style="display:block;border:0;color:#FDFB54;font-weight:800;font-size:16px;">
                     </td>
                   </tr>
                   <tr>

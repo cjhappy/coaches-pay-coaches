@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { openFile } from '../lib/download'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder, DrawnTile } from '../components/BrandMarks'
 
 export default function Purchases() {
   const { profile, signOut } = useAuth()
@@ -107,7 +108,7 @@ export default function Purchases() {
       <div className="dash-body">
         {justPurchased && (
           <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.9rem' }}>
-            {waiting ? 'Payment received. Adding your resource to your library...' : '✅ Purchase successful! Your resource is ready to download below.'}
+            {waiting ? 'Payment received. Adding your resource to your library...' : 'Purchase successful! Your resource is ready to download below.'}
           </div>
         )}
 
@@ -117,7 +118,7 @@ export default function Purchases() {
           <p className="muted">Loading...</p>
         ) : purchases.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📭</div>
+            <DrawnTile mark="play" />
             <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't purchased anything yet.</p>
             <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace →</button>
           </div>
@@ -129,7 +130,7 @@ export default function Purchases() {
                 {getThumbnail(purchase) ? (
                   <img src={getThumbnail(purchase)} alt={getTitle(purchase)} style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} loading="lazy" decoding="async" />
                 ) : (
-                  <div style={{ width: '80px', height: '80px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', flexShrink: 0 }}>📋</div>
+                  <ListingPlaceholder height={80} style={{ width: '80px' }} />
                 )}
 
                 <div style={{ flex: 1, minWidth: 0 }}>

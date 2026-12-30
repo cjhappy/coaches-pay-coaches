@@ -10,6 +10,7 @@ import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import ReportButton from '../components/ReportButton'
 import Avatar from '../components/Avatar'
 import SaveButton from '../components/SaveButton'
@@ -262,7 +263,7 @@ export default function ListingDetail() {
             {listing.thumbnail_url ? (
               <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '260px', objectFit: 'cover', borderRadius: '12px', marginBottom: '1.5rem' }} />
             ) : (
-              <div style={{ width: '100%', height: '260px', borderRadius: '12px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', marginBottom: '1.5rem' }}>📋</div>
+              <ListingPlaceholder height={260} style={{ marginBottom: '1rem' }} />
             )}
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
@@ -501,7 +502,7 @@ export default function ListingDetail() {
                   {r.thumbnail_url ? (
                     <img src={r.thumbnail_url} alt={r.title} style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
                   ) : (
-                    <div style={{ width: '100%', height: '120px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', marginBottom: '1rem' }}>📋</div>
+                    <ListingPlaceholder height={120} style={{ marginBottom: '1rem' }} />
                   )}
                   <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
                     <span className="tag">{r.sport}</span>

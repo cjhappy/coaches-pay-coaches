@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 
 export default function Saved() {
@@ -70,7 +71,7 @@ export default function Saved() {
                   {listing.thumbnail_url ? (
                     <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem', cursor: 'pointer' }} onClick={() => navigate('/listing/' + listing.id)} loading="lazy" decoding="async" />
                   ) : (
-                    <div style={{ width: '100%', height: '140px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', fontSize: '2.5rem', cursor: 'pointer' }} onClick={() => navigate('/listing/' + listing.id)}>📋</div>
+                    <ListingPlaceholder height={140} style={{ marginBottom: '1rem' }} />
                   )}
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>

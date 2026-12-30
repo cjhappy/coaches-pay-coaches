@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import AdminTraffic from '../components/AdminTraffic'
 
@@ -419,7 +420,7 @@ export default function Admin() {
                 {listing.thumbnail_url ? (
                   <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} loading="lazy" decoding="async" />
                 ) : (
-                  <div style={{ width: '50px', height: '50px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', flexShrink: 0 }}>📋</div>
+                  <ListingPlaceholder height={50} style={{ width: '50px' }} />
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{listing.title}</div>

@@ -105,6 +105,22 @@ body {
   --green-border: rgba(253,251,84,0.35);
 }
 
+/* ── HAND-DRAWN HIGHLIGHTS (brand kit artwork) ── */
+.mark-swipe, .mark-box, .mark-underline {
+  font-style: normal; display: inline-block; white-space: nowrap;
+  background-color: transparent;
+  background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
+}
+.section-title em.mark-swipe { color: var(--navy); background: url(/marks/swipe.svg) center / 100% 100% no-repeat; padding: .02em .3em; }
+.section-title em.mark-box { color: var(--white); background: url(/marks/box.svg) center / 100% 100% no-repeat; padding: .24em .45em; }
+.mark-underline { color: var(--white); background: url(/marks/underline.svg) center bottom / 100% .22em no-repeat; padding-bottom: .24em; }
+.seller-cta { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1.6fr 1fr; gap: 4rem; align-items: center; }
+.seller-cta > img { width: min(100%, 300px); justify-self: center; }
+@media (max-width: 760px) {
+  .seller-cta { grid-template-columns: 1fr; gap: 3rem; }
+  .seller-cta > img { width: 190px; justify-self: start; }
+}
+
 /* ── BUTTONS ── */
 .btn {
   font-family: var(--font-sub);

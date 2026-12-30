@@ -7,33 +7,6 @@ import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import FeaturedResources from '../components/FeaturedResources'
 
-/* ── Hand-drawn "whiteboard play" doodles ──
-   The brand guide's signature motif: chalk-style arrows, circles, and X's,
-   like a play sketched mid-practice. Strokes animate on load, as if being
-   drawn in real time. This is the one distinctive element of the redesign —
-   everything else stays quiet so this can carry the personality. */
-function PlayDoodle({ className = '', style = {}, flip = false }) {
-  return (
-    <svg
-      className={`doodle ${className}`}
-      style={{ transform: flip ? 'scaleX(-1)' : 'none', ...style }}
-      viewBox="0 0 260 160"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path className="doodle-stroke" d="M14 150 C 30 90, 60 60, 108 40" strokeWidth="4" strokeLinecap="round" />
-      <path className="doodle-stroke" d="M100 34 L 112 40 L 100 47" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <circle className="doodle-stroke" cx="150" cy="26" r="12" strokeWidth="4" />
-      <path className="doodle-stroke" d="M150 46 C 150 74, 170 88, 200 92" strokeWidth="4" strokeLinecap="round" />
-      <path className="doodle-stroke" d="M193 85 L 202 93 L 191 98" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path className="doodle-stroke" d="M18 20 L 34 36 M 34 20 L 18 36" strokeWidth="4" strokeLinecap="round" />
-      <path className="doodle-stroke" d="M232 116 L 248 132 M 248 116 L 232 132" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -65,17 +38,7 @@ export default function Home() {
 
       <style>{`
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes drawIn { to { stroke-dashoffset: 0; } }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-
-        .doodle { position: absolute; overflow: visible; pointer-events: none; }
-        .doodle-stroke {
-          stroke: var(--yellow);
-          fill: none;
-          stroke-dasharray: 400;
-          stroke-dashoffset: 400;
-          animation: drawIn 1.4s ease forwards;
-        }
 
         .hero-eyebrow { animation: fadeUp .6s ease both; }
         .hero-h1 { animation: fadeUp .6s ease .1s both; }
@@ -90,23 +53,10 @@ export default function Home() {
         .sport-card:hover { background: var(--yellow); transform: translateY(-4px); box-shadow: 4px 4px 0 var(--navy); }
         .who-card { background: var(--white); border: 2px solid var(--navy); border-radius: 12px; padding: 28px 22px; transition: all .2s; }
         .who-card:hover { transform: translateY(-3px); box-shadow: 5px 5px 0 var(--navy); }
-
-        .underline-scribble { position: relative; display: inline-block; }
-        .underline-scribble::after {
-          content: ''; position: absolute; left: -2%; right: -2%; bottom: -6px; height: 10px;
-          background: var(--yellow); border-radius: 3px; z-index: -1; transform: rotate(-.6deg);
-        }
-
-        @media (max-width: 640px) {
-          .doodle-desktop-only { display: none; }
-        }
       `}</style>
 
       {/* HERO — navy, full-color logo treatment per brand guide */}
       <section style={{ background: 'var(--navy)', minHeight: 'calc(100vh - 72px)', marginTop: '72px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '70px 5% 60px', position: 'relative', overflow: 'hidden' }}>
-
-        <PlayDoodle className="doodle-desktop-only" style={{ top: '8%', left: '3%', width: '220px' }} />
-        <PlayDoodle className="doodle-desktop-only" flip style={{ bottom: '10%', right: '3%', width: '220px' }} />
 
         <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: '32px', position: 'relative', zIndex: 2 }}>
           Now open to coaches in every sport
@@ -116,9 +66,7 @@ export default function Home() {
           <img src="/cpc-logo-primary.svg" alt="Coaches Pay Coaches" style={{ width: 'min(880px, 95vw)', height: 'auto' }} />
         </h1>
 
-        <p className="hero-sub-el" style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: 'clamp(16px,2.2vw,22px)', letterSpacing: '3px', textTransform: 'uppercase', color: 'var(--yellow)', margin: '22px 0 18px', position: 'relative', zIndex: 2 }}>
-          Learn. Share. Earn.
-        </p>
+        <img className="hero-sub-el" src="/cpc-tagline-play.svg" alt="Learn. Share. Earn." style={{ width: 'min(440px, 82vw)', height: 'auto', margin: '10px 0 18px', position: 'relative', zIndex: 2 }} />
 
         <p className="hero-sub-el" style={{ fontSize: 'clamp(15px,1.8vw,18px)', color: 'var(--off)', maxWidth: '580px', margin: '0 auto 36px', lineHeight: 1.7, position: 'relative', zIndex: 2 }}>
           Upload your practice plans, drills, and other coaching content or browse what other coaches have shared. From first time parent coaches to seasoned pros. Every sport. Every level.
@@ -141,7 +89,7 @@ export default function Home() {
         <div style={{ display: 'flex', animation: 'marquee 32s linear infinite', whiteSpace: 'nowrap' }}>
           {Array(2).fill(['Practice Plans', 'Drill Libraries', 'Playbooks', 'Season Plans', 'Nutrition Guides', 'Film Breakdowns', 'Scouting Reports', 'S&C Programs', 'Mental Performance', 'Recruiting Guides']).flat().map((item, i) => (
             <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '14px', padding: '0 28px', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2.5px', textTransform: 'uppercase', color: 'var(--cream)' }}>
-              {item} <span style={{ color: 'var(--yellow)', fontSize: '16px' }}>✦</span>
+              {item} <img src="/marks/star.svg" alt="" style={{ width: '15px', height: '15px' }} />
             </span>
           ))}
         </div>
@@ -152,7 +100,7 @@ export default function Home() {
       {/* WHY WE STARTED */}
       <section style={{ padding: '90px 5%', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
         <div className="section-label section-label-on-cream">Why We Started</div>
-        <h2 className="section-title">Coaching is a <em className="underline-scribble">community</em></h2>
+        <h2 className="section-title">Coaching is a <em className="mark-swipe">community</em></h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', color: 'var(--muted-on-cream)', fontSize: '1.05rem', lineHeight: 1.8 }}>
           <p>
             Coaches spend countless hours building practice plans, drawing up drills, and developing systems that shape young athletes and most of it never leaves a notebook.
@@ -173,18 +121,18 @@ export default function Home() {
       <section style={{ padding: '90px 5%', background: 'var(--navy)', color: 'var(--cream)' }}>
         <div style={{ marginBottom: '52px' }}>
           <div className="section-label">How It Works</div>
-          <h2 className="section-title" style={{ color: 'var(--white)' }}>Four steps. <em style={{ color: 'var(--navy)' }} className="underline-scribble">Start today.</em></h2>
+          <h2 className="section-title" style={{ color: 'var(--white)' }}>Four steps. <em className="mark-box">Start today.</em></h2>
           <p style={{ color: 'var(--off)', fontSize: '16px', maxWidth: '500px', lineHeight: 1.7, opacity: .8 }}>Everything you need to learn from other coaches, or share what you know.</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '2px', border: '2px solid var(--navy-light)', borderRadius: '12px', overflow: 'hidden', background: 'var(--navy-light)' }}>
           {[
-            { num: '01', title: 'Browse the Marketplace', desc: 'Search by sport, category, or keyword. Filter by price and find content that fits your program.' },
-            { num: '02', title: 'Purchase Instantly', desc: 'Secure checkout, powered by Stripe. Pay once and get immediate access to your download.' },
-            { num: '03', title: 'Download & Use It', desc: 'Access your files anytime from your library. Put it to work with your team right away.' },
-            { num: '04', title: 'Share Your Knowledge', desc: 'Create a seller profile, upload your content, and earn when other coaches use it.' },
+            { num: '1', title: 'Browse the Marketplace', desc: 'Search by sport, category, or keyword. Filter by price and find content that fits your program.' },
+            { num: '2', title: 'Purchase Instantly', desc: 'Secure checkout, powered by Stripe. Pay once and get immediate access to your download.' },
+            { num: '3', title: 'Download & Use It', desc: 'Access your files anytime from your library. Put it to work with your team right away.' },
+            { num: '4', title: 'Share Your Knowledge', desc: 'Create a seller profile, upload your content, and earn when other coaches use it.' },
           ].map((step, i) => (
             <div key={i} style={{ background: 'var(--navy)', padding: '36px 28px', position: 'relative' }}>
-              <div style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: '64px', lineHeight: 1, color: 'rgba(253,251,84,0.12)', position: 'absolute', top: '14px', right: '18px' }}>{step.num}</div>
+              <div style={{ width: '58px', height: '50px', marginBottom: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'url(/marks/ring.svg) center / contain no-repeat', fontFamily: 'var(--font-header)', fontSize: '20px', color: 'var(--white)' }}>{step.num}</div>
               <h3 style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '20px', textTransform: 'uppercase', letterSpacing: '.3px', marginBottom: '10px', color: 'var(--white)' }}>{step.title}</h3>
               <p style={{ color: 'var(--off)', fontSize: '14px', lineHeight: 1.65, opacity: .85 }}>{step.desc}</p>
             </div>
@@ -196,7 +144,7 @@ export default function Home() {
       {activeSports.length > 0 && (
       <div style={{ background: 'var(--cream)', padding: '90px 5%' }}>
         <div className="section-label section-label-on-cream">Browse by Sport</div>
-        <h2 className="section-title">Every sport. <em className="underline-scribble">Every level.</em></h2>
+        <h2 className="section-title">Every sport. <em className="mark-swipe">Every level.</em></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '10px', marginTop: '48px' }}>
           {activeSports.map(sport => (
             <button type="button" key={sport} className="sport-card" onClick={() => navigate('/marketplace?sport=' + encodeURIComponent(sport))}>
@@ -213,7 +161,7 @@ export default function Home() {
       {/* WHO IT'S FOR */}
       <section style={{ padding: '90px 5%', background: 'var(--white)' }}>
         <div className="section-label section-label-on-cream">Who It's For</div>
-        <h2 className="section-title">Built for everyone <em className="underline-scribble">in the game</em></h2>
+        <h2 className="section-title">Built for everyone <em className="mark-swipe">in the game</em></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px', marginTop: '48px' }}>
           {[
             { title: 'Youth & Club Coaches', desc: 'Find age-appropriate drills, practice plans, and competitive systems to develop your athletes.' },
@@ -234,29 +182,29 @@ export default function Home() {
       </section>
 
       {/* BECOME A SELLER CTA */}
-      <div style={{ background: 'var(--navy)', padding: '90px 5%', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-        <PlayDoodle className="doodle-desktop-only" style={{ top: '10%', left: '6%', width: '180px' }} />
-        <PlayDoodle className="doodle-desktop-only" flip style={{ bottom: '8%', right: '6%', width: '180px' }} />
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <div className="section-label" style={{ justifyContent: 'center' }}>Ready When You Are</div>
-          <h2 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(32px, 5vw, 56px)', textTransform: 'uppercase', color: 'var(--white)', marginBottom: '16px' }}>
-            Share your <em style={{ color: 'var(--navy)', fontStyle: 'normal', background: 'var(--yellow)', padding: '0 12px' }}>knowledge</em>
-          </h2>
-          <p style={{ color: 'var(--off)', fontSize: '16px', maxWidth: '520px', margin: '0 auto 36px', lineHeight: 1.7, opacity: .85 }}>
-            Every coach, trainer, and sports professional has something worth passing on. Create your profile, upload what you've built, and help other coaches do their jobs better.
-          </p>
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn btn-green" onClick={() => navigate(user ? '/seller' : '/auth')}>Become a Seller →</button>
-            <button className="btn btn-ghost" onClick={() => navigate('/marketplace')}>Browse Resources</button>
+      <section style={{ background: 'var(--navy)', padding: '90px 5%' }}>
+        <div className="seller-cta">
+          <div>
+            <h2 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(32px, 5vw, 56px)', textTransform: 'uppercase', color: 'var(--white)', marginBottom: '22px', lineHeight: 1.2 }}>
+              Share your <em className="mark-underline">knowledge</em>
+            </h2>
+            <p style={{ color: 'var(--off)', fontSize: '16px', maxWidth: '520px', marginBottom: '32px', lineHeight: 1.7, opacity: .85 }}>
+              Every coach, trainer, and sports professional has something worth passing on. Create your profile, upload what you've built, and help other coaches do their jobs better.
+            </p>
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+              <button className="btn btn-green" onClick={() => navigate(user ? '/seller' : '/auth')}>Become a Seller →</button>
+              <button className="btn btn-ghost" onClick={() => navigate('/marketplace')}>Browse Resources</button>
+            </div>
           </div>
+          <img src="/cpc-checklist-tagline.svg" alt="" loading="lazy" />
         </div>
-      </div>
+      </section>
 
       {/* FOOTER */}
       <footer style={{ background: 'var(--navy)', padding: '3rem 5% 1.5rem' }}>
         <div className="footer-inner" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
           <div>
-            <img src="/cpc-logo-secondary.svg" alt="Coaches Pay Coaches" style={{ height: '54px', width: 'auto', marginBottom: '14px' }} />
+            <img src="/cpc-logo-secondary.svg" alt="Coaches Pay Coaches" style={{ width: 'min(100%, 400px)', height: 'auto', marginBottom: '14px' }} />
             <p style={{ color: 'var(--off)', fontSize: '.88rem', lineHeight: 1.6, maxWidth: '280px', opacity: .8 }}>The resource hub for coaches, trainers, and sports professionals. Learn, share, and get paid for what you know.</p>
           </div>
 

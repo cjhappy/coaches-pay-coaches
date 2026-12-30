@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import Avatar from './Avatar'
+import { ListingPlaceholder } from './BrandMarks'
 
 const COUNT = 6
 const FIELDS = 'id, title, sport, category, price, thumbnail_url, seller_id, profiles(full_name, avatar_url, verified)'
@@ -38,7 +39,7 @@ export default function FeaturedResources() {
   return (
     <section className="cream-page" style={{ padding: '90px 5% 0' }}>
       <div className="section-label section-label-on-cream">Featured Resources</div>
-      <h2 className="section-title">What coaches are <em className="underline-scribble">sharing</em></h2>
+      <h2 className="section-title">What coaches are <em className="mark-swipe">sharing</em></h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px', marginTop: '48px' }}>
         {listings.map(l => (
           <a key={l.id} href={`/listing/${l.id}`} className="cpc-card"
@@ -47,7 +48,7 @@ export default function FeaturedResources() {
             {l.thumbnail_url ? (
               <img src={l.thumbnail_url} alt="" style={{ width: '100%', height: '170px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
             ) : (
-              <div aria-hidden="true" style={{ width: '100%', height: '170px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', fontSize: '2.5rem' }}>📋</div>
+              <ListingPlaceholder height={170} style={{ marginBottom: '1rem' }} />
             )}
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
               <span className="tag">{l.sport}</span>

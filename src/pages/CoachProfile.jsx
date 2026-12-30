@@ -8,6 +8,7 @@ import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
 import MessageButton from '../components/MessageButton'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import { notify } from '../lib/notify'
@@ -386,7 +387,7 @@ export default function CoachProfile() {
                 {listing.thumbnail_url ? (
                   <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
                 ) : (
-                  <div style={{ width: '100%', height: '140px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', marginBottom: '1rem' }}>📋</div>
+                  <ListingPlaceholder height={140} style={{ marginBottom: '1rem' }} />
                 )}
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>

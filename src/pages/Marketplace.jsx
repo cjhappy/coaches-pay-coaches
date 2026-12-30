@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
+import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import SaveButton from '../components/SaveButton'
 import Avatar from '../components/Avatar'
@@ -306,7 +307,7 @@ function ListingCard({ listing, navigate }) {
       {listing.thumbnail_url ? (
         <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
       ) : (
-        <div style={{ width: '100%', height: '140px', borderRadius: '8px', background: 'var(--cream-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', fontSize: '2.5rem' }}>📋</div>
+        <ListingPlaceholder height={140} style={{ marginBottom: '1rem' }} />
       )}
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>

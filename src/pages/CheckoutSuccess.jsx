@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
+import { DrawnTile } from '../components/BrandMarks'
 import { openFile, requestFile } from '../lib/download'
 
 const linkStyle = { color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }
@@ -36,7 +37,7 @@ export default function CheckoutSuccess() {
       <SiteNav active="marketplace" />
       <div style={{ padding: '4rem 5%', maxWidth: '560px', margin: '0 auto', textAlign: 'center' }}>
         <div className="cpc-card" style={{ padding: '3rem 2rem' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>{!sessionId ? '🤔' : error && !order ? '📧' : '✅'}</div>
+          <DrawnTile mark={!sessionId || (error && !order) ? 'play' : 'check'} />
           <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.6rem', textTransform: 'uppercase', color: 'var(--navy)', marginBottom: '1rem' }}>
             {!sessionId ? 'Nothing Here Yet' : error && !order ? 'Check Your Email' : 'Purchase Complete!'}
           </h1>
