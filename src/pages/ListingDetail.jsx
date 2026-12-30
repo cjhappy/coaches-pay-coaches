@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { track } from '../lib/track'
 import { addRecent } from '../lib/visitor'
@@ -18,6 +18,8 @@ import Avatar from '../components/Avatar'
 import SaveButton from '../components/SaveButton'
 import CommentSection from '../components/CommentSection'
 import EmptyState from '../components/EmptyState'
+import ShareGraphic from '../components/ShareGraphic'
+import { sportPath } from '../lib/catalog'
 
 function CopyLinkButton({ url }) {
   const [copied, setCopied] = useState(false)
@@ -36,7 +38,7 @@ function CopyLinkButton({ url }) {
   )
 }
 
-function ShareCard({ url, title }) {
+function ShareCard({ url, title, onMakeGraphic }) {
   const shareText = 'Check out ' + title + ' on Coaches Pay Coaches'
   const twitterUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(url) + '&hashtags=coaching,youthsports'
   return (
@@ -52,6 +54,7 @@ function ShareCard({ url, title }) {
           Copy Link for Instagram
         </button>
         <CopyLinkButton url={url} />
+        {onMakeGraphic && <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={onMakeGraphic}>Make a Share Graphic</button>}
       </div>
     </div>
   )
@@ -97,6 +100,7 @@ export default function ListingDetail() {
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [refundConsent, setRefundConsent] = useState(false)
   const [quantity, setQuantity] = useState(1)
+  const [makingGraphic, setMakingGraphic] = useState(false)
 
   useEffect(() => {
     fetchListing()
@@ -271,8 +275,8 @@ export default function ListingDetail() {
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <ListingBadges listing={listing} />
-              <span className="tag">{listing.sport}</span>
-              <span className="tag">{listing.category}</span>
+              <Link className="tag" to={sportPath(listing.sport)}>{listing.sport}</Link>
+              <Link className="tag" to={sportPath(listing.sport, listing.category)}>{listing.category}</Link>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
@@ -496,7 +500,8 @@ export default function ListingDetail() {
               </p>
             </div>
 
-            <ShareCard url={shareUrl} title={listing.title} />
+            <ShareCard url={shareUrl} title={listing.title} onMakeGraphic={isOwnListing && (listing.price === 0 || sellerReady) ? () => setMakingGraphic(true) : null} />
+            {makingGraphic && <ShareGraphic listing={listing} sellerName={listing.profiles?.full_name} onClose={() => setMakingGraphic(false)} />}
           </div>
         </div>
 

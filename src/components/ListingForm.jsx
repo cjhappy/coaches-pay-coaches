@@ -3,15 +3,30 @@ import { useAuth } from '../context/AuthContext'
 import { sellerEarnings } from '../lib/buyable'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/imageCompress'
+import { SPORTS, CATEGORIES } from '../lib/catalog'
 
-const SPORTS = ['Basketball', 'Soccer', 'Football', 'Baseball', 'Softball', 'Hockey', 'Volleyball', 'Lacrosse', 'Tennis', 'Track & Field', 'Swimming', 'Wrestling', 'Golf', 'Gymnastics', 'Cheerleading', 'Dance', 'Cross Country', 'Rugby', 'Field Hockey', 'Water Polo', 'Bowling', 'Cycling', 'Rowing', 'Fencing', 'Skiing', 'Snowboarding', 'Martial Arts', 'Boxing', 'Multi-Sport', 'Other']
-const CATEGORIES = ['Practice Plans', 'Drills & Workouts', 'Playbooks', 'Season Plans', 'Scouting Reports', 'Film Breakdown', 'Nutrition Plans', 'Meal Prep Guides', 'Mental Performance', 'Injury Prevention', 'Recovery Protocols', 'Speed & Agility Programs', 'Strength Programs', 'Recruiting Guides', 'Academic Resources', 'Parent Resources', 'Leadership Development', 'Other']
 
 const TITLE_LIMIT = 100
 const DESCRIPTION_LIMIT = 1000
 const THUMBNAIL_MAX_MB = 5
 const FILE_MAX_MB = 100
 const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'sh', 'app', 'msi', 'scr', 'com', 'vbs', 'js', 'jar', 'apk', 'dmg']
+
+// The new file is already saved by now, so a failure here never loses it
+async function announceUpdate(listingId, note) {
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    const res = await fetch('/.netlify/functions/announce-update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ listingId, note }),
+    })
+    if (!res.ok) throw new Error()
+    return await res.json()
+  } catch {
+    return { failed: true }
+  }
+}
 
 export default function ListingForm({ listing, onSave, onCancel }) {
   const { user, profile } = useAuth()
@@ -24,6 +39,8 @@ export default function ListingForm({ listing, onSave, onCancel }) {
   const [thumbnail, setThumbnail] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [tellBuyers, setTellBuyers] = useState(true)
+  const [updateNote, setUpdateNote] = useState('')
 
   function validatePrice(val) {
     const num = parseFloat(val)
@@ -126,13 +143,18 @@ export default function ListingForm({ listing, onSave, onCancel }) {
           .eq('id', listing.id)
         if (updateError) throw updateError
       } else {
-        const { error: insertError } = await supabase
+        const { data: created, error: insertError } = await supabase
           .from('listings')
           .insert(payload)
+          .select()
+          .single()
         if (insertError) throw insertError
+        onSave({ created })
+        return
       }
 
-      onSave()
+      onSave({ update: file && tellBuyers ? await announceUpdate(listing.id, updateNote) : null })
+      return
     } catch (err) {
       setError(err.message)
     }
@@ -222,6 +244,13 @@ export default function ListingForm({ listing, onSave, onCancel }) {
             <input className="form-input" type="file" onChange={handleFileChange} required={!listing} />
             <p className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>Up to {FILE_MAX_MB}MB — documents, PDFs, images, videos, and archives only</p>
             {listing?.file_name && <p style={{ color: 'var(--muted-on-cream)', fontSize: '.8rem', marginTop: '4px' }}>Current: {listing.file_name}</p>}
+            {listing && file && (
+              <div className="update-box">
+                <p>Everyone who bought this gets the new file for free.</p>
+                <label className="found-toggle" style={{ margin: 0 }}><input type="checkbox" checked={tellBuyers} onChange={e => setTellBuyers(e.target.checked)} /> Tell past buyers</label>
+                {tellBuyers && <input className="form-input" aria-label="What changed" value={updateNote} onChange={e => setUpdateNote(e.target.value)} maxLength={200} placeholder="What changed? (optional)" />}
+              </div>
+            )}
           </div>
 
         </div>

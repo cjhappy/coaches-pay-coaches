@@ -32,6 +32,8 @@ const Messages = lazy(() => import('./pages/Messages'))
 const Feed = lazy(() => import('./pages/Feed'))
 const RefundPolicy = lazy(() => import('./pages/Refunds'))
 const AccountSettings = lazy(() => import('./pages/AccountSettings'))
+const SportPage = lazy(() => import('./pages/SportPage'))
+const Requests = lazy(() => import('./pages/Requests'))
 const Saved = lazy(() => import('./pages/Saved'))
 
 function AppFooter() {
@@ -58,6 +60,8 @@ function App() {
           <Route path="/refunds" element={<RefundPolicy />} />
           <Route path="/feed" element={<Feed />} />
           <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/resources/:sport/:category?" element={<SportPage />} />
+          <Route path="/requests/:id?" element={<Requests />} />
           <Route path="/listing/:id" element={<ListingDetail />} />
           <Route path="/checkout-success" element={<CheckoutSuccess />} />
           <Route path="/find-order" element={<FindOrder />} />

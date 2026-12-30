@@ -3,6 +3,7 @@ import { useEmailPreferences } from '../hooks/useEmailPreferences'
 const OPTIONS = [
   { key: 'message_emails', label: 'New messages', detail: 'An email when someone messages you, at most once an hour per conversation.' },
   { key: 'comment_emails', label: 'New comments', detail: 'An email when someone comments on one of your listings.' },
+  { key: 'update_emails', label: 'New versions', detail: 'An email when a coach updates something you bought.' },
   { key: 'weekly_recap', label: 'Weekly recap', detail: 'Your sales, listing views, new followers and new posts from coaches you follow, every Monday. Skipped if nothing happened.' },
 ]
 

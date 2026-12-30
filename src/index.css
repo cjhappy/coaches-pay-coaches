@@ -764,13 +764,16 @@ select.form-input option { background: var(--navy-card); }
    In), so it comfortably fits at much narrower widths than before the
    simplification — this only needs to switch to the hamburger for genuinely
    small windows and phones. */
-@media (max-width: 1060px) {
+@media (max-width: 1180px) {
   .cpc-nav { gap: 16px; }
   .cpc-nav .nav-middle > .nav-search { display: none; }
 }
-@media (max-width: 750px) {
-  .nav-links { display: none !important; }
+@media (max-width: 980px) {
+  .cpc-nav { justify-content: space-between; }
+  .nav-links, .cpc-nav .nav-middle { display: none !important; }
   .hamburger-btn { display: flex !important; }
+}
+@media (max-width: 750px) {
   .cpc-nav .nav-middle > .nav-search { display: none; }
   .cpc-logo img { width: min(230px, 62vw); }
   .mobile-menu .nav-search { max-width: none; margin: 8px 0; flex-shrink: 0; }
@@ -798,3 +801,55 @@ select.form-input option { background: var(--navy-card); }
 @media (min-width: 641px) {
   .mobile-bottom-nav { display: none !important; }
 }
+/* ── SPORT PAGES AND REQUESTS ── */
+.crumbs { color: var(--off); display: flex; gap: 8px; margin-bottom: 10px; font-size: .88rem; }
+.crumbs a { color: var(--yellow); }
+.pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sport-choice { text-decoration: none; }
+.sport-choice[aria-current=page] { background: var(--navy); color: var(--yellow); }
+.text-link { color: var(--navy); font-weight: 700; text-decoration: underline; }
+.link-button { background: none; border: none; padding: 6px 2px; color: var(--navy); font: 700 .85rem var(--font-body); text-decoration: underline; cursor: pointer; }
+.link-button.danger { color: #b91c1c; font-weight: 600; }
+.ask-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding: 1.25rem 1.5rem; background: var(--navy); border-radius: 12px; }
+.ask-strip strong { display: block; color: var(--white); font-size: 1.05rem; margin-bottom: 3px; }
+.ask-strip span { color: var(--off); font-size: .92rem; }
+.request-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem; }
+.request-page { max-width: 860px; display: flex; flex-direction: column; gap: 1rem; }
+.request-form { padding: 1.5rem; display: grid; gap: 1rem; }
+.form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; }
+.request-note { color: var(--navy); line-height: 1.6; }
+.found-toggle { display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; color: var(--navy); font-size: .88rem; cursor: pointer; }
+.request-card { padding: 1.25rem; }
+.request-top { display: flex; align-items: flex-start; gap: 12px; }
+.request-top h2 { font: 700 1.08rem/1.35 var(--font-body); overflow-wrap: anywhere; }
+.request-top h2 a { color: var(--navy); text-decoration: none; }
+.request-top h2 a:hover { text-decoration: underline; }
+.request-meta { font-size: .83rem; margin-top: 2px; }
+.request-details { margin-top: 8px; color: var(--navy); font-size: .94rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.request-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.request-replies { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border-on-cream); display: grid; gap: 18px; justify-items: start; }
+.request-reply { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
+.reply-listing { display: inline-flex; align-items: center; gap: 12px; margin-top: 10px; padding: 9px 12px; border: 1.5px solid var(--navy); border-radius: 8px; color: var(--navy); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.reply-listing:hover { background: var(--yellow); }
+.reply-listing strong { white-space: nowrap; }
+.reply-form { width: 100%; }
+.reply-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.reply-actions select { flex: 1; min-width: 200px; }
+.open-request { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-on-cream); color: var(--navy); font-size: .93rem; font-weight: 600; text-decoration: none; }
+.open-request:hover > span:first-child { text-decoration: underline; }
+
+/* ── SHARE GRAPHICS ── */
+.share-dialog { margin: auto; width: min(860px, 94vw); max-height: 92vh; padding: 0; border: 2px solid var(--navy); border-radius: 14px; background: var(--cream); color: var(--navy); overflow: auto; }
+.share-dialog::backdrop { background: rgba(13,50,71,.7); }
+.share-head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border-on-cream); }
+.share-head button { width: 40px; height: 40px; background: none; border: none; color: var(--navy); font-size: 26px; line-height: 1; cursor: pointer; }
+.share-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.75rem; padding: 1.5rem; }
+.share-preview { display: flex; align-items: center; justify-content: center; min-height: 300px; }
+.share-preview img { max-width: 100%; max-height: min(58vh, 520px); border-radius: 8px; }
+.share-side { display: flex; flex-direction: column; gap: 1rem; }
+@media (max-width: 700px) { .share-body { grid-template-columns: 1fr; } .share-preview { min-height: 220px; } .share-preview img { max-height: 42vh; } }
+.update-box { display: grid; gap: 10px; margin-top: 10px; padding: 12px 14px; border: 1.5px solid var(--navy); border-radius: 8px; color: var(--navy); font-size: .9rem; }
+.cream-page .cpc-card.request-card { overflow: visible; }
+a.tag { text-decoration: none; }
+a.tag:hover { background: var(--yellow); }
+a.sport-card { text-decoration: none; }

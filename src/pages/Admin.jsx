@@ -176,7 +176,7 @@ export default function Admin() {
   async function deleteReportedContent(report) {
     if (!confirm(`Delete this ${report.content_type} and mark the report resolved? This cannot be undone.`)) return
 
-    const tableByType = { post: 'posts', listing: 'listings', message: 'messages', comment: 'listing_comments' }
+    const tableByType = { post: 'posts', listing: 'listings', message: 'messages', comment: 'listing_comments', request: 'resource_requests', reply: 'request_replies' }
     const table = tableByType[report.content_type]
     if (table) {
       await supabase.from(table).delete().eq('id', report.content_id)

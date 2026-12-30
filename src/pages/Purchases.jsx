@@ -15,6 +15,7 @@ export default function Purchases() {
   const [waiting, setWaiting] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
   const [error, setError] = useState(null)
+  const [updates, setUpdates] = useState(new Map())
   const justPurchased = searchParams.get('success') === 'true'
 
   useEffect(() => {
@@ -60,9 +61,22 @@ export default function Purchases() {
       .eq('buyer_id', profile.id)
       .eq('status', 'completed')
       .order('created_at', { ascending: false })
-    if (!error) setPurchases(data)
+    if (!error) { setPurchases(data); fetchUpdates(data) }
     setLoading(false)
     return data
+  }
+
+  async function fetchUpdates(orders) {
+    const ids = [...new Set(orders.map(o => o.listing_id).filter(Boolean))]
+    if (!ids.length) return
+    const { data } = await supabase.from('listing_updates').select('listing_id, note, updated_at').in('listing_id', ids)
+    setUpdates(new Map((data || []).map(u => [u.listing_id, u])))
+  }
+
+  // A version added after they bought it
+  function getUpdate(purchase) {
+    const update = updates.get(purchase.listing_id)
+    return update && new Date(update.updated_at) > new Date(purchase.created_at) ? update : null
   }
 
   // Use live listing data if available, fall back to snapshot
@@ -150,6 +164,11 @@ export default function Purchases() {
                   <div className="muted" style={{ fontSize: '.8rem' }}>
                     {getFileName(purchase) && `${getFileName(purchase)} · `}Purchased {new Date(purchase.created_at).toLocaleDateString()}
                   </div>
+                  {getUpdate(purchase) && (
+                    <p style={{ color: 'var(--navy)', fontSize: '.85rem', marginTop: '8px', lineHeight: 1.5 }}>
+                      <strong>New version, {new Date(getUpdate(purchase).updated_at).toLocaleDateString()}.</strong> {getUpdate(purchase).note || 'Download it again to get the latest file.'}
+                    </p>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>

@@ -8,6 +8,8 @@ const MESSAGES = {
   sale: (n) => `${n.actor_name || 'A coach'} purchased "${n.content_title || 'your listing'}"`,
   comment: (n) => `${n.actor_name || 'A coach'} commented on "${n.content_title || 'your listing'}"`,
   new_listing: (n) => `${n.actor_name || 'A coach you follow'} posted "${n.content_title || 'a new resource'}"`,
+  request_reply: (n) => `${n.actor_name || 'A coach'} replied to your request "${n.content_title || ''}"`,
+  file_update: (n) => `There's a new version of "${n.content_title || 'a resource you bought'}"`,
   dispute: (n) => `A payment for "${n.content_title || 'your listing'}" was disputed`,
 }
 
@@ -38,6 +40,8 @@ export default function NotificationBell() {
     setOpen(false)
     if (n.type === 'follow') navigate('/coach/' + n.actor_id)
     else if (n.type === 'review' || n.type === 'comment' || n.type === 'new_listing') navigate('/listing/' + n.content_id)
+    else if (n.type === 'request_reply') navigate('/requests/' + n.content_id)
+    else if (n.type === 'file_update') navigate('/purchases')
     else if (n.type === 'sale' || n.type === 'dispute') navigate('/seller')
   }
 

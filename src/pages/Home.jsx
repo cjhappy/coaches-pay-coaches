@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Helmet } from 'react-helmet-async'
@@ -8,6 +8,7 @@ import RecentlyViewed from '../components/RecentlyViewed'
 import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import FeaturedResources from '../components/FeaturedResources'
+import { sportPath } from '../lib/catalog'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -153,9 +154,9 @@ export default function Home() {
         <h2 className="section-title">Every sport. <em className="mark-swipe">Every level.</em></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '10px', marginTop: '48px' }}>
           {activeSports.map(sport => (
-            <button type="button" key={sport} className="sport-card" onClick={() => navigate('/marketplace?sport=' + encodeURIComponent(sport))}>
+            <Link key={sport} className="sport-card" to={sportPath(sport)}>
               <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '15px', textTransform: 'uppercase', letterSpacing: '.3px' }}>{sport}</div>
-            </button>
+            </Link>
           ))}
         </div>
         <div style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -219,6 +220,7 @@ export default function Home() {
             <ul>
               <li><a onClick={() => navigate('/marketplace')}>Marketplace</a></li>
               <li><a onClick={() => navigate('/coaches')}>Coaches</a></li>
+              <li><a onClick={() => navigate('/requests')}>Requests</a></li>
               <li><a onClick={() => navigate('/auth')}>Sign Up</a></li>
               <li><a href="/onboarding-guide.pdf" download>Getting Started Guide</a></li>
               <li><a onClick={() => navigate('/find-order')}>Lost Your Download?</a></li>

@@ -34,12 +34,15 @@ export default async (request, context) => {
 
   const url = new URL(request.url)
   const listingMatch = url.pathname.match(/^\/listing\/([^/]+)/)
+  const sportMatch = url.pathname.match(/^\/resources\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/)
   const coachMatch = url.pathname.match(/^\/coach\/([^/]+)/)
 
   let meta = null
   try {
     if (listingMatch) {
       meta = await fetchListingMeta(listingMatch[1])
+    } else if (sportMatch) {
+      meta = await fetchSportMeta(sportMatch[1], sportMatch[2])
     } else if (coachMatch) {
       meta = await fetchCoachMeta(coachMatch[1])
     }
@@ -71,6 +74,23 @@ async function fetchListingMeta(id) {
     title: `${listing.title} — Coaches Pay Coaches`,
     description: (listing.description || '').slice(0, 200) || `${price} coaching resource on Coaches Pay Coaches.`,
     image: listing.thumbnail_url || FALLBACK_IMAGE,
+  }
+}
+
+// Must match slugify in src/lib/catalog.js
+const slugify = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+async function fetchSportMeta(sportSlug, categorySlug) {
+  const rows = await supabaseGet('listings?select=sport,category,price,profiles(stripe_charges_enabled)&limit=1000')
+  const match = (rows || []).find(l => (l.price === 0 || l.profiles?.stripe_charges_enabled)
+    && slugify(l.sport || '') === sportSlug && (!categorySlug || slugify(l.category || '') === categorySlug))
+  if (!match) return null
+  const name = match.sport === 'Other' ? 'More' : match.sport
+  const heading = !categorySlug ? `${name} Coaching Resources` : match.category === 'Other' ? `More ${name} Resources` : `${name} ${match.category}`
+  return {
+    title: `${heading} — Coaches Pay Coaches`,
+    description: `${heading} made by coaches, ready to download and use with your team.`,
+    image: FALLBACK_IMAGE,
   }
 }
 

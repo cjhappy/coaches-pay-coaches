@@ -13,6 +13,7 @@ export default function SiteFooter() {
       </span>
       <span className="site-footer-links">
         <a href="/onboarding-guide.pdf" download>Getting Started Guide</a>
+        <a onClick={() => navigate('/requests')}>Requests</a>
         <a onClick={() => navigate('/find-order')}>Lost Your Download?</a>
         <a onClick={() => navigate('/terms')}>Terms</a>
         <a onClick={() => navigate('/privacy')}>Privacy</a>

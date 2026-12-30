@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
 // Every optional email is off until someone turns them on
-const DEFAULTS = { message_emails: false, comment_emails: false, weekly_recap: false }
+const DEFAULTS = { message_emails: false, comment_emails: false, update_emails: false, weekly_recap: false }
 
 export function useEmailPreferences() {
   const { user } = useAuth()
@@ -13,7 +13,7 @@ export function useEmailPreferences() {
 
   useEffect(() => {
     if (!userId) return
-    supabase.from('email_preferences').select('message_emails, comment_emails, weekly_recap').eq('user_id', userId).maybeSingle()
+    supabase.from('email_preferences').select('message_emails, comment_emails, update_emails, weekly_recap').eq('user_id', userId).maybeSingle()
       .then(({ data, error }) => {
         if (error) setError("Couldn't load your email settings. Refresh the page to try again.")
         else setPreferences(data || DEFAULTS)

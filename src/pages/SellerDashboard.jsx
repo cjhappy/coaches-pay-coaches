@@ -11,6 +11,8 @@ import RevenueChart from '../components/RevenueChart'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import EmptyState from '../components/EmptyState'
+import ShareGraphic from '../components/ShareGraphic'
+import OpenRequests from '../components/OpenRequests'
 import { compressImage } from '../lib/imageCompress'
 
 function AvatarUploader({ profile, onUpdate }) {
@@ -142,6 +144,8 @@ export default function SellerDashboard() {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editListing, setEditListing] = useState(null)
+  const [sharing, setSharing] = useState(null) // { listing, justPublished }
+  const [notice, setNotice] = useState(null)
   const [stripeLoading, setStripeLoading] = useState(false)
   const [disconnectLoading, setDisconnectLoading] = useState(false)
   const [stripeStatus, setStripeStatus] = useState(null)
@@ -235,6 +239,16 @@ export default function SellerDashboard() {
     const { error } = await supabase.from('listings').delete().eq('id', id)
     if (error) { alert('Delete failed: ' + error.message); return }
     setListings(prev => prev.filter(l => l.id !== id))
+  }
+
+  function handleSaved({ created, update }) {
+    setShowForm(false)
+    fetchListings()
+    // Only offer to share something people can already open
+    if (created && (created.price === 0 || canSell)) setSharing({ listing: created, justPublished: true })
+    if (update?.failed) setNotice('Your new file is saved, but we could not tell past buyers.')
+    else if (update?.tooSoon) setNotice("Your new file is saved. You told buyers about an update today, so we didn't alert them again.")
+    else if (update) setNotice(update.notified ? `Your new file is saved, and ${update.notified} past ${update.notified === 1 ? 'buyer was' : 'buyers were'} told.` : 'Your new file is saved.')
   }
 
   async function handleConnectStripe() {
@@ -403,6 +417,8 @@ export default function SellerDashboard() {
           </div>
         </div>
 
+        <OpenRequests sports={listings.map(l => l.sport)} />
+
         <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px', marginBottom: '1.5rem', width: 'fit-content' }}>
           <button onClick={() => setActiveTab('listings')} style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '.9rem', fontWeight: 500, transition: 'all .2s', background: activeTab === 'listings' ? 'var(--navy)' : 'transparent', color: activeTab === 'listings' ? 'var(--yellow)' : 'var(--muted-on-cream)' }}>
             Listings ({listings.length})
@@ -418,10 +434,12 @@ export default function SellerDashboard() {
               <div className="section-label" style={{ margin: 0 }}>Your Listings</div>
               <button className="btn btn-green" onClick={() => { setEditListing(null); setShowForm(true) }}>+ New Listing</button>
             </div>
+            {notice && <p role="status" className="request-note" style={{ marginBottom: '1.25rem', fontWeight: 600 }}>{notice}</p>}
             {showForm && (
               <ListingForm
+                key={editListing?.id || 'new'}
                 listing={editListing}
-                onSave={() => { setShowForm(false); fetchListings() }}
+                onSave={handleSaved}
                 onCancel={() => setShowForm(false)}
               />
             )}
@@ -448,8 +466,9 @@ export default function SellerDashboard() {
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px' }} onClick={() => { setEditListing(listing); setShowForm(true) }}>Edit</button>
-                      <button className="btn" style={{ flex: 1, padding: '8px', fontSize: '13px', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }} onClick={() => deleteListing(listing.id)}>Delete</button>
+                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => { setEditListing(listing); setNotice(null); setShowForm(true) }}>Edit</button>
+                      {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}
+                      <button className="btn" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }} onClick={() => deleteListing(listing.id)}>Delete</button>
                     </div>
                   </div>
                 ))}
@@ -493,6 +512,7 @@ export default function SellerDashboard() {
           </>
         )}
       </div>
+      {sharing && <ShareGraphic listing={sharing.listing} justPublished={sharing.justPublished} sellerName={profile?.full_name} onClose={() => setSharing(null)} />}
     </div>
   )
 }

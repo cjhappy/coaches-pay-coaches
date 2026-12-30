@@ -131,6 +131,20 @@ exports.handler = async (event) => {
       })
     }
 
+    if (type === 'file_update') {
+      await sendEmail({
+        from: FROM,
+        to: data.to,
+        subject: `New version: ${data.listingTitle}`,
+        headers: { 'List-Unsubscribe': `<${data.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+        html: simpleEmail('Something you bought was updated', `
+          <p style="color:#a9bdc9;font-size:15px;line-height:1.7;margin:0 0 20px;">${esc(data.sellerName)} added a new version of <strong style="color:#ffffff;">${esc(data.listingTitle)}</strong>. It's free for you.</p>
+          ${data.note ? `<p style="color:#ffffff;font-size:15px;line-height:1.7;margin:0 0 24px;padding:16px;background:#0D3247;border-radius:8px;white-space:pre-line;">${esc(data.note)}</p>` : ''}
+          <p style="margin:0 0 20px;">${emailButton('https://coachespaycoaches.org/purchases', 'Open My Library')}</p>
+          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;"><a href="${esc(data.unsubscribeUrl)}" style="color:#FDFB54;">Turn off these emails</a>.</p>`)
+      })
+    }
+
     if (type === 'recap') {
       const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
       const stat = (value, label) => `<tr><td style="padding:10px 0;border-bottom:1px solid #1d4d68;color:#a9bdc9;font-size:14px;">${label}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #1d4d68;color:#ffffff;font-size:18px;font-weight:800;">${value}</td></tr>`

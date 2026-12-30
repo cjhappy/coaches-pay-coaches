@@ -9,6 +9,10 @@
   function = "social-meta"
 
 [[edge_functions]]
+  path = "/resources/*"
+  function = "social-meta"
+
+[[edge_functions]]
   path = "/coach/*"
   function = "social-meta"
 

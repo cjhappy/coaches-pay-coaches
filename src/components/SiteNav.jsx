@@ -8,6 +8,7 @@ import NotificationBell from './NotificationBell'
 const PAGES = [
   { label: 'Browse', path: '/marketplace', key: 'marketplace' },
   { label: 'Coaches', path: '/coaches', key: 'coaches' },
+  { label: 'Requests', path: '/requests', key: 'requests' },
   { label: 'Feed', path: '/feed', key: 'feed' },
 ]
 
@@ -22,7 +23,7 @@ export function NavSearch({ onSearch }) {
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
       </svg>
-      <input type="search" aria-label="Search resources" placeholder="Search drills, plans, playbooks" value={term} onChange={e => setTerm(e.target.value)} />
+      <input type="search" aria-label="Search resources" placeholder="Search" value={term} onChange={e => setTerm(e.target.value)} />
     </form>
   )
 }

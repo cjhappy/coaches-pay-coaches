@@ -14,11 +14,15 @@ const SITE_URL = process.env.SITE_URL || 'https://coachespaycoaches.org'
 //
 // Netlify caches this response at the edge per its Cache-Control header,
 // so it's not hit on every crawl — just refreshed periodically.
+// Must match slugify in src/lib/catalog.js
+const slugify = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 exports.handler = async () => {
   const staticUrls = [
     { loc: '/', changefreq: 'weekly', priority: '1.0' },
     { loc: '/marketplace', changefreq: 'daily', priority: '0.9' },
     { loc: '/coaches', changefreq: 'daily', priority: '0.8' },
+    { loc: '/requests', changefreq: 'daily', priority: '0.7' },
     { loc: '/feed', changefreq: 'daily', priority: '0.7' },
     { loc: '/auth', changefreq: 'monthly', priority: '0.6' },
     { loc: '/terms', changefreq: 'yearly', priority: '0.3' },
@@ -28,15 +32,20 @@ exports.handler = async () => {
 
   let listingUrls = []
   let coachUrls = []
+  let sportUrls = []
 
   try {
     const { data: listings } = await supabaseAdmin
       .from('listings')
-      .select('id, updated_at, created_at, price, profiles(stripe_charges_enabled)')
+      .select('id, sport, category, updated_at, created_at, price, profiles(stripe_charges_enabled)')
       .order('created_at', { ascending: false })
       .limit(5000)
 
-    listingUrls = (listings || []).filter(l => l.price === 0 || l.profiles?.stripe_charges_enabled).map(l => ({
+    const visible = (listings || []).filter(l => l.price === 0 || l.profiles?.stripe_charges_enabled)
+    const sportPages = new Set(visible.filter(l => l.sport).flatMap(l => [slugify(l.sport), l.category && `${slugify(l.sport)}/${slugify(l.category)}`].filter(Boolean)))
+    sportUrls = [...sportPages].sort().map(page => ({ loc: `/resources/${page}`, changefreq: 'weekly', priority: page.includes('/') ? '0.7' : '0.8' }))
+
+    listingUrls = visible.map(l => ({
       loc: `/listing/${l.id}`,
       lastmod: (l.updated_at || l.created_at)?.slice(0, 10),
       changefreq: 'weekly',
@@ -60,7 +69,7 @@ exports.handler = async () => {
     // a partial sitemap beats no sitemap.
   }
 
-  const allUrls = [...staticUrls, ...listingUrls, ...coachUrls]
+  const allUrls = [...staticUrls, ...sportUrls, ...listingUrls, ...coachUrls]
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

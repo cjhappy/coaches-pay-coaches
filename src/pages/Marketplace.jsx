@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import { Helmet } from 'react-helmet-async'
@@ -11,10 +11,11 @@ import SaveButton from '../components/SaveButton'
 import RecentlyViewed from '../components/RecentlyViewed'
 import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { getSport } from '../lib/visitor'
+import { SPORTS as ALL_SPORTS, CATEGORIES as ALL_CATEGORIES } from '../lib/catalog'
 import Avatar from '../components/Avatar'
 
-const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball', 'Hockey', 'Volleyball', 'Lacrosse', 'Tennis', 'Track & Field', 'Swimming', 'Wrestling', 'Golf', 'Gymnastics', 'Cheerleading', 'Dance', 'Cross Country', 'Rugby', 'Field Hockey', 'Water Polo', 'Bowling', 'Cycling', 'Rowing', 'Fencing', 'Skiing', 'Snowboarding', 'Martial Arts', 'Boxing', 'Multi-Sport', 'Other']
-const CATEGORIES = ['All', 'Practice Plans', 'Drills & Workouts', 'Playbooks', 'Season Plans', 'Scouting Reports', 'Film Breakdown', 'Nutrition Plans', 'Meal Prep Guides', 'Mental Performance', 'Injury Prevention', 'Recovery Protocols', 'Speed & Agility Programs', 'Strength Programs', 'Recruiting Guides', 'Academic Resources', 'Parent Resources', 'Leadership Development', 'Other']
+const SPORTS = ['All', ...ALL_SPORTS]
+const CATEGORIES = ['All', ...ALL_CATEGORIES]
 const PAGE_SIZE = 24
 
 export default function Marketplace() {
@@ -283,7 +284,10 @@ export default function Marketplace() {
                 </button>
               </>
             ) : (
-              <p className="muted" style={{ fontSize: '1.1rem' }}>No resources found. Try adjusting your filters.</p>
+              <>
+                <p className="muted" style={{ fontSize: '1.1rem', marginBottom: '1.25rem' }}>No resources found. Change your filters, or ask coaches for it.</p>
+                <Link className="btn btn-green" style={{ position: 'relative' }} to={'/requests?new=1' + (search.trim() ? '&title=' + encodeURIComponent(search.trim()) : '') + (sport !== 'All' ? '&sport=' + encodeURIComponent(sport) : '')}>Post a Request</Link>
+              </>
             )}
           </div>
         ) : (
