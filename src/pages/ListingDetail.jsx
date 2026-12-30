@@ -358,7 +358,7 @@ export default function ListingDetail() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className="cpc-card listing-detail-sticky" style={{ padding: '1.75rem', position: 'sticky', top: '86px' }}>
+            <div className="cpc-card listing-buy-box" style={{ padding: '1.75rem' }}>
               <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.2rem', marginBottom: '0.25rem' }}>
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
               </div>
@@ -481,6 +481,7 @@ export default function ListingDetail() {
                   listingId={listing.id}
                   listingTitle={listing.title}
                   variant="ghost-dark"
+                  style={{ width: '100%', justifyContent: 'center', marginTop: '.75rem' }}
                 />
               )}
 

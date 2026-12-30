@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
-export default function MessageButton({ sellerId, listingId, listingTitle, variant = 'ghost' }) {
+export default function MessageButton({ sellerId, listingId, listingTitle, variant = 'ghost', style }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
@@ -56,7 +56,7 @@ export default function MessageButton({ sellerId, listingId, listingTitle, varia
   return (
     <button
       className={variant === 'ghost-dark' ? 'btn btn-ghost-dark' : 'btn btn-ghost'}
-      style={{ padding: '10px 28px' }}
+      style={{ padding: '10px 28px', ...style }}
       onClick={handleMessage}
       disabled={loading}
     >
