@@ -275,8 +275,8 @@ export default function ListingDetail() {
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <ListingBadges listing={listing} />
-              <Link className="tag" to={sportPath(listing.sport)}>{listing.sport}</Link>
-              <Link className="tag" to={sportPath(listing.sport, listing.category)}>{listing.category}</Link>
+              {listing.sport && <Link className="tag" to={sportPath(listing.sport)}>{listing.sport}</Link>}
+              {listing.sport && listing.category && <Link className="tag" to={sportPath(listing.sport, listing.category)}>{listing.category}</Link>}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
