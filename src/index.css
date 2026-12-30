@@ -879,6 +879,16 @@ a.sport-card { text-decoration: none; }
 .code-applied { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--yellow); border-radius: 8px; font-size: .9rem; }
 .consent { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: .8rem; line-height: 1.5; }
 .consent input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
+.handle-field { display: flex; align-items: center; background: var(--white); border: 1.5px solid var(--navy); border-radius: 8px; overflow: hidden; }
+.handle-field:focus-within { outline: 3px solid var(--navy); outline-offset: 2px; }
+.handle-field span { padding: 11px 0 11px 12px; color: var(--muted-on-cream); font-size: .92rem; white-space: nowrap; }
+.handle-field input { flex: 1; min-width: 0; padding: 11px 12px 11px 1px; border: none; outline: none; background: none; color: var(--navy); font: 700 .92rem var(--font-body); }
+.handle-field input::placeholder { color: #7d8a91; font-weight: 400; }
+@media (max-width: 480px) {
+  .handle-field { flex-direction: column; align-items: stretch; }
+  .handle-field span { padding: 9px 12px 0; font-size: .82rem; }
+  .handle-field input { padding: 2px 12px 10px; font-size: 16px; }
+}
 .own-note { padding: 1rem; border: 1.5px solid var(--navy); border-radius: 8px; color: var(--navy); font-size: .88rem; font-weight: 600; text-align: center; }
 .price-tag { padding: 1px 8px; border-radius: 4px; background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 1.05rem; }
 .bundle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 14px; }

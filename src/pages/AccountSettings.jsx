@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import EmailPreferences from '../components/EmailPreferences'
+import HandleEditor from '../components/HandleEditor'
 
 function EmailForm({ currentEmail }) {
   const [email, setEmail] = useState('')
@@ -122,10 +123,11 @@ export default function AccountSettings() {
       <div className="dash-header">
         <div className="section-label">Account</div>
         <h1>Account <em>Settings</em></h1>
-        <p>Manage your emails, login and password.</p>
+        <p>Manage your page address, emails, login and password.</p>
       </div>
 
       <div className="dash-body" style={{ maxWidth: '520px' }}>
+        <HandleEditor />
         <div className="cpc-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
           <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '.75rem', color: 'var(--navy)' }}>
             Emails

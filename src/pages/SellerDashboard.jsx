@@ -15,6 +15,7 @@ import ShareGraphic from '../components/ShareGraphic'
 import SellerOffers from '../components/SellerOffers'
 import OpenRequests from '../components/OpenRequests'
 import { compressImage } from '../lib/imageCompress'
+import HandleEditor from '../components/HandleEditor'
 
 function AvatarUploader({ profile, onUpdate }) {
   const [uploading, setUploading] = useState(false)
@@ -400,6 +401,7 @@ export default function SellerDashboard() {
 
         <SellerCompleteness profile={profile} listings={listings} onConnectStripe={handleConnectStripe} />
         <BioEditor profile={profile} setProfile={setProfile} />
+        <HandleEditor />
         <StorefrontEditor profile={profile} listings={listings} setProfile={setProfile} />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>

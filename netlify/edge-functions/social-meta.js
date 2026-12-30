@@ -38,6 +38,9 @@ export default async (request, context) => {
   const sportMatch = url.pathname.match(/^\/resources\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/)
   const coachMatch = url.pathname.match(/^\/coach\/([^/]+)/)
 
+  // Any other single name is a coach's own address
+  const handleMatch = url.pathname.match(/^\/([a-z0-9-]{3,30})\/?$/i)
+
   let meta = null
   try {
     if (listingMatch) {
@@ -47,7 +50,9 @@ export default async (request, context) => {
     } else if (sportMatch) {
       meta = await fetchSportMeta(sportMatch[1], sportMatch[2])
     } else if (coachMatch) {
-      meta = await fetchCoachMeta(coachMatch[1])
+      meta = await fetchCoachMeta(`id=eq.${encodeURIComponent(coachMatch[1])}`)
+    } else if (handleMatch) {
+      meta = await fetchCoachMeta(`handle=eq.${handleMatch[1].toLowerCase()}`)
     }
   } catch (err) {
     console.error('social-meta: fetch failed:', err.message)
@@ -61,7 +66,7 @@ export default async (request, context) => {
 
   let html = await response.text()
   // Without ?utm_source and the like, so shared links all count as one page
-  html = applyMeta(html, meta, SITE_URL + url.pathname)
+  html = applyMeta(html, meta, SITE_URL + (meta.path || url.pathname))
 
   return new Response(html, {
     status: response.status,
@@ -108,14 +113,15 @@ async function fetchSportMeta(sportSlug, categorySlug) {
   }
 }
 
-async function fetchCoachMeta(id) {
-  const row = await supabaseGet(`profiles?id=eq.${id}&select=full_name,bio,avatar_url&limit=1`)
+async function fetchCoachMeta(filter) {
+  const row = await supabaseGet(`profiles?${filter}&select=handle,full_name,bio,avatar_url&limit=1`)
   if (!row || !row[0]) return null
   const coach = row[0]
   return {
     title: `${coach.full_name} — Coaches Pay Coaches`,
     description: (coach.bio || '').slice(0, 200) || `Browse coaching resources from ${coach.full_name} on Coaches Pay Coaches.`,
     image: coach.avatar_url || FALLBACK_IMAGE,
+    path: coach.handle ? '/' + coach.handle : null,
   }
 }
 

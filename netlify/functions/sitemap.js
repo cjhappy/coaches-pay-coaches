@@ -54,12 +54,12 @@ exports.handler = async () => {
 
     const { data: coaches } = await supabaseAdmin
       .from('profiles')
-      .select('id')
+      .select('id, handle')
       .or('role.eq.seller,role.eq.both')
       .limit(5000)
 
     coachUrls = (coaches || []).map(c => ({
-      loc: `/coach/${c.id}`,
+      loc: c.handle ? `/${c.handle}` : `/coach/${c.id}`,
       changefreq: 'weekly',
       priority: '0.5',
     }))

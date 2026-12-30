@@ -17,6 +17,12 @@ export default function SellerCompleteness({ profile, listings, onConnectStripe 
       cta: 'Write Bio',
     },
     {
+      label: 'Page address picked',
+      done: !!profile?.handle,
+      action: () => navigate('/settings'),
+      cta: 'Pick Address',
+    },
+    {
       label: 'Stripe connected (needed for paid listings to show)',
       done: !!profile?.stripe_account_id,
       action: () => onConnectStripe ? onConnectStripe() : navigate('/seller'),

@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
+import { coachPath } from '../lib/handle'
 
 const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball', 'Hockey', 'Volleyball', 'Lacrosse', 'Tennis', 'Track & Field', 'Swimming', 'Wrestling', 'Golf', 'Gymnastics', 'Cheerleading', 'Dance', 'Cross Country', 'Rugby', 'Field Hockey', 'Water Polo', 'Bowling', 'Cycling', 'Rowing', 'Fencing', 'Skiing', 'Snowboarding', 'Martial Arts', 'Boxing', 'Multi-Sport', 'Other']
 
@@ -59,6 +60,7 @@ export default function Coaches() {
     if (showFollowing) result = result.filter(c => followingIds.includes(c.id))
     if (search) result = result.filter(c =>
       c.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+      c.handle?.includes(search.toLowerCase().trim()) ||
       c.bio?.toLowerCase().includes(search.toLowerCase())
     )
     if (sport !== 'All') result = result.filter(c => c.sports.includes(sport))
@@ -162,7 +164,7 @@ export default function Coaches() {
                 key={coach.id}
                 className="cpc-card"
                 style={{ padding: '1.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '1rem' }}
-                onClick={() => navigate('/coach/' + coach.id)}
+                onClick={() => navigate(coachPath(coach))}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <Avatar url={coach.avatar_url} name={coach.full_name} size={60} radius={14} />
@@ -209,7 +211,7 @@ export default function Coaches() {
                   <button
                     className="btn btn-green"
                     style={{ padding: '8px 18px', fontSize: '13px' }}
-                    onClick={e => { e.stopPropagation(); navigate('/coach/' + coach.id) }}
+                    onClick={e => { e.stopPropagation(); navigate(coachPath(coach)) }}
                   >
                     View
                   </button>

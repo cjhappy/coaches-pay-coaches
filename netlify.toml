@@ -20,6 +20,12 @@
   path = "/coach/*"
   function = "social-meta"
 
+# Coaches' own addresses, like /coach-chris. Skips the site's own pages.
+[[edge_functions]]
+  pattern = "^/[A-Za-z0-9][A-Za-z0-9-]{1,28}[A-Za-z0-9]/?$"
+  excludedPattern = "^/(auth|terms|privacy|refunds|feed|marketplace|requests|checkout-success|find-order|coaches|dashboard|seller|purchases|admin|messages|settings|saved|reset-password)/?$"
+  function = "social-meta"
+
 [[headers]]
   for = "/*"
   [headers.values]

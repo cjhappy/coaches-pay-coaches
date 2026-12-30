@@ -14,6 +14,7 @@ import EmptyState from '../components/EmptyState'
 import BundleShelf from '../components/BundleShelf'
 import { notify } from '../lib/notify'
 import { authPath } from '../lib/authPath'
+import { coachPath, coachUrl, handleLabel, webLink } from '../lib/handle'
 
 function CopyLinkButton({ url }) {
   const [copied, setCopied] = useState(false)
@@ -99,8 +100,9 @@ function CoachReviews({ sellerId, reviews, loading }) {
   )
 }
 
-export default function CoachProfile() {
-  const { id } = useParams()
+export default function CoachProfile({ coachId }) {
+  const params = useParams()
+  const id = coachId || params.id
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const [coach, setCoach] = useState(null)
@@ -133,6 +135,16 @@ export default function CoachProfile() {
 
   // Only the coach sees their own paid listings before Stripe is ready
   const listings = allListings.filter(l => l.price === 0 || coach?.stripe_charges_enabled || user?.id === id)
+
+  // Show the short address even when they came by the long one, for people
+  // who copy it from the address bar, and give search engines just that one
+  useEffect(() => {
+    if (!coach) return
+    const path = coachPath(coach)
+    if (coach.handle && window.location.pathname === '/coach/' + coach.id) window.history.replaceState(window.history.state, '', path + window.location.search)
+    const link = document.querySelector('link[rel="canonical"]')
+    if (link) link.href = coachUrl(coach)
+  }, [coach])
 
   async function fetchCoach() {
     setFetchError(false)
@@ -187,7 +199,8 @@ export default function CoachProfile() {
   )
 
   const sports = [...new Set(listings.map(l => l.sport))]
-  const shareUrl = 'https://coachespaycoaches.org/coach/' + coach.id
+  const shareUrl = coachUrl(coach)
+  const socials = [['Instagram', coach.instagram_url], ['X / Twitter', coach.twitter_url], ['Website', coach.website_url]].map(([label, text]) => [label, webLink(text)]).filter(([, href]) => href)
   const isOwnProfile = user?.id === coach.id
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
   const featuredIds = coach.featured_listing_ids || []
@@ -210,7 +223,7 @@ export default function CoachProfile() {
         <meta name="description" content={coach.bio || 'Browse coaching resources from ' + coach.full_name + ' on Coaches Pay Coaches.'} />
         <meta property="og:title" content={coach.full_name + ' — Coaches Pay Coaches'} />
         <meta property="og:description" content={coach.bio || 'Browse coaching resources from ' + coach.full_name + '.'} />
-        <meta property="og:url" content={'https://coachespaycoaches.org/coach/' + coach.id} />
+        <meta property="og:url" content={shareUrl} />
       </Helmet>
 
       <SiteNav active="coaches" />
@@ -256,17 +269,13 @@ export default function CoachProfile() {
               </p>
             )}
 
-            {(coach.instagram_url || coach.twitter_url || coach.website_url) && (
+            {coach.handle && <p style={{ color: 'var(--off)', opacity: .85, fontSize: '.85rem', marginBottom: '10px', overflowWrap: 'anywhere' }}>{handleLabel(coach.handle)}</p>}
+
+            {socials.length > 0 && (
               <div style={{ display: 'flex', gap: '14px', marginBottom: '10px', flexWrap: 'wrap' }}>
-                {coach.instagram_url && (
-                  <a href={coach.instagram_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--off)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none', opacity: .85 }}>Instagram</a>
-                )}
-                {coach.twitter_url && (
-                  <a href={coach.twitter_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--off)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none', opacity: .85 }}>X / Twitter</a>
-                )}
-                {coach.website_url && (
-                  <a href={coach.website_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--off)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none', opacity: .85 }}>Website</a>
-                )}
+                {socials.map(([label, href]) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--off)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none', opacity: .85 }}>{label}</a>
+                ))}
               </div>
             )}
 

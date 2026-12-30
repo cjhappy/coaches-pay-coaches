@@ -25,6 +25,7 @@ const Purchases = lazy(() => import('./pages/Purchases'))
 const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'))
 const FindOrder = lazy(() => import('./pages/FindOrder'))
 const CoachProfile = lazy(() => import('./pages/CoachProfile'))
+const HandlePage = lazy(() => import('./pages/HandlePage'))
 const Coaches = lazy(() => import('./pages/Coaches'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Admin = lazy(() => import('./pages/Admin'))
@@ -79,6 +80,10 @@ function App() {
           <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
           <Route path="/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
+          {/* A coach's own address. Every page above wins over it, and the
+              database keeps those names from being picked. A new page needs
+              its name added to handle_problem in Supabase too. */}
+          <Route path="/:handle" element={<HandlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
