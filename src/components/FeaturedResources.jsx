@@ -2,73 +2,69 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
-import Avatar from './Avatar'
-import { ListingPlaceholder } from './BrandMarks'
+import { getSport, saveSport } from '../lib/visitor'
+import ResourceCard, { CARD_FIELDS } from './ResourceCard'
 
 const COUNT = 6
-const FIELDS = 'id, title, sport, category, price, thumbnail_url, seller_id, profiles(full_name, avatar_url, verified)'
 
-// Best sellers first, topped up with the newest listings.
-export default function FeaturedResources() {
+// The visitor's sport first, then best sellers, then the newest listings
+export default function FeaturedResources({ sports }) {
   const navigate = useNavigate()
-  const [listings, setListings] = useState([])
+  const [pool, setPool] = useState([])
+  const [ranking, setRanking] = useState([])
+  const [sport, setSport] = useState(getSport)
+  const picked = sports.includes(sport) ? sport : null
 
   useEffect(() => {
+    let current = true
     async function load() {
       const filter = buyableFilter(await getReadySellerIds())
-      const [{ data: ranked, error }, { data: newest }] = await Promise.all([
-        supabase.rpc('best_selling_listings', { max_results: COUNT }),
-        supabase.from('listings').select(FIELDS).or(filter).order('created_at', { ascending: false }).limit(COUNT * 2),
-      ])
+      const query = () => supabase.from('listings').select(CARD_FIELDS).or(filter).order('created_at', { ascending: false })
+      const { data: ranked, error } = await supabase.rpc('best_selling_listings', { max_results: 24 })
       if (error) console.error('Could not load best sellers:', error.message)
-
       const ids = (ranked || []).map(r => r.listing_id)
-      let best = []
-      if (ids.length) {
-        const { data } = await supabase.from('listings').select(FIELDS).in('id', ids).or(filter)
-        best = (data || []).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
-      }
-      const extra = (newest || []).filter(l => !best.some(b => b.id === l.id))
-      setListings([...best, ...extra].slice(0, COUNT))
+      const results = await Promise.all([
+        query().limit(COUNT * 2),
+        ids.length ? query().in('id', ids) : { data: [] },
+        picked ? query().eq('sport', picked).limit(COUNT) : { data: [] },
+      ])
+      if (!current) return
+      setRanking(ids)
+      setPool([...new Map(results.flatMap(r => r.data || []).map(l => [l.id, l])).values()])
     }
     load().catch(err => console.error('Could not load featured resources:', err.message))
-  }, [])
+    return () => { current = false }
+  }, [picked])
 
-  if (listings.length === 0) return null
+  function pick(next) {
+    const value = next === picked ? null : next
+    setSport(value)
+    saveSport(value)
+  }
+
+  if (pool.length === 0) return null
+
+  const rank = l => { const i = ranking.indexOf(l.id); return i === -1 ? Infinity : i }
+  const shown = [...pool].sort((a, b) =>
+    (b.sport === picked) - (a.sport === picked) ||
+    (rank(a) === rank(b) ? new Date(b.created_at) - new Date(a.created_at) : rank(a) - rank(b))
+  ).slice(0, COUNT)
 
   return (
     <section className="cream-page" style={{ padding: '90px 5% 0' }}>
-      <div className="section-label section-label-on-cream">Featured Resources</div>
-      <h2 className="section-title">What coaches are <em className="mark-swipe">sharing</em></h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px', marginTop: '48px' }}>
-        {listings.map(l => (
-          <a key={l.id} href={`/listing/${l.id}`} className="cpc-card"
-            onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(`/listing/${l.id}`) }}
-            style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--navy)' }}>
-            {l.thumbnail_url ? (
-              <img src={l.thumbnail_url} alt="" style={{ width: '100%', height: '170px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
-            ) : (
-              <ListingPlaceholder height={170} style={{ marginBottom: '1rem' }} />
-            )}
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
-              <span className="tag">{l.sport}</span>
-              <span className="tag">{l.category}</span>
-            </div>
-            <div style={{ flex: 1, fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', lineHeight: 1.2, marginBottom: '1rem' }}>{l.title}</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, fontSize: '.85rem', fontWeight: 600 }}>
-                <Avatar url={l.profiles?.avatar_url} name={l.profiles?.full_name} size={32} radius={8} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.profiles?.full_name}{l.profiles?.verified && ' ✓'}</span>
-              </span>
-              <span style={{ background: 'var(--yellow)', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', flexShrink: 0 }}>
-                {l.price === 0 ? 'FREE' : '$' + Number(l.price).toFixed(2)}
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
+      <div className="section-label section-label-on-cream">{picked ? 'Picked for You' : 'Featured Resources'}</div>
+      <h2 className="section-title">{picked ? <>For <em className="mark-swipe">{picked}</em> coaches</> : <>What coaches are <em className="mark-swipe">sharing</em></>}</h2>
+      {sports.length > 1 && (
+        <div role="group" aria-label="What do you coach?" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '20px' }}>
+          <span style={{ color: 'var(--navy)', fontWeight: 600, fontSize: '.95rem', marginRight: '4px' }}>What do you coach?</span>
+          {sports.map(s => (
+            <button type="button" key={s} className="sport-choice" aria-pressed={s === picked} onClick={() => pick(s)}>{s}</button>
+          ))}
+        </div>
+      )}
+      <div className="resource-grid">{shown.map(l => <ResourceCard key={l.id} listing={l} />)}</div>
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-        <button className="btn btn-ghost-dark" onClick={() => navigate('/marketplace')}>See All Resources →</button>
+        <button className="btn btn-ghost-dark" onClick={() => navigate(picked ? '/marketplace?sport=' + encodeURIComponent(picked) : '/marketplace')}>{picked ? `See All ${picked} →` : 'See All Resources →'}</button>
       </div>
     </section>
   )

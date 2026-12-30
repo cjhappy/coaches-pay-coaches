@@ -117,6 +117,19 @@ exports.handler = async (event) => {
       })
     }
 
+    if (type === 'message') {
+      await sendEmail({
+        from: FROM,
+        to: data.to,
+        subject: `New message from ${data.senderName}`,
+        html: simpleEmail(`${esc(data.senderName)} sent you a message`, `
+          ${data.listingTitle ? `<p style="color:#a9bdc9;font-size:14px;margin:0 0 16px;">About: ${esc(data.listingTitle)}</p>` : ''}
+          <p style="color:#ffffff;font-size:15px;line-height:1.7;margin:0 0 24px;padding:16px;background:#0D3247;border-radius:8px;white-space:pre-line;">${esc(data.preview)}</p>
+          <p style="margin:0 0 20px;">${emailButton('https://coachespaycoaches.org/messages?convo=' + encodeURIComponent(data.conversationId), 'Read and Reply')}</p>
+          <p style="color:#a9bdc9;font-size:12.5px;line-height:1.6;margin:0;">Reply on the site. Replies to this email aren't delivered.</p>`)
+      })
+    }
+
     if (type === 'order_alert') {
       const row = (label, value) => value ? `<p style="color:#ffffff;font-size:14px;line-height:1.6;margin:0 0 6px;"><span style="color:#a9bdc9;">${label}:</span> ${esc(value)}</p>` : ''
       await sendEmail({

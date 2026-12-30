@@ -91,6 +91,20 @@ export default function Messages() {
       .neq('sender_id', user.id)
   }
 
+  // Never holds up or fails the message itself
+  async function emailRecipient(messageId) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      await fetch('/.netlify/functions/notify-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+        body: JSON.stringify({ messageId }),
+      })
+    } catch (err) {
+      console.error('Message email failed:', err.message)
+    }
+  }
+
   async function sendMessage(e) {
     e.preventDefault()
     if (!newMessage.trim() || !activeConvo) return
@@ -116,6 +130,7 @@ export default function Messages() {
 
     if (data) {
       setMessages(prev => prev.map(m => m.id === optimisticMsg.id ? data : m))
+      emailRecipient(data.id)
     }
 
     await supabase.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', activeConvo.id)
@@ -146,7 +161,7 @@ export default function Messages() {
     <div className="page-body">
       <SiteNav active="messages" />
 
-      <div style={{ height: 'calc(100vh - 66px)', overflow: 'hidden', display: 'flex' }}>
+      <div style={{ height: 'calc(100vh - 72px - var(--bar))', overflow: 'hidden', display: 'flex' }}>
 
         {/* Sidebar — hide on mobile when chat is open */}
         <div style={{

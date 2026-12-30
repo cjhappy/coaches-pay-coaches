@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import MobileNav from './components/MobileNav'
 import SiteFooter from './components/SiteFooter'
 import Analytics from './components/Analytics'
+import AnnouncementBar from './components/AnnouncementBar'
 import LoadingScreen from './components/LoadingScreen'
 
 // Everything below Home/AuthForm is lazy-loaded — those two are the pages
@@ -45,6 +46,8 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Analytics />
+      <AnnouncementBar />
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -72,7 +75,6 @@ function App() {
       </Suspense>
       <AppFooter />
       <MobileNav />
-      <Analytics />
     </BrowserRouter>
   )
 }

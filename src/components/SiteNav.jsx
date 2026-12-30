@@ -11,7 +11,7 @@ const PAGES = [
   { label: 'Feed', path: '/feed', key: 'feed' },
 ]
 
-function NavSearch({ onSearch }) {
+export function NavSearch({ onSearch }) {
   const [term, setTerm] = useState('')
   function handleSubmit(e) {
     e.preventDefault()
@@ -49,8 +49,8 @@ export default function SiteNav({ active }) {
 
   const search = term => go('/marketplace?search=' + encodeURIComponent(term))
   const isSeller = profile?.role === 'seller' || profile?.role === 'both'
-  // The marketplace has its own, bigger search box
-  const showSearch = active !== 'marketplace'
+  // These pages have their own, bigger search box
+  const showSearch = active !== 'marketplace' && active !== 'home'
 
   const accountItems = [
     { label: 'Dashboard', path: '/dashboard', show: true, key: 'dashboard' },

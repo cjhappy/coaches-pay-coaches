@@ -2,7 +2,9 @@ import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Helmet } from 'react-helmet-async'
-import SiteNav from '../components/SiteNav'
+import SiteNav, { NavSearch } from '../components/SiteNav'
+import NewSinceLastVisit from '../components/NewSinceLastVisit'
+import RecentlyViewed from '../components/RecentlyViewed'
 import { supabase } from '../lib/supabase'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import FeaturedResources from '../components/FeaturedResources'
@@ -34,7 +36,7 @@ export default function Home() {
       </Helmet>
 
       {/* NAV */}
-      <SiteNav />
+      <SiteNav active="home" />
 
       <style>{`
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
@@ -56,7 +58,7 @@ export default function Home() {
       `}</style>
 
       {/* HERO — navy, full-color logo treatment per brand guide */}
-      <section style={{ background: 'var(--navy)', minHeight: 'calc(100vh - 72px)', marginTop: '72px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '70px 5% 60px', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: 'var(--navy)', minHeight: 'calc(100vh - 72px - var(--bar))', marginTop: 'calc(72px + var(--bar))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '70px 5% 60px', position: 'relative', overflow: 'hidden' }}>
 
         <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: '32px', position: 'relative', zIndex: 2 }}>
           Now open to coaches in every sport
@@ -71,6 +73,8 @@ export default function Home() {
         <p className="hero-sub-el" style={{ fontSize: 'clamp(15px,1.8vw,18px)', color: 'var(--off)', maxWidth: '580px', margin: '0 auto 36px', lineHeight: 1.7, position: 'relative', zIndex: 2 }}>
           Upload your practice plans, drills, and other coaching content or browse what other coaches have shared. From first time parent coaches to seasoned pros. Every sport. Every level.
         </p>
+
+        <div className="hero-search hero-sub-el"><NavSearch onSearch={term => navigate('/marketplace?search=' + encodeURIComponent(term))} /></div>
 
         <div className="hero-btns-el" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
           <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse What Coaches Share →</button>
@@ -95,7 +99,9 @@ export default function Home() {
         </div>
       </div>
 
-      <FeaturedResources />
+      <NewSinceLastVisit />
+      <FeaturedResources sports={activeSports} />
+      <RecentlyViewed style={{ padding: '70px 5% 0' }} />
 
       {/* WHY WE STARTED */}
       <section style={{ padding: '90px 5%', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>

@@ -8,6 +8,9 @@ import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import SaveButton from '../components/SaveButton'
+import RecentlyViewed from '../components/RecentlyViewed'
+import { ListingBadges, BuyerCount } from '../components/ListingBadges'
+import { getSport } from '../lib/visitor'
 import Avatar from '../components/Avatar'
 
 const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball', 'Hockey', 'Volleyball', 'Lacrosse', 'Tennis', 'Track & Field', 'Swimming', 'Wrestling', 'Golf', 'Gymnastics', 'Cheerleading', 'Dance', 'Cross Country', 'Rugby', 'Field Hockey', 'Water Polo', 'Bowling', 'Cycling', 'Rowing', 'Fencing', 'Skiing', 'Snowboarding', 'Martial Arts', 'Boxing', 'Multi-Sport', 'Other']
@@ -38,7 +41,10 @@ export default function Marketplace() {
 
   // Only offer sports and categories that have a listing. The current pick
   // always stays, so a filter never disappears while it's selected.
-  const sportOptions = SPORTS.filter(s => s === 'All' || s === sport || inUse.sports.includes(s))
+  const mySport = getSport()
+  const sportOptions = SPORTS
+    .filter(s => s === 'All' || s === sport || inUse.sports.includes(s))
+    .sort((a, b) => (b === 'All') - (a === 'All') || (b === mySport) - (a === mySport))
   const categoryOptions = CATEGORIES.filter(c => c === 'All' || c === category || inUse.categories.includes(c))
 
   useEffect(() => {
@@ -195,6 +201,8 @@ export default function Marketplace() {
 
       <div style={{ padding: '2rem 5%' }}>
 
+        {!search && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginBottom: '2rem' }} />}
+
         {/* Filter bar */}
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
@@ -302,6 +310,7 @@ export default function Marketplace() {
 function ListingCard({ listing, navigate }) {
   return (
     <div className="cpc-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <ListingBadges listing={listing} style={{ position: 'absolute', top: '1.75rem', left: '1.75rem' }} />
       <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 2 }}>
         <SaveButton listingId={listing.id} size="small" />
       </div>
@@ -318,6 +327,7 @@ function ListingCard({ listing, navigate }) {
         <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.2, color: 'var(--navy)' }}>
           {listing.title}
         </div>
+        <BuyerCount listing={listing} style={{ marginBottom: '6px' }} />
         <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {listing.description}
         </p>

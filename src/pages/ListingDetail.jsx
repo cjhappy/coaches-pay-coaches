@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { track } from '../lib/track'
+import { addRecent } from '../lib/visitor'
+import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { openFile, requestFile } from '../lib/download'
 import { getReadySellerIds, buyableFilter } from '../lib/buyable'
 import StarRating from '../components/StarRating'
@@ -113,6 +115,7 @@ export default function ListingDetail() {
     if (!error) {
       setListing(data)
       track('listing_view', data.id)
+      addRecent(data.id)
       fetchRelated(data)
     }
 
@@ -267,6 +270,7 @@ export default function ListingDetail() {
             )}
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
+              <ListingBadges listing={listing} />
               <span className="tag">{listing.sport}</span>
               <span className="tag">{listing.category}</span>
             </div>
@@ -287,6 +291,8 @@ export default function ListingDetail() {
                 </div>
               )}
             </div>
+
+            <BuyerCount listing={listing} style={{ marginBottom: '1rem', fontSize: '.95rem' }} />
 
             {reviews.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>

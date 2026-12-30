@@ -7,6 +7,7 @@ import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import AdminTraffic from '../components/AdminTraffic'
+import AdminSite from '../components/AdminSite'
 
 export default function Admin() {
   const { user, profile, signOut } = useAuth()
@@ -336,6 +337,7 @@ export default function Admin() {
           <button onClick={() => setActiveTab('listings')} style={tabStyle('listings')}>Listings ({filteredListings.length})</button>
           <button onClick={() => setActiveTab('sales')} style={tabStyle('sales')}>Sales ({completedPurchases.length})</button>
           <button onClick={() => setActiveTab('traffic')} style={tabStyle('traffic')}>Traffic</button>
+          <button onClick={() => setActiveTab('site')} style={tabStyle('site')}>Site</button>
           <button onClick={() => setActiveTab('moderation')} style={{ ...tabStyle('moderation'), position: 'relative' }}>
             Moderation ({pendingReports.length})
             {pendingReports.length > 0 && activeTab !== 'moderation' && (
@@ -345,6 +347,7 @@ export default function Admin() {
         </div>
 
         {activeTab === 'traffic' && <AdminTraffic />}
+        {activeTab === 'site' && <AdminSite />}
 
         {/* Users Tab */}
         {activeTab === 'users' && (
