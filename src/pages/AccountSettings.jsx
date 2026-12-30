@@ -6,107 +6,94 @@ import SiteNav from '../components/SiteNav'
 import EmailPreferences from '../components/EmailPreferences'
 import HandleEditor from '../components/HandleEditor'
 
-function EmailForm({ currentEmail }) {
+const ROLES = { buyer: 'Buyer account', seller: 'Seller account', both: 'Buyer and seller account' }
+
+function EmailForm({ currentEmail, onDone, onCancel }) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState(null)
   const [error, setError] = useState(null)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
-    setMessage(null)
     if (!email || email === currentEmail) { setError('Enter a new email address.'); return }
     setLoading(true)
     const { error } = await supabase.auth.updateUser({ email })
     setLoading(false)
     if (error) setError(error.message)
-    else {
-      setMessage('Check your new email address to confirm the change.')
-      setEmail('')
-    }
+    else onDone('Check your new email address to confirm the change.')
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label className="form-label">Current Email</label>
-      <input className="form-input" value={currentEmail || ''} disabled style={{ opacity: .6, marginBottom: '1rem' }} />
-
-      <label className="form-label">New Email</label>
-      <input
-        className="form-input"
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        placeholder="new@email.com"
-        style={{ marginBottom: '1rem' }}
-      />
-
-      {error && <p className="auth-error" style={{ marginBottom: '1rem' }}>{error}</p>}
-      {message && <p className="auth-message" style={{ marginBottom: '1rem' }}>{message}</p>}
-
-      <button className="btn btn-green" type="submit" disabled={loading}>
-        {loading ? 'Updating...' : 'Update Email'}
-      </button>
+    <form className="settings-form" onSubmit={handleSubmit}>
+      <div>
+        <label className="form-label" htmlFor="new-email">New Email</label>
+        <input id="new-email" className="form-input" type="email" autoComplete="email" autoFocus value={email} onChange={e => setEmail(e.target.value)} placeholder="new@email.com" />
+      </div>
+      {error && <p role="alert" className="auth-error">{error}</p>}
+      <div className="settings-actions">
+        <button className="btn btn-green" type="submit" disabled={loading}>{loading ? 'Updating...' : 'Update Email'}</button>
+        <button className="btn btn-ghost-dark" type="button" onClick={onCancel}>Cancel</button>
+      </div>
     </form>
   )
 }
 
-function PasswordForm() {
+function PasswordForm({ onDone, onCancel }) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState(null)
   const [error, setError] = useState(null)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
-    setMessage(null)
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
     if (password !== confirm) { setError('Passwords do not match.'); return }
     setLoading(true)
     const { error } = await supabase.auth.updateUser({ password })
     setLoading(false)
     if (error) setError(error.message)
-    else {
-      setMessage('Password updated successfully.')
-      setPassword('')
-      setConfirm('')
-    }
+    else onDone('Password updated.')
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label className="form-label">New Password</label>
-      <input
-        className="form-input"
-        type="password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        placeholder="••••••••"
-        minLength={6}
-        style={{ marginBottom: '1rem' }}
-      />
-
-      <label className="form-label">Confirm New Password</label>
-      <input
-        className="form-input"
-        type="password"
-        value={confirm}
-        onChange={e => setConfirm(e.target.value)}
-        placeholder="••••••••"
-        minLength={6}
-        style={{ marginBottom: '1rem' }}
-      />
-
-      {error && <p className="auth-error" style={{ marginBottom: '1rem' }}>{error}</p>}
-      {message && <p className="auth-message" style={{ marginBottom: '1rem' }}>{message}</p>}
-
-      <button className="btn btn-green" type="submit" disabled={loading}>
-        {loading ? 'Updating...' : 'Update Password'}
-      </button>
+    <form className="settings-form" onSubmit={handleSubmit}>
+      <div className="settings-pair">
+        <div>
+          <label className="form-label" htmlFor="new-password">New Password</label>
+          <input id="new-password" className="form-input" type="password" autoComplete="new-password" autoFocus value={password} onChange={e => setPassword(e.target.value)} minLength={6} />
+        </div>
+        <div>
+          <label className="form-label" htmlFor="confirm-password">Confirm Password</label>
+          <input id="confirm-password" className="form-input" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} minLength={6} />
+        </div>
+      </div>
+      {error && <p role="alert" className="auth-error">{error}</p>}
+      <div className="settings-actions">
+        <button className="btn btn-green" type="submit" disabled={loading}>{loading ? 'Updating...' : 'Update Password'}</button>
+        <button className="btn btn-ghost-dark" type="button" onClick={onCancel}>Cancel</button>
+      </div>
     </form>
+  )
+}
+
+// One line that opens into its form when they want to change it
+function LoginRow({ label, value, children }) {
+  const [open, setOpen] = useState(false)
+  const [message, setMessage] = useState(null)
+  return (
+    <div className="settings-row">
+      <div className="settings-line">
+        <div>
+          <strong>{label}</strong>
+          <span className="muted">{value}</span>
+        </div>
+        {!open && <button type="button" className="btn btn-ghost-dark" aria-label={'Change ' + label.toLowerCase()} onClick={() => { setMessage(null); setOpen(true) }}>Change</button>}
+      </div>
+      {message && <p role="status" className="settings-done">{message}</p>}
+      {open && children({ onDone: text => { setMessage(text); setOpen(false) }, onCancel: () => setOpen(false) })}
+    </div>
   )
 }
 
@@ -120,38 +107,28 @@ export default function AccountSettings() {
       </Helmet>
       <SiteNav active="settings" />
 
-      <div className="dash-header">
-        <div className="section-label">Account</div>
+      <div className="dash-header settings-header">
         <h1>Account <em>Settings</em></h1>
-        <p>Manage your page address, emails, login and password.</p>
+        <p>{profile?.full_name}{ROLES[profile?.role] && `, ${ROLES[profile.role].toLowerCase()}`}</p>
       </div>
 
-      <div className="dash-body" style={{ maxWidth: '520px' }}>
-        <HandleEditor />
-        <div className="cpc-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
-          <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '.75rem', color: 'var(--navy)' }}>
-            Emails
-          </div>
+      <div className="dash-body settings-grid">
+        <div>
+          <HandleEditor />
+          <section className="cpc-card">
+            <h2>Login</h2>
+            <LoginRow label="Email" value={user?.email}>
+              {actions => <EmailForm currentEmail={user?.email} {...actions} />}
+            </LoginRow>
+            <LoginRow label="Password" value="Hidden for your security">
+              {actions => <PasswordForm {...actions} />}
+            </LoginRow>
+          </section>
+        </div>
+        <section className="cpc-card">
+          <h2>Emails You Get</h2>
           <EmailPreferences />
-        </div>
-
-        <div className="cpc-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
-          <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '1.25rem', color: 'var(--navy)' }}>
-            Change Email
-          </div>
-          <EmailForm currentEmail={user?.email} />
-        </div>
-
-        <div className="cpc-card" style={{ padding: '1.75rem' }}>
-          <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '1.25rem', color: 'var(--navy)' }}>
-            Change Password
-          </div>
-          <PasswordForm />
-        </div>
-
-        <p className="muted" style={{ fontSize: '.8rem', marginTop: '1.5rem' }}>
-          Signed in as {profile?.full_name} · {profile?.role}
-        </p>
+        </section>
       </div>
     </div>
   )
