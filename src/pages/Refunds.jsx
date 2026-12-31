@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async'
 import { useNavigate } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
 
@@ -6,6 +7,7 @@ export default function RefundPolicy() {
 
   return (
     <div className="page-body cream-page">
+      <Helmet><title>Refund Policy | Coaches Pay Coaches</title></Helmet>
       <SiteNav active="refunds" />
 
       <div className="dash-header">

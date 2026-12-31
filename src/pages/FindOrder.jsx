@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
@@ -27,6 +28,7 @@ export default function FindOrder() {
 
   return (
     <div className="page-body cream-page">
+      <Helmet><title>Find Your Download | Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>
       <SiteNav />
       <div style={{ padding: '4rem 5%', maxWidth: '560px', margin: '0 auto' }}>
         <div className="cpc-card" style={{ padding: '2.5rem 2rem' }}>

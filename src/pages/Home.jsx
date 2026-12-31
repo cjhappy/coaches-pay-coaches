@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Helmet } from 'react-helmet-async'
+import Seo from '../components/Seo'
+import { homeSeo } from '../lib/seo'
 import SiteNav, { NavSearch } from '../components/SiteNav'
 import NewSinceLastVisit from '../components/NewSinceLastVisit'
 import RecentlyViewed from '../components/RecentlyViewed'
@@ -22,13 +23,7 @@ export default function Home() {
 
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh', overflowX: 'hidden' }}>
-      <Helmet>
-        <title>Coaches Pay Coaches — Learn. Share. Earn.</title>
-        <meta name="description" content="Where coaches share practice plans, drills, and coaching content with each other — and get paid for it. Built by coaches, for coaches." />
-        <meta property="og:title" content="Coaches Pay Coaches — Learn. Share. Earn." />
-        <meta property="og:description" content="Where coaches share practice plans, drills, and coaching content with each other — and get paid for it." />
-        <meta property="og:url" content="https://coachespaycoaches.org/" />
-      </Helmet>
+      <Seo page={homeSeo()} />
 
       {/* NAV */}
       <SiteNav active="home" />
@@ -72,7 +67,7 @@ export default function Home() {
         <div className="hero-search hero-sub-el"><NavSearch onSearch={term => navigate('/marketplace?search=' + encodeURIComponent(term))} /></div>
 
         <div className="hero-btns-el" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
-          <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse What Coaches Share →</button>
+          <Link className="btn btn-green" to="/marketplace">Browse What Coaches Share →</Link>
           <button className="btn btn-ghost" onClick={startSelling}>Share Your Content</button>
         </div>
 
@@ -154,7 +149,7 @@ export default function Home() {
           ))}
         </div>
         <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-          <button className="btn btn-ghost-dark" onClick={() => navigate('/marketplace')}>View All Sports →</button>
+          <Link className="btn btn-ghost-dark" to="/marketplace">View All Sports →</Link>
         </div>
       </div>
       )}
@@ -194,7 +189,7 @@ export default function Home() {
             </p>
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
               <button className="btn btn-green" onClick={startSelling}>Become a Seller →</button>
-              <button className="btn btn-ghost" onClick={() => navigate('/marketplace')}>Browse Resources</button>
+              <Link className="btn btn-ghost" to="/marketplace">Browse Resources</Link>
             </div>
           </div>
           <img src="/cpc-checklist-tagline.svg" alt="" loading="lazy" />
@@ -212,12 +207,12 @@ export default function Home() {
           <div className="footer-col">
             <h4>Browse</h4>
             <ul>
-              <li><a onClick={() => navigate('/marketplace')}>Marketplace</a></li>
-              <li><a onClick={() => navigate('/coaches')}>Coaches</a></li>
-              <li><a onClick={() => navigate('/requests')}>Requests</a></li>
-              <li><a onClick={() => navigate(user ? '/dashboard' : authPath({ signup: true }))}>{user ? 'Dashboard' : 'Sign Up'}</a></li>
+              <li><Link to={'/marketplace'}>Marketplace</Link></li>
+              <li><Link to={'/coaches'}>Coaches</Link></li>
+              <li><Link to={'/requests'}>Requests</Link></li>
+              <li><Link to={user ? '/dashboard' : authPath({ signup: true })}>{user ? 'Dashboard' : 'Sign Up'}</Link></li>
               <li><a href="/onboarding-guide.pdf" download>Getting Started Guide</a></li>
-              <li><a onClick={() => navigate('/find-order')}>Lost Your Download?</a></li>
+              <li><Link to={'/find-order'}>Lost Your Download?</Link></li>
             </ul>
           </div>
 
@@ -225,16 +220,16 @@ export default function Home() {
             <h4>Sellers</h4>
             <ul>
               <li><a onClick={startSelling}>Start Selling</a></li>
-              <li><a onClick={() => navigate('/seller')}>My Store</a></li>
+              <li><Link to={'/seller'}>My Store</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h4>Company</h4>
             <ul>
-              <li><a onClick={() => navigate('/terms')}>Terms of Service</a></li>
-              <li><a onClick={() => navigate('/privacy')}>Privacy Policy</a></li>
-              <li><a onClick={() => navigate('/refunds')}>Refund Policy</a></li>
+              <li><Link to={'/terms'}>Terms of Service</Link></li>
+              <li><Link to={'/privacy'}>Privacy Policy</Link></li>
+              <li><Link to={'/refunds'}>Refund Policy</Link></li>
               <li><a href="mailto:cjhappy@coachespaycoaches.org,cgiordano@coachespaycoaches.org">Contact</a></li>
             </ul>
           </div>
@@ -243,9 +238,9 @@ export default function Home() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div style={{ color: 'var(--off)', fontSize: '.82rem', opacity: .7 }}>© 2026 <em style={{ color: 'var(--yellow)', fontStyle: 'normal' }}>Coaches Pay Coaches</em>. Built for coaches, by coaches.</div>
           <div style={{ display: 'flex', gap: '1.5rem' }}>
-            <a style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} onClick={() => navigate('/terms')}>Terms</a>
-            <a style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} onClick={() => navigate('/privacy')}>Privacy</a>
-            <a style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} onClick={() => navigate('/refunds')}>Refunds</a>
+            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/terms'}>Terms</Link>
+            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/privacy'}>Privacy</Link>
+            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/refunds'}>Refunds</Link>
             <a style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', textDecoration: 'none' }} href="mailto:cjhappy@coachespaycoaches.org,cgiordano@coachespaycoaches.org">Contact</a>
           </div>
         </div>

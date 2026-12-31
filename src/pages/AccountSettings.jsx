@@ -103,7 +103,7 @@ export default function AccountSettings() {
   return (
     <div className="page-body cream-page">
       <Helmet>
-        <title>Account Settings — Coaches Pay Coaches</title>
+        <title>Account Settings | Coaches Pay Coaches</title>
       </Helmet>
       <SiteNav active="settings" />
 

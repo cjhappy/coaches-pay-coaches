@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
+import Seo from '../components/Seo'
+import { bundleSeo } from '../lib/seo'
 import { getBundles, money } from '../lib/bundles'
 import { useAuth } from '../context/AuthContext'
 import SiteNav from '../components/SiteNav'
@@ -25,7 +26,7 @@ export default function BundleDetail() {
 
   return (
     <div className="page-body cream-page">
-      <Helmet><title>{(bundle?.title || 'Bundle') + ' — Coaches Pay Coaches'}</title></Helmet>
+      {bundle && <Seo page={bundleSeo(bundle)} />}
       <SiteNav active="marketplace" />
       <div style={{ padding: '2.5rem 5%', maxWidth: '1000px', margin: '0 auto' }}>
         {failed ? <ErrorState message="We couldn't load this bundle right now." onRetry={load} />

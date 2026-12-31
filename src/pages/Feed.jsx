@@ -1,3 +1,5 @@
+import Seo from '../components/Seo'
+import { feedSeo } from '../lib/seo'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
@@ -242,6 +244,7 @@ export default function Feed() {
 
   return (
     <div className="page-body cream-page">
+      <Seo page={feedSeo()} />
       <SiteNav active="feed" />
 
       <div style={{ maxWidth: '680px', margin: '0 auto', padding: '2rem 5%' }}>

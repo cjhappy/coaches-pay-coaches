@@ -2,12 +2,12 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useListings } from '../lib/listings'
+import { sportSeo } from '../lib/seo'
+import Seo from '../components/Seo'
 import { SPORTS, CATEGORIES, slugify, sportPath, sportLabel } from '../lib/catalog'
 import SiteNav from '../components/SiteNav'
 import ResourceCard from '../components/ResourceCard'
 import ErrorState from '../components/ErrorState'
-
-const listWords = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1)
 
 // A page for each sport, and each category within it, that search engines can
 // find. Only sports and categories with something to buy are linked to.
@@ -24,23 +24,17 @@ export default function SportPage() {
   const categories = CATEGORIES.filter(c => inSport.some(l => l.category === c))
   const otherSports = SPORTS.filter(s => s !== sport && (listings || []).some(l => l.sport === s))
   const name = sport ? sportLabel(sport) : ''
-  const heading = !known ? 'Page Not Found' : category ? (category === 'Other' ? `More ${name} Resources` : `${name} ${category}`) : `${name} Coaching Resources`
-  const kinds = categories.filter(c => c !== 'Other').slice(0, 3).map(c => c.toLowerCase())
-  const intro = !known ? '' : category
-    ? `${heading} made by coaches, ready to download and use with your team.`
-    : `${kinds.length ? listWords(kinds).replace(/^./, c => c.toUpperCase()) : 'Resources'} made by coaches, ready to download and use with your team.`
+  const seo = known && sportSeo(sport, category, shown)
+  const heading = known ? seo.heading : 'Page Not Found'
+  const intro = known ? seo.description : ''
   const empty = listings && shown.length === 0
-  const url = 'https://coachespaycoaches.org' + (known ? sportPath(sport, category) : '/marketplace')
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-        <title>{heading} — Coaches Pay Coaches</title>
-        {intro && <meta name="description" content={intro} />}
-        <meta property="og:title" content={heading + ' — Coaches Pay Coaches'} />
-        <meta property="og:url" content={url} />
-        {(empty || !known) && <meta name="robots" content="noindex" />}
-      </Helmet>
+      {known ? <Seo page={{ ...seo, noindex: !!empty }} /> : <Helmet>
+        <title>Page Not Found | Coaches Pay Coaches</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>}
       <SiteNav active="marketplace" />
 
       <div className="dash-header">

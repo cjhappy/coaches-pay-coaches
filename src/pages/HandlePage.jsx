@@ -38,7 +38,7 @@ export default function HandlePage() {
 
   return (
     <div className="page-body cream-page">
-      {coach === null && <Helmet><title>Page Not Found — Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>}
+      {coach === null && <Helmet><title>Page Not Found | Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>}
       <SiteNav />
       <div style={{ padding: '4rem 5%' }}>
         {failed ? <ErrorState message="We couldn't load this page right now." onRetry={load} />

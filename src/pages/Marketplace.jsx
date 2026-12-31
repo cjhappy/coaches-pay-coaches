@@ -3,7 +3,9 @@ import { useAuth } from '../context/AuthContext'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useListings } from '../lib/listings'
-import { Helmet } from 'react-helmet-async'
+import { coachPath } from '../lib/handle'
+import Seo from '../components/Seo'
+import { browseSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
@@ -72,12 +74,7 @@ export default function Marketplace() {
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-  <title>Browse Resources — Coaches Pay Coaches</title>
-  <meta name="description" content="Browse coaching materials from real coaches — practice plans, drills, playbooks, season plans and more across every sport." />
-  <meta property="og:title" content="Browse Resources — Coaches Pay Coaches" />
-  <meta property="og:url" content="https://coachespaycoaches.org/marketplace" />
-</Helmet>
+      <Seo page={browseSeo(all)} />
       <SiteNav active="marketplace" />
 
       <div style={{ background: 'var(--navy)', padding: '3rem 5% 2.5rem' }}>
@@ -194,7 +191,7 @@ export default function Marketplace() {
           <>
             <div className="dash-grid">
               {listings.map(listing => (
-                <ListingCard key={listing.id} listing={listing} navigate={navigate} />
+                <ListingCard key={listing.id} listing={listing} />
               ))}
             </div>
             {listings.length < totalCount && (
@@ -211,7 +208,7 @@ export default function Marketplace() {
   )
 }
 
-function ListingCard({ listing, navigate }) {
+function ListingCard({ listing }) {
   return (
     <div className="cpc-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', position: 'relative' }}>
       <ListingBadges listing={listing} style={{ position: 'absolute', top: '1.75rem', left: '1.75rem' }} />
@@ -229,7 +226,7 @@ function ListingCard({ listing, navigate }) {
           <span className="tag">{listing.category}</span>
         </div>
         <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.2, color: 'var(--navy)' }}>
-          {listing.title}
+          <Link to={'/listing/' + listing.id} style={{ color: 'inherit', textDecoration: 'none' }}>{listing.title}</Link>
         </div>
         <BuyerCount listing={listing} style={{ marginBottom: '6px' }} />
         <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -248,24 +245,24 @@ function ListingCard({ listing, navigate }) {
           </div>
         )}
         {listing.profiles?.full_name && (
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', cursor: 'pointer' }}
-            onClick={(e) => { e.stopPropagation(); navigate('/coach/' + listing.seller_id) }}
+          <Link
+            to={coachPath({ id: listing.seller_id, handle: listing.profiles.handle })}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', width: 'fit-content', textDecoration: 'none' }}
           >
             <Avatar url={listing.profiles.avatar_url} name={listing.profiles.full_name} size={24} radius={6} />
             <span style={{ color: 'var(--navy)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'underline' }}>
               {listing.profiles.full_name}
             </span>
-          </div>
+          </Link>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-on-cream)' }}>
         <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>
           {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
         </div>
-        <button className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} onClick={() => navigate('/listing/' + listing.id)}>
+        <Link className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} to={'/listing/' + listing.id} aria-label={'View ' + listing.title}>
           View
-        </button>
+        </Link>
       </div>
     </div>
   )

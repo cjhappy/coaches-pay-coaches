@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -110,6 +111,7 @@ function Form() {
 
   return (
     <div className="auth-wrapper">
+      <Helmet><title>Log In or Sign Up | Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>
       <div className="auth-card">
         <img src="/cpc-logo-tagline.svg" alt="Coaches Pay Coaches — Learn. Share. Earn." className="auth-logo-img" />
         <p className="auth-sub">

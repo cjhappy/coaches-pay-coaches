@@ -133,7 +133,7 @@ export default function SiteNav({ active }) {
           <div className="mobile-menu">
             {showSearch && <NavSearch onSearch={search} />}
             {PAGES.map(p => (
-              <a key={p.key} className={active === p.key ? 'active' : ''} onClick={() => go(p.path)}>{p.label}</a>
+              <Link key={p.key} className={active === p.key ? 'active' : ''} to={p.path} onClick={() => setMenuOpen(false)}>{p.label}</Link>
             ))}
 
             {user && (

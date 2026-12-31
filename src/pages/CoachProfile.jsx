@@ -6,7 +6,8 @@ import { COACH_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
 import Avatar from '../components/Avatar'
-import { Helmet } from 'react-helmet-async'
+import Seo from '../components/Seo'
+import { coachSeo, forSale } from '../lib/seo'
 import MessageButton from '../components/MessageButton'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
@@ -227,13 +228,7 @@ export default function CoachProfile({ coachId, first }) {
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-        <title>{coach.full_name} — Coaches Pay Coaches</title>
-        <meta name="description" content={coach.bio || 'Browse coaching resources from ' + coach.full_name + ' on Coaches Pay Coaches.'} />
-        <meta property="og:title" content={coach.full_name + ' — Coaches Pay Coaches'} />
-        <meta property="og:description" content={coach.bio || 'Browse coaching resources from ' + coach.full_name + '.'} />
-        <meta property="og:url" content={shareUrl} />
-      </Helmet>
+      <Seo page={coachSeo(coach, listings.filter(l => forSale({ ...l, profiles: coach })))} />
 
       <SiteNav active="coaches" />
 
@@ -404,7 +399,7 @@ export default function CoachProfile({ coachId, first }) {
                   <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>
                     {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                   </div>
-                  <button className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} onClick={() => navigate('/listing/' + listing.id)}>View</button>
+                  <Link className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} to={'/listing/' + listing.id} aria-label={'View ' + listing.title}>View</Link>
                 </div>
               </div>
             ))}

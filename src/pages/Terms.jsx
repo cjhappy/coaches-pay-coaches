@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async'
 import { useNavigate } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
 
@@ -6,6 +7,7 @@ export default function Terms() {
 
   return (
     <div className="page-body cream-page">
+      <Helmet><title>Terms of Service | Coaches Pay Coaches</title></Helmet>
       <SiteNav />
 
       <div style={{ maxWidth: '760px', margin: '0 auto', padding: '3rem 5%' }}>

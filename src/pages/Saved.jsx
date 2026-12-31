@@ -45,7 +45,7 @@ export default function Saved() {
   return (
     <div className="page-body cream-page">
       <Helmet>
-        <title>Saved — Coaches Pay Coaches</title>
+        <title>Saved | Coaches Pay Coaches</title>
       </Helmet>
       <SiteNav active="saved" />
 

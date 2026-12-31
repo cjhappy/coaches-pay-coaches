@@ -5,6 +5,26 @@
   schedule = "0 14-17 * * 1"
 
 [[edge_functions]]
+  path = "/"
+  function = "social-meta"
+
+[[edge_functions]]
+  path = "/marketplace"
+  function = "social-meta"
+
+[[edge_functions]]
+  path = "/coaches"
+  function = "social-meta"
+
+[[edge_functions]]
+  path = "/requests"
+  function = "social-meta"
+
+[[edge_functions]]
+  path = "/feed"
+  function = "social-meta"
+
+[[edge_functions]]
   path = "/listing/*"
   function = "social-meta"
 

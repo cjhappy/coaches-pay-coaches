@@ -1,8 +1,7 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function SiteFooter() {
-  const navigate = useNavigate()
   const { profile } = useAuth()
 
   return (
@@ -13,13 +12,13 @@ export default function SiteFooter() {
       </span>
       <span className="site-footer-links">
         <a href="/onboarding-guide.pdf" download>Getting Started Guide</a>
-        <a onClick={() => navigate('/requests')}>Requests</a>
-        <a onClick={() => navigate('/find-order')}>Lost Your Download?</a>
-        <a onClick={() => navigate('/terms')}>Terms</a>
-        <a onClick={() => navigate('/privacy')}>Privacy</a>
-        <a onClick={() => navigate('/refunds')}>Refunds</a>
-        {profile && <a onClick={() => navigate('/settings')}>Account Settings</a>}
-        {profile?.is_admin && <a onClick={() => navigate('/admin')} className="site-footer-admin">Admin</a>}
+        <Link to={'/requests'}>Requests</Link>
+        <Link to={'/find-order'}>Lost Your Download?</Link>
+        <Link to={'/terms'}>Terms</Link>
+        <Link to={'/privacy'}>Privacy</Link>
+        <Link to={'/refunds'}>Refunds</Link>
+        {profile && <Link to={'/settings'}>Account Settings</Link>}
+        {profile?.is_admin && <Link to={'/admin'} className="site-footer-admin">Admin</Link>}
       </span>
     </footer>
   )

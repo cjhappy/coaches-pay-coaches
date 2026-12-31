@@ -1,169 +1,152 @@
-// Injects real per-page title/description/og:image into the HTML <head>
-// for listing and coach pages — but only for crawlers (search engines,
-// link-preview bots), not real visitors.
+// Gives search engines and link-preview bots a finished page.
 //
-// Why: the site is a client-rendered React app, so every page ships the
-// same static index.html with the homepage's meta tags. A human visiting
-// /listing/abc123 sees the right content once React mounts and updates
-// the <head> via react-helmet-async — but crawlers for Google, iMessage,
-// Twitter, Slack, etc. generally don't execute JS and only ever see the
-// homepage's title/description/image, however deep the URL. That means
-// every shared listing link previews as generic "Coaches Pay Coaches"
-// branding instead of the actual drill/playbook, and search results can't
-// show listing-specific snippets.
+// The site is drawn in the browser, so the file the server sends is nearly
+// empty: no listing, no coach, no links. Many bots never run the site's code,
+// and Google only gets to it later. So for bots only, this fills in the same
+// title, description, words and links a person sees on that page. People get
+// the normal site, untouched.
 //
-// This edge function runs before the static file is served. For a normal
-// browser it just passes the request straight through untouched. For a
-// recognized bot, it fetches the real listing/coach row from Supabase and
-// rewrites the handful of meta tags in the HTML before returning it —
-// the visible app is unaffected either way.
+// Keep the words here the same as the page itself. Showing search engines
+// something different from what people see is against Google's rules.
+import {
+  SITE, DEFAULT_IMAGE, homeSeo, browseSeo, coachesSeo, requestsSeo, feedSeo, sportSeo, listingSeo, coachSeo, bundleSeo,
+  forSale, priceLabel, coachPage, kindOf, slugify, sportPath, sportLabel,
+} from '../../src/lib/seo.js'
 
-const BOT_PATTERN = /bot|crawl|spider|facebookexternalhit|slackbot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|pinterest|redditbot|embedly|quora link preview|w3c_validator|google-inspectiontool|bingpreview/i
-
-const SITE_URL = 'https://coachespaycoaches.org'
-const FALLBACK_IMAGE = `${SITE_URL}/og-image.png`
+const BOTS = /bot|crawl|spider|facebookexternalhit|whatsapp|pinterest|embedly|quora link preview|w3c_validator|google-inspectiontool|google-extended|bingpreview|chatgpt-user|perplexity|claude-user|duckduckgo|applebot/i
+const LISTING = 'id,title,description,sport,category,price,thumbnail_url,seller_id,created_at,profiles(full_name,handle,stripe_charges_enabled)'
+const UUID = /^[0-9a-f-]{36}$/i
+const MISSING = { missing: true }
 
 export default async (request, context) => {
-  const userAgent = request.headers.get('user-agent') || ''
-  const response = await context.next()
-
-  if (!BOT_PATTERN.test(userAgent)) {
-    // Real visitor — serve the normal SPA untouched.
-    return response
-  }
+  if (!BOTS.test(request.headers.get('user-agent') || '')) return // people get the site as usual
 
   const url = new URL(request.url)
-  const listingMatch = url.pathname.match(/^\/listing\/([^/]+)/)
-  const bundleMatch = url.pathname.match(/^\/bundle\/([0-9a-f-]{36})/)
-  const sportMatch = url.pathname.match(/^\/resources\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/)
-  const coachMatch = url.pathname.match(/^\/coach\/([^/]+)/)
-
-  // Any other single name is a coach's own address
-  const handleMatch = url.pathname.match(/^\/([a-z0-9-]{3,30})\/?$/i)
-
-  let meta = null
+  let page
   try {
-    if (listingMatch) {
-      meta = await fetchListingMeta(listingMatch[1])
-    } else if (bundleMatch) {
-      meta = await fetchBundleMeta(bundleMatch[1])
-    } else if (sportMatch) {
-      meta = await fetchSportMeta(sportMatch[1], sportMatch[2])
-    } else if (coachMatch) {
-      meta = await fetchCoachMeta(`id=eq.${encodeURIComponent(coachMatch[1])}`)
-    } else if (handleMatch) {
-      meta = await fetchCoachMeta(`handle=eq.${handleMatch[1].toLowerCase()}`)
-    }
+    page = await findPage(url.pathname.replace(/\/+$/, '') || '/')
   } catch (err) {
-    console.error('social-meta: fetch failed:', err.message)
+    // Never tell a search engine a page is gone because a lookup failed
+    console.error('social-meta:', err.message)
+    return
   }
+  if (!page) return
+  if (page.moved) return Response.redirect(SITE + page.moved, 301)
 
-  if (!meta) {
-    // No matching row, or the lookup failed — fall back to the default
-    // page rather than risk serving a broken response to a crawler.
-    return response
-  }
-
-  let html = await response.text()
-  // Without ?utm_source and the like, so shared links all count as one page
-  html = applyMeta(html, meta, SITE_URL + (meta.path || url.pathname))
-
-  return new Response(html, {
-    status: response.status,
-    headers: response.headers,
-  })
+  const response = await context.next()
+  if (!(response.headers.get('content-type') || '').includes('text/html')) return response
+  const headers = new Headers(response.headers)
+  headers.delete('content-length')
+  headers.delete('etag')
+  headers.set('cache-control', 'no-store') // a person must never be handed a bot's copy
+  return new Response(fill(await response.text(), page), { status: page.missing ? 404 : response.status, headers })
 }
 
-async function fetchListingMeta(id) {
-  const row = await supabaseGet(`listings?id=eq.${id}&select=title,description,thumbnail_url,price&limit=1`)
-  if (!row || !row[0]) return null
-  const listing = row[0]
-  const price = listing.price === 0 ? 'Free' : `$${Number(listing.price).toFixed(2)}`
+async function findPage(path) {
+  const [, first, second, third] = path.split('/')
+  if (path === '/') {
+    const listings = await sellable()
+    return { ...homeSeo(), body: homeBody(listings) }
+  }
+  if (path === '/marketplace') {
+    const listings = await sellable()
+    return { ...browseSeo(listings), body: `<h1>Browse Resources</h1><p>Coaching materials from real coaches across every sport.</p>${sportLinks(listings)}${cards(listings)}` }
+  }
+  if (path === '/coaches') {
+    const coaches = await ask('profiles?role=in.(seller,both)&select=id,handle,full_name,bio&order=created_at.desc&limit=200')
+    return { ...coachesSeo(), body: `<h1>Meet the Coaches</h1><ul>${coaches.map(c => `<li>${link(coachPage(c), c.full_name)}${c.bio ? `<p>${esc(c.bio)}</p>` : ''}</li>`).join('')}</ul>` }
+  }
+  if (path === '/feed') return { ...feedSeo(), body: '<h1>Coaching Community Feed</h1>' }
+  if (path === '/requests') return { ...requestsSeo(), body: "<h1>Resource Requests</h1><p>Coaches post what they need. Other coaches answer with a resource that fits.</p>" }
+  if (first === 'resources') return sportPage(await sellable(), second, third)
+
+  if (first === 'listing') {
+    const [l] = UUID.test(second) ? await ask(`listings?id=eq.${second}&select=${LISTING},reviews(rating,review,created_at,profiles!reviews_buyer_id_fkey(full_name))`) : []
+    if (!l) return MISSING
+    const more = (await sellable()).filter(o => o.sport === l.sport && o.id !== l.id).slice(0, 3)
+    return {
+      ...listingSeo(l, l.reviews),
+      body: `<nav>${link('/marketplace', 'All resources')} / ${l.sport ? link(sportPath(l.sport), sportLabel(l.sport)) : ''}</nav><h1>${esc(l.title)}</h1><p>${esc(kindOf(l.sport, l.category))}. ${priceLabel(l.price)}</p>
+<p>Posted by ${link(coachPage({ id: l.seller_id, handle: l.profiles?.handle }), l.profiles?.full_name || 'Coach')}</p>${l.thumbnail_url ? `<img src="${esc(l.thumbnail_url)}" alt="${esc(l.title)}">` : ''}
+<h2>About this resource</h2>${paragraphs(l.description)}${l.reviews?.length ? `<h2>Reviews</h2>${l.reviews.map(r => `<p>${esc(r.profiles?.full_name || 'Coach')}, ${r.rating} out of 5. ${esc(r.review || '')}</p>`).join('')}` : ''}${more.length ? `<h2>More ${esc(l.sport)} Resources</h2>${cards(more)}` : ''}`,
+    }
+  }
+  if (first === 'coach') return UUID.test(second) ? coachBody(await ask(`profiles?id=eq.${second}&select=${COACH}`)) : MISSING
+  if (first === 'bundle') {
+    const [b] = UUID.test(second) ? await ask(`bundles?id=eq.${second}&select=id,title,description,price`) : []
+    return b ? { ...bundleSeo(b), body: `<h1>${esc(b.title)}</h1><p>${priceLabel(b.price)}</p>${paragraphs(b.description)}` } : MISSING
+  }
+  if (first && !second && /^[a-z0-9-]{3,30}$/i.test(first)) {
+    const handle = first.toLowerCase()
+    const rows = await ask(`profiles?handle=eq.${handle}&select=${COACH}`)
+    if (rows.length) return coachBody(rows)
+    const [old] = await ask(`rpc/find_coach?p_handle=${handle}`) // an address they used before
+    return old?.handle ? { moved: '/' + old.handle } : MISSING
+  }
+  return null
+}
+
+const COACH = 'id,handle,full_name,bio,avatar_url,website_url,instagram_url,twitter_url,stripe_charges_enabled,listings(id,title,description,sport,category,price)'
+function coachBody([c]) {
+  if (!c) return MISSING
+  const listings = (c.listings || []).filter(l => forSale({ ...l, profiles: c }))
+  return { ...coachSeo(c, listings), body: `<h1>${esc(c.full_name)}</h1>${paragraphs(c.bio)}${listings.length ? `<h2>Resources</h2>${cards(listings)}` : ''}` }
+}
+
+function sportPage(all, sportSlug, categorySlug) {
+  const inSport = all.filter(l => slugify(l.sport) === sportSlug)
+  const shown = inSport.filter(l => !categorySlug || slugify(l.category) === categorySlug)
+  if (!shown.length) return MISSING
+  const sport = shown[0].sport
+  const seo = sportSeo(sport, categorySlug && shown[0].category, shown)
+  const categories = [...new Set(inSport.map(l => l.category).filter(Boolean))]
   return {
-    title: `${listing.title} — Coaches Pay Coaches`,
-    description: (listing.description || '').slice(0, 200) || `${price} coaching resource on Coaches Pay Coaches.`,
-    image: listing.thumbnail_url || FALLBACK_IMAGE,
+    ...seo,
+    body: `<nav>${link('/marketplace', 'All resources')}</nav><h1>${esc(seo.heading)}</h1><p>${esc(seo.description)}</p><p>${link(sportPath(sport), `All ${sportLabel(sport)}`)} ${categories.map(c => link(sportPath(sport, c), c)).join(' ')}</p>${cards(shown)}<h2>Other sports</h2>${sportLinks(all.filter(l => l.sport !== sport))}`,
   }
 }
 
-async function fetchBundleMeta(id) {
-  const rows = await supabaseGet(`bundles?id=eq.${id}&select=title,description,price&limit=1`)
-  if (!rows?.[0]) return null
-  return {
-    title: `${rows[0].title} — Coaches Pay Coaches`,
-    description: (rows[0].description || `A bundle of coaching resources for $${Number(rows[0].price).toFixed(2)}.`).slice(0, 200),
-    image: FALLBACK_IMAGE,
-  }
-}
+// Listings a visitor can actually get, newest first
+const sellable = async () => (await ask(`listings?select=${LISTING}&order=created_at.desc&limit=1000`)).filter(forSale)
 
-// Must match slugify in src/lib/catalog.js
-const slugify = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const homeBody = listings => `<h1>Coaches Pay Coaches</h1><p>Learn. Share. Earn.</p>
+<p>Upload your practice plans, drills, and other coaching content or browse what other coaches have shared. From first time parent coaches to seasoned pros. Every sport. Every level.</p>
+${listings.length ? `<h2>Browse by Sport</h2>${sportLinks(listings)}` : ''}
+<h2>Why We Started</h2><p>Coaches spend countless hours building practice plans, drawing up drills, and developing systems that shape young athletes and most of it never leaves a notebook.</p>
+<p>We built Coaches Pay Coaches so that knowledge doesn't stay stuck in one program. Share what you've built, learn from what other coaches have figured out and get paid when someone finds your work useful.</p>
+${cards(listings.slice(0, 6))}`
 
-async function fetchSportMeta(sportSlug, categorySlug) {
-  const rows = await supabaseGet('listings?select=sport,category,price,profiles(stripe_charges_enabled)&limit=1000')
-  const match = (rows || []).find(l => (l.price === 0 || l.profiles?.stripe_charges_enabled)
-    && slugify(l.sport || '') === sportSlug && (!categorySlug || slugify(l.category || '') === categorySlug))
-  if (!match) return null
-  const name = match.sport === 'Other' ? 'More' : match.sport
-  const heading = !categorySlug ? `${name} Coaching Resources` : match.category === 'Other' ? `More ${name} Resources` : `${name} ${match.category}`
-  return {
-    title: `${heading} — Coaches Pay Coaches`,
-    description: `${heading} made by coaches, ready to download and use with your team.`,
-    image: FALLBACK_IMAGE,
-  }
-}
+const esc = text => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const link = (path, text) => `<a href="${esc(path)}">${esc(text)}</a>`
+const paragraphs = text => (text || '').split(/\n+/).filter(p => p.trim()).map(p => `<p>${esc(p)}</p>`).join('')
+const sportLinks = listings => `<p>${[...new Set(listings.map(l => l.sport).filter(Boolean))].map(s => link(sportPath(s), s)).join(' ')}</p>`
+const cards = listings => `<ul>${listings.slice(0, 100).map(l => `<li>${link('/listing/' + l.id, l.title)} ${esc(l.sport)}, ${esc(l.category)}. ${priceLabel(l.price)}${l.profiles?.full_name ? ' by ' + esc(l.profiles.full_name) : ''}</li>`).join('')}</ul>`
+const NAV = `<nav>${[['/', 'Coaches Pay Coaches'], ['/marketplace', 'Browse'], ['/coaches', 'Coaches'], ['/requests', 'Requests'], ['/feed', 'Feed']].map(p => link(...p)).join(' ')}</nav>`
 
-async function fetchCoachMeta(filter) {
-  const row = await supabaseGet(`profiles?${filter}&select=handle,full_name,bio,avatar_url&limit=1`)
-  if (!row || !row[0]) return null
-  const coach = row[0]
-  return {
-    title: `${coach.full_name} — Coaches Pay Coaches`,
-    description: (coach.bio || '').slice(0, 200) || `Browse coaching resources from ${coach.full_name} on Coaches Pay Coaches.`,
-    image: coach.avatar_url || FALLBACK_IMAGE,
-    path: coach.handle ? '/' + coach.handle : null,
-  }
-}
-
-async function supabaseGet(query) {
-  const supabaseUrl = Deno.env.get('VITE_SUPABASE_URL')
-  const anonKey = Deno.env.get('VITE_SUPABASE_ANON_KEY')
-  if (!supabaseUrl || !anonKey) return null
-
-  const res = await fetch(`${supabaseUrl}/rest/v1/${query}`, {
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-  })
-  if (!res.ok) return null
+async function ask(query) {
+  const [base, key] = [Deno.env.get('VITE_SUPABASE_URL'), Deno.env.get('VITE_SUPABASE_ANON_KEY')]
+  const res = await fetch(`${base}/rest/v1/${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+  if (!res.ok) throw new Error(`${query.split('?')[0]} lookup failed: ${res.status}`)
   return res.json()
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
-function applyMeta(html, meta, canonicalUrl) {
-  const title = escapeHtml(meta.title)
-  const description = escapeHtml(meta.description)
-  const image = escapeHtml(meta.image)
-
-  html = html.replace(/<title>.*?<\/title>/s, `<title>${title}</title>`)
-  html = html.replace(/(<meta name="description" content=")[^"]*(")/, `$1${description}$2`)
-  html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title}$2`)
-  html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${description}$2`)
-  html = html.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
-  html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`)
-  html = html.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${title}$2`)
-  html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${description}$2`)
-  html = html.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
-  html = html.replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`)
-  html = html.replace('</head>', () => `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n</head>`)
-
-  return html
+function fill(html, page) {
+  if (page.missing) page = { title: 'Page Not Found | Coaches Pay Coaches', description: '', noindex: true, body: `<h1>We couldn't find that page</h1><p>${link('/marketplace', 'Browse everything')}</p>` }
+  const share = page.shareTitle || page.title
+  const image = page.image || DEFAULT_IMAGE
+  const set = (attr, value) => { html = html.replace(new RegExp(`(<meta ${attr} content=")[^"]*(")`), (_, a, b) => a + esc(value) + b) }
+  html = html.replace(/<title[^>]*>.*?<\/title>/s, () => `<title>${esc(page.title)}</title>`)
+  set('name="description"', page.description)
+  for (const [kind, attr] of [['og', 'property'], ['twitter', 'name']]) {
+    set(`${attr}="${kind}:title"`, share)
+    set(`${attr}="${kind}:description"`, page.description)
+    set(`${attr}="${kind}:image"`, image)
+    if (page.path) set(`${attr}="${kind}:url"`, SITE + page.path)
+  }
+  // Those sizes only describe the standard picture
+  if (image !== DEFAULT_IMAGE) html = html.replace(/\s*<meta property="og:image:(width|height)"[^>]*>/g, '')
+  const head = (page.path && !page.noindex ? `<link rel="canonical" href="${esc(SITE + page.path)}" />` : '')
+    + (page.noindex ? '<meta name="robots" content="noindex" data-rh="true" />' : '')
+    + (page.data ? `<script type="application/ld+json" data-rh="true">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>` : '')
+  return html.replace('</head>', () => head + '\n</head>').replace('<div id="root"></div>', () => `<div id="root">${NAV}<main>${page.body || ''}</main></div>`)
 }

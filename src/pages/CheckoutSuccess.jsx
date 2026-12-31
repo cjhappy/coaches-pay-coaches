@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async'
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav'
@@ -36,6 +37,7 @@ export default function CheckoutSuccess() {
 
   return (
     <div className="page-body cream-page">
+      <Helmet><title>Thank You | Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>
       <SiteNav active="marketplace" />
       <div style={{ padding: '4rem 5%', maxWidth: '560px', margin: '0 auto', textAlign: 'center' }}>
         <div className="cpc-card" style={{ padding: '3rem 2rem' }}>

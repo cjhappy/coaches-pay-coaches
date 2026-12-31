@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
+import Seo from '../components/Seo'
+import { requestsSeo } from '../lib/seo'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { SPORTS, CATEGORIES } from '../lib/catalog'
@@ -222,10 +223,7 @@ export default function Requests() {
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-        <title>{id && requests?.[0] ? requests[0].title + ' — Coaches Pay Coaches' : 'Resource Requests — Coaches Pay Coaches'}</title>
-        <meta name="description" content="Coaches post what they need. Other coaches answer with a resource that fits." />
-      </Helmet>
+      <Seo page={requestsSeo(id ? requests?.[0] : null)} />
       <SiteNav active="requests" />
 
       <div className="dash-header request-header">

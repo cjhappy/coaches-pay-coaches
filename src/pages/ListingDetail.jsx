@@ -12,7 +12,9 @@ import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
-import { Helmet } from 'react-helmet-async'
+import { coachPath } from '../lib/handle'
+import Seo from '../components/Seo'
+import { listingSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ReportButton from '../components/ReportButton'
@@ -189,14 +191,7 @@ export default function ListingDetail() {
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-        <title>{listing.title} — Coaches Pay Coaches</title>
-        <meta name="description" content={listing.description?.slice(0, 155)} />
-        <meta property="og:title" content={listing.title + ' — Coaches Pay Coaches'} />
-        <meta property="og:description" content={listing.description?.slice(0, 155)} />
-        <meta property="og:image" content={listing.thumbnail_url || 'https://coachespaycoaches.org/og-image.png'} />
-        <meta property="og:url" content={shareUrl} />
-      </Helmet>
+      <Seo page={listingSeo(listing, reviews)} />
 
       <SiteNav active="marketplace" />
 
@@ -248,7 +243,7 @@ export default function ListingDetail() {
             )}
 
             {listing.profiles?.full_name && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem', cursor: 'pointer', flexWrap: 'wrap' }} onClick={() => navigate('/coach/' + listing.seller_id)}>
+              <Link to={coachPath({ id: listing.seller_id, handle: listing.profiles.handle })} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem', flexWrap: 'wrap', textDecoration: 'none' }}>
                 <Avatar url={listing.profiles.avatar_url} name={listing.profiles.full_name} size={32} radius={8} />
                 <div>
                   <div className="muted" style={{ fontSize: '.75rem' }}>Posted by</div>
@@ -257,7 +252,7 @@ export default function ListingDetail() {
                     {listing.profiles?.verified && <VerifiedBadge />}
                   </div>
                 </div>
-              </div>
+              </Link>
             )}
 
             <div className="section-label">About this resource</div>
@@ -412,7 +407,7 @@ export default function ListingDetail() {
             <div className="section-label" style={{ marginBottom: '1.5rem' }}>More {listing.sport} Resources</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
               {related.map(r => (
-                <div key={r.id} className="cpc-card" style={{ padding: '1.25rem', cursor: 'pointer' }} onClick={() => navigate('/listing/' + r.id)}>
+                <Link key={r.id} className="cpc-card" style={{ padding: '1.25rem', display: 'block', textDecoration: 'none' }} to={'/listing/' + r.id}>
                   {r.thumbnail_url ? (
                     <img src={r.thumbnail_url} alt={r.title} style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
                   ) : (
@@ -434,7 +429,7 @@ export default function ListingDetail() {
                   <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem' }}>
                     {r.price === 0 ? 'FREE' : '$' + Number(r.price).toFixed(2)}
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

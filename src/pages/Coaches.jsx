@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { COACHES_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
 import Avatar from '../components/Avatar'
-import { Helmet } from 'react-helmet-async'
+import Seo from '../components/Seo'
+import { coachesSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 import { coachPath } from '../lib/handle'
@@ -72,12 +73,7 @@ export default function Coaches() {
 
   return (
     <div className="page-body cream-page">
-      <Helmet>
-        <title>Meet the Coaches — Coaches Pay Coaches</title>
-        <meta name="description" content="Browse coach profiles from real youth sports coaches across every sport. Follow coaches and discover their resources." />
-        <meta property="og:title" content="Meet the Coaches — Coaches Pay Coaches" />
-        <meta property="og:url" content="https://coachespaycoaches.org/coaches" />
-      </Helmet>
+      <Seo page={coachesSeo()} />
 
       <SiteNav active="coaches" />
 
@@ -169,7 +165,7 @@ export default function Coaches() {
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
                       <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', color: 'var(--navy)' }}>
-                        {coach.full_name}
+                        <Link to={coachPath(coach)} style={{ color: 'inherit', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>{coach.full_name}</Link>
                       </div>
                       {coach.verified && (
                         <span style={{

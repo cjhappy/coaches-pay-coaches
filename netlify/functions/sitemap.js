@@ -24,7 +24,6 @@ exports.handler = async () => {
     { loc: '/coaches', changefreq: 'daily', priority: '0.8' },
     { loc: '/requests', changefreq: 'daily', priority: '0.7' },
     { loc: '/feed', changefreq: 'daily', priority: '0.7' },
-    { loc: '/auth', changefreq: 'monthly', priority: '0.6' },
     { loc: '/terms', changefreq: 'yearly', priority: '0.3' },
     { loc: '/privacy', changefreq: 'yearly', priority: '0.3' },
     { loc: '/refunds', changefreq: 'yearly', priority: '0.3' },
@@ -37,7 +36,7 @@ exports.handler = async () => {
   try {
     const { data: listings } = await supabaseAdmin
       .from('listings')
-      .select('id, sport, category, updated_at, created_at, price, profiles(stripe_charges_enabled)')
+      .select('id, seller_id, sport, category, updated_at, created_at, price, profiles(stripe_charges_enabled)')
       .order('created_at', { ascending: false })
       .limit(5000)
 
@@ -54,11 +53,13 @@ exports.handler = async () => {
 
     const { data: coaches } = await supabaseAdmin
       .from('profiles')
-      .select('id, handle')
+      .select('id, handle, bio')
       .or('role.eq.seller,role.eq.both')
       .limit(5000)
 
-    coachUrls = (coaches || []).map(c => ({
+    // Profiles with nothing on them yet are left out. Must match coachSeo in src/lib/seo.js
+    const withListings = new Set(visible.map(l => l.seller_id))
+    coachUrls = (coaches || []).filter(c => withListings.has(c.id) || (c.bio || '').trim().length >= 40).map(c => ({
       loc: c.handle ? `/${c.handle}` : `/coach/${c.id}`,
       changefreq: 'weekly',
       priority: '0.5',

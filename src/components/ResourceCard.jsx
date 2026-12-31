@@ -8,7 +8,7 @@ export default function ResourceCard({ listing: l }) {
     <Link to={`/listing/${l.id}`} className="cpc-card" style={{ position: 'relative', padding: '1.25rem', display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--navy)' }}>
       <ListingBadges listing={l} style={{ position: 'absolute', top: '1.75rem', left: '1.75rem' }} />
       {l.thumbnail_url ? (
-        <img src={l.thumbnail_url} alt="" style={{ width: '100%', height: '170px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
+        <img src={l.thumbnail_url} alt={l.title} style={{ width: '100%', height: '170px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
       ) : (
         <ListingPlaceholder height={170} style={{ marginBottom: '1rem' }} />
       )}
