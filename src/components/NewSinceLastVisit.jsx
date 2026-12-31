@@ -1,25 +1,12 @@
-import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
 import { getLastVisit } from '../lib/visitor'
-import ResourceCard, { CARD_FIELDS } from './ResourceCard'
+import ResourceCard from './ResourceCard'
 
 // Only for returning visitors, and only when something was actually posted
 export default function NewSinceLastVisit() {
-  const [listings, setListings] = useState([])
-
-  useEffect(() => {
-    const last = getLastVisit()
-    if (!last) return
-    async function load() {
-      const { data } = await supabase.from('listings').select(CARD_FIELDS)
-        .or(buyableFilter(await getReadySellerIds()))
-        .gt('created_at', new Date(last).toISOString())
-        .order('created_at', { ascending: false }).limit(3)
-      setListings(data || [])
-    }
-    load().catch(err => console.error('Could not load new listings:', err.message))
-  }, [])
+  const { listings: all } = useListings()
+  const last = getLastVisit()
+  const listings = last && all ? all.filter(l => new Date(l.created_at) > last).slice(0, 3) : []
 
   if (listings.length === 0) return null
   return (

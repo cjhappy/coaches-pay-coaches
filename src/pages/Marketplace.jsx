@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
@@ -18,55 +18,36 @@ import Avatar from '../components/Avatar'
 const SPORTS = ['All', ...ALL_SPORTS]
 const CATEGORIES = ['All', ...ALL_CATEGORIES]
 const PAGE_SIZE = 24
+const byDate = (a, b) => new Date(b.created_at) - new Date(a.created_at)
+const ORDER = {
+  newest: byDate,
+  oldest: (a, b) => byDate(b, a),
+  'price-low': (a, b) => a.price - b.price || byDate(a, b),
+  'price-high': (a, b) => b.price - a.price || byDate(a, b),
+}
 
 export default function Marketplace() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [listings, setListings] = useState([])
-  const [totalCount, setTotalCount] = useState(0)
-  const [page, setPage] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
+  const { listings: all, failed: fetchError, retry } = useListings()
+  const [visible, setVisible] = useState(PAGE_SIZE)
   const [searchParams] = useSearchParams()
   const sportParam = searchParams.get('sport')
   const [sport, setSport] = useState(SPORTS.includes(sportParam) ? sportParam : 'All')
   const [category, setCategory] = useState('All')
   const searchParam = searchParams.get('search') || ''
-  const [searchInput, setSearchInput] = useState(searchParam)
   const [search, setSearch] = useState(searchParam)
   const [sort, setSort] = useState('newest')
   const [showFollowing, setShowFollowing] = useState(false)
   const [followingIds, setFollowingIds] = useState(user ? null : []) // null = not loaded yet
-  const [fetchError, setFetchError] = useState(false)
-  const requestIdRef = useRef(0)
-  const [inUse, setInUse] = useState({ sports: [], categories: [] })
 
   // Only offer sports and categories that have a listing. The current pick
   // always stays, so a filter never disappears while it's selected.
   const mySport = getSport()
   const sportOptions = SPORTS
-    .filter(s => s === 'All' || s === sport || inUse.sports.includes(s))
+    .filter(s => s === 'All' || s === sport || all?.some(l => l.sport === s))
     .sort((a, b) => (b === 'All') - (a === 'All') || (b === mySport) - (a === mySport))
-  const categoryOptions = CATEGORIES.filter(c => c === 'All' || c === category || inUse.categories.includes(c))
-
-  useEffect(() => {
-    async function loadFilters() {
-      const { data, error } = await supabase
-        .from('listings')
-        .select('sport, category')
-        .or(buyableFilter(await getReadySellerIds()))
-      if (error) throw error
-      setInUse({ sports: data.map(l => l.sport), categories: data.map(l => l.category) })
-    }
-    // If this fails, show every filter rather than none
-    loadFilters().catch(() => setInUse({ sports: SPORTS, categories: CATEGORIES }))
-  }, [])
-
-  // Debounce the search box so we're not firing a query on every keystroke.
-  useEffect(() => {
-    const t = setTimeout(() => setSearch(searchInput), 350)
-    return () => clearTimeout(t)
-  }, [searchInput])
+  const categoryOptions = CATEGORIES.filter(c => c === 'All' || c === category || all?.some(l => l.category === c))
 
   useEffect(() => {
     if (user) {
@@ -75,90 +56,19 @@ export default function Marketplace() {
     }
   }, [user])
 
-  // Any filter/sort change starts over from page 0. followingIds loading
-  // (null) is excluded so we don't fire a throwaway query before it's ready.
-  useEffect(() => {
-    if (followingIds === null) return
-    setPage(0)
-    fetchListings(0, true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sport, category, search, sort, showFollowing, followingIds])
+  // Any filter or sort change starts from the top again
+  useEffect(() => { setVisible(PAGE_SIZE) }, [sport, category, search, sort, showFollowing])
 
-  async function fetchListings(pageToLoad, replace) {
-    if (showFollowing && followingIds.length === 0) {
-      setListings([])
-      setTotalCount(0)
-      setLoading(false)
-      setLoadingMore(false)
-      return
-    }
-
-    replace ? setLoading(true) : setLoadingMore(true)
-    setFetchError(false)
-    const requestId = ++requestIdRef.current
-
-    let readySellerIds
-    try {
-      readySellerIds = await getReadySellerIds()
-    } catch {
-      if (requestId !== requestIdRef.current) return
-      setLoading(false)
-      setLoadingMore(false)
-      setFetchError(true)
-      return
-    }
-
-    let query = supabase
-      .from('listings')
-      .select('*, profiles(full_name, avatar_url), reviews(rating)', { count: 'exact' })
-      .or(buyableFilter(readySellerIds))
-
-    if (sport !== 'All') query = query.eq('sport', sport)
-    if (category !== 'All') query = query.eq('category', category)
-    if (search.trim()) {
-      // Commas, quotes and parentheses would break the filter
-      const term = search.trim().replace(/[%_*,()"\\]/g, ' ').replace(/\s+/g, ' ').trim()
-      query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
-    }
-    if (showFollowing) query = query.in('seller_id', followingIds)
-
-    if (sort === 'newest') query = query.order('created_at', { ascending: false })
-    else if (sort === 'oldest') query = query.order('created_at', { ascending: true })
-    else if (sort === 'price-low') query = query.order('price', { ascending: true })
-    else if (sort === 'price-high') query = query.order('price', { ascending: false })
-
-    query = query.range(pageToLoad * PAGE_SIZE, pageToLoad * PAGE_SIZE + PAGE_SIZE - 1)
-
-    const { data, error, count } = await query
-
-    // A slower request that resolves after a newer one shouldn't clobber
-    // its results — only the most recent fetch is allowed to write state.
-    if (requestId !== requestIdRef.current) return
-
-    if (error || !data) {
-      setLoading(false)
-      setLoadingMore(false)
-      setFetchError(true)
-      return
-    }
-
-    const combined = data.map(({ reviews, ...l }) => {
-      const ratings = (reviews || []).map(r => r.rating)
-      const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0
-      return { ...l, avgRating, reviewCount: ratings.length }
-    })
-
-    setListings(prev => replace ? combined : [...prev, ...combined])
-    setTotalCount(count || 0)
-    setLoading(false)
-    setLoadingMore(false)
-  }
-
-  function handleLoadMore() {
-    const nextPage = page + 1
-    setPage(nextPage)
-    fetchListings(nextPage, false)
-  }
+  const term = search.trim().toLowerCase().replace(/\s+/g, ' ')
+  const loading = !all || (showFollowing && followingIds === null)
+  const results = loading ? [] : all.filter(l =>
+    (sport === 'All' || l.sport === sport) &&
+    (category === 'All' || l.category === category) &&
+    (!term || l.title?.toLowerCase().includes(term) || l.description?.toLowerCase().includes(term)) &&
+    (!showFollowing || followingIds.includes(l.seller_id))
+  ).sort(ORDER[sort])
+  const listings = results.slice(0, visible)
+  const totalCount = results.length
 
   return (
     <div className="page-body cream-page">
@@ -182,8 +92,8 @@ export default function Marketplace() {
             className="form-input"
             style={{ paddingLeft: '2.5rem', background: 'var(--navy-light)', borderColor: 'var(--border)', color: 'var(--white)' }}
             placeholder="Search resources..."
-            value={searchInput}
-            onChange={e => setSearchInput(e.target.value)}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
           />
         </div>
       </div>
@@ -257,10 +167,10 @@ export default function Marketplace() {
         </div>
 
         {/* Results */}
-        {loading ? (
+        {fetchError ? (
+          <ErrorState message="We couldn't load the marketplace right now." onRetry={retry} />
+        ) : loading ? (
           <p className="muted">Loading...</p>
-        ) : fetchError ? (
-          <ErrorState message="We couldn't load the marketplace right now." onRetry={() => fetchListings(0, true)} />
         ) : listings.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
             <img src="/cpc-badge.svg" alt="" style={{ position: 'absolute', top: '50%', left: '50%', width: '140px', height: '140px', transform: 'translate(-50%, -50%)', opacity: 0.05, pointerEvents: 'none' }} />
@@ -289,8 +199,8 @@ export default function Marketplace() {
             </div>
             {listings.length < totalCount && (
               <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-                <button className="btn btn-ghost-dark" onClick={handleLoadMore} disabled={loadingMore}>
-                  {loadingMore ? 'Loading...' : `Load More (${totalCount - listings.length} more)`}
+                <button className="btn btn-ghost-dark" onClick={() => setVisible(v => v + PAGE_SIZE)}>
+                  {`Load More (${totalCount - listings.length} more)`}
                 </button>
               </div>
             )}

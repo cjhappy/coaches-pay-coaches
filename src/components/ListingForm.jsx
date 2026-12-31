@@ -117,7 +117,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         const path = `${user.id}/${Date.now()}.${ext}`
         const { error: thumbError } = await supabase.storage
           .from('listings-thumbnails')
-          .upload(path, thumbnail)
+          .upload(path, thumbnail, { cacheControl: '31536000' })
         if (thumbError) throw thumbError
         const { data: { publicUrl } } = supabase.storage
           .from('listings-thumbnails')

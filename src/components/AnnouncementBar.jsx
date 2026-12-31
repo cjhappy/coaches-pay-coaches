@@ -1,17 +1,24 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { peek, remember } from '../lib/cache'
+
+function toShow(settings) {
+  let dismissed = null
+  try { dismissed = localStorage.getItem('cpc_bar_closed') } catch { /* storage blocked */ }
+  return settings?.banner_on && settings.banner_text && dismissed !== settings.banner_text ? settings : null
+}
 
 // The strip above the navigation. Admins write it on the Admin page.
 export default function AnnouncementBar() {
-  const [bar, setBar] = useState(null)
+  const [bar, setBar] = useState(() => toShow(peek('bar')))
 
   useEffect(() => {
     supabase.from('site_settings').select('banner_on, banner_text, banner_link, updated_at').eq('id', 1).maybeSingle()
-      .then(({ data }) => {
-        let dismissed = null
-        try { dismissed = localStorage.getItem('cpc_bar_closed') } catch { /* storage blocked */ }
-        if (data?.banner_on && data.banner_text && dismissed !== data.banner_text) setBar(data)
+      .then(({ data, error }) => {
+        if (error) return
+        remember('bar', data, { keep: true })
+        setBar(toShow(data))
       })
   }, [])
 

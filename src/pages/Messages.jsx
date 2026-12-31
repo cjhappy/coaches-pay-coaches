@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useEmailPreferences } from '../hooks/useEmailPreferences'
+import { recheckUnread } from '../hooks/useUnreadMessages'
 import { supabase } from '../lib/supabase'
 import SiteNav from '../components/SiteNav'
 import ReportButton from '../components/ReportButton'
@@ -101,6 +102,7 @@ export default function Messages() {
       .update({ read: true })
       .eq('conversation_id', convoId)
       .neq('sender_id', user.id)
+    recheckUnread()
   }
 
   // Never holds up or fails the message itself

@@ -1,40 +1,75 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase, rememberLogin } from '../lib/supabase'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { supabase, rememberLogin, loginStorage } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 
 const AuthContext = createContext({})
+
+// Your own profile from last time, so pages don't wait on it. Kept in the
+// same place as your login, so it goes when that does.
+const PROFILE_KEY = 'cpc_profile'
+function savedProfile(userId) {
+  try {
+    const saved = JSON.parse(loginStorage.getItem(PROFILE_KEY))
+    return saved?.id === userId ? saved : null
+  } catch { return null }
+}
+
+// The same person as before keeps the same object, so pages don't reload
+// their information every time the login is checked in the background
+const sameUser = (a, b) => a?.id === b?.id && a?.updated_at === b?.updated_at && a?.email === b?.email
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [profileFresh, setProfileFresh] = useState(false)
+  const asking = useRef(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      if (session?.user) fetchProfile(session.user.id)
-      else setLoading(false)
+      showUser(session)
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setUser(session?.user ?? null)
-        if (session?.user) fetchProfile(session.user.id)
-        else {
-          setProfile(null)
-          setLoading(false)
-        }
-      }
+      (_event, session) => showUser(session)
     )
     return () => subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if (profile && profile.id === user?.id) loginStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+  }, [profile, user])
+
+  function showUser(session) {
+    const next = session?.user ?? null
+    setUser(before => sameUser(before, next) ? before : next)
+    if (!next) {
+      asking.current = null
+      loginStorage.removeItem(PROFILE_KEY)
+      setProfile(null)
+      setProfileFresh(false)
+      setLoading(false)
+      return
+    }
+    const saved = savedProfile(next.id)
+    if (saved) {
+      setProfile(before => before?.id === next.id ? before : saved)
+      setLoading(false)
+    }
+    fetchProfile(next.id)
+  }
+
   async function fetchProfile(userId) {
+    if (asking.current === userId) return
+    asking.current = userId
     const { data, error } = await supabase
       .from('profiles')
       .select(PROFILE_COLUMNS)
       .eq('id', userId)
       .single()
+    if (asking.current !== userId) return // logged out or switched meanwhile
+    asking.current = null
     if (!error) setProfile(data)
+    setProfileFresh(true)
     setLoading(false)
   }
 
@@ -58,7 +93,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
- <AuthContext.Provider value={{ user, profile, setProfile, loading, signUp, signIn, signOut }}>
+ <AuthContext.Provider value={{ user, profile, setProfile, profileFresh, loading, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )

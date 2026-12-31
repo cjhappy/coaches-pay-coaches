@@ -48,7 +48,7 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
       const path = `${profile.id}/banner.${ext}`
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(path, compressed, { upsert: true })
+        .upload(path, compressed, { upsert: true, cacheControl: '31536000' })
       if (uploadError) throw uploadError
       const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path)
       const bustUrl = publicUrl + '?t=' + Date.now()

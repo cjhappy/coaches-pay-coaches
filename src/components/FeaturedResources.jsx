@@ -1,40 +1,29 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
+import { peek, remember } from '../lib/cache'
 import { getSport, saveSport } from '../lib/visitor'
-import ResourceCard, { CARD_FIELDS } from './ResourceCard'
+import ResourceCard from './ResourceCard'
 
 const COUNT = 6
 
 // The visitor's sport first, then best sellers, then the newest listings
 export default function FeaturedResources({ sports }) {
   const navigate = useNavigate()
-  const [pool, setPool] = useState([])
-  const [ranking, setRanking] = useState([])
+  const { listings } = useListings()
+  const [ranking, setRanking] = useState(() => peek('best')) // undefined until known
   const [sport, setSport] = useState(getSport)
   const picked = sports.includes(sport) ? sport : null
 
   useEffect(() => {
-    let current = true
-    async function load() {
-      const filter = buyableFilter(await getReadySellerIds())
-      const query = () => supabase.from('listings').select(CARD_FIELDS).or(filter).order('created_at', { ascending: false })
-      const { data: ranked, error } = await supabase.rpc('best_selling_listings', { max_results: 24 })
-      if (error) console.error('Could not load best sellers:', error.message)
-      const ids = (ranked || []).map(r => r.listing_id)
-      const results = await Promise.all([
-        query().limit(COUNT * 2),
-        ids.length ? query().in('id', ids) : { data: [] },
-        picked ? query().eq('sport', picked).limit(COUNT) : { data: [] },
-      ])
-      if (!current) return
+    supabase.rpc('best_selling_listings', { max_results: 24 }, { get: true }).then(({ data, error }) => {
+      if (error) { console.error('Could not load best sellers:', error.message); setRanking(before => before || []); return }
+      const ids = data.map(r => r.listing_id)
+      remember('best', ids, { keep: true })
       setRanking(ids)
-      setPool([...new Map(results.flatMap(r => r.data || []).map(l => [l.id, l])).values()])
-    }
-    load().catch(err => console.error('Could not load featured resources:', err.message))
-    return () => { current = false }
-  }, [picked])
+    })
+  }, [])
 
   function pick(next) {
     const value = next === picked ? null : next
@@ -42,10 +31,10 @@ export default function FeaturedResources({ sports }) {
     saveSport(value)
   }
 
-  if (pool.length === 0) return null
+  if (!listings?.length || !ranking) return null
 
   const rank = l => { const i = ranking.indexOf(l.id); return i === -1 ? Infinity : i }
-  const shown = [...pool].sort((a, b) =>
+  const shown = [...listings].sort((a, b) =>
     (b.sport === picked) - (a.sport === picked) ||
     (rank(a) === rank(b) ? new Date(b.created_at) - new Date(a.created_at) : rank(a) - rank(b))
   ).slice(0, COUNT)

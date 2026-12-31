@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { noteSaved } from '../lib/savedListings'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
@@ -32,8 +33,11 @@ export default function Saved() {
   }
 
   async function handleRemove(savedId) {
+    const listingId = saved.find(s => s.id === savedId)?.listing_id
     setRemovingId(savedId)
-    await supabase.from('saved_listings').delete().eq('id', savedId)
+    const { error } = await supabase.from('saved_listings').delete().eq('id', savedId)
+    if (error) { console.error('Could not remove saved listing:', error.message); setRemovingId(null); return }
+    noteSaved(listingId, false)
     setSaved(prev => prev.filter(s => s.id !== savedId))
     setRemovingId(null)
   }

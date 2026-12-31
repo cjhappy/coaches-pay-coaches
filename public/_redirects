@@ -1,2 +1,4 @@
 /sitemap.xml  /.netlify/functions/sitemap  200!
+# A file from an older version of the site is gone, not the homepage
+/assets/*  /missing.txt  404
 /*    /index.html   200

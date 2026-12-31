@@ -3,8 +3,6 @@ import Avatar from './Avatar'
 import { ListingPlaceholder } from './BrandMarks'
 import { ListingBadges, BuyerCount } from './ListingBadges'
 
-export const CARD_FIELDS = 'id, title, sport, category, price, thumbnail_url, seller_id, created_at, profiles(full_name, avatar_url, verified)'
-
 export default function ResourceCard({ listing: l }) {
   return (
     <Link to={`/listing/${l.id}`} className="cpc-card" style={{ position: 'relative', padding: '1.25rem', display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--navy)' }}>

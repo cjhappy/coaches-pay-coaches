@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { supabase } from '../lib/supabase'
+import { COACH_SELECT } from '../lib/queries'
+import { peek, remember } from '../lib/cache'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 import CoachProfile from './CoachProfile'
@@ -11,11 +13,19 @@ import CoachProfile from './CoachProfile'
 export default function HandlePage() {
   const { handle } = useParams()
   const { search } = useLocation()
-  const [found, setFound] = useState(null) // { asked, coach }
+  const [found, setFound] = useState(() => peek('handle:' + handle) || null) // { asked, coach, first }
   const [failed, setFailed] = useState(false)
 
   async function load() {
     setFailed(false)
+    const now = await supabase.from('profiles').select(COACH_SELECT).eq('handle', handle.toLowerCase()).maybeSingle()
+    if (now.data) {
+      const next = { asked: handle, coach: now.data, first: now.data }
+      remember('handle:' + handle, next)
+      setFound(next)
+      return
+    }
+    // Nobody has it now, so maybe someone used to
     const { data, error } = await supabase.rpc('find_coach', { p_handle: handle })
     if (error) setFailed(true)
     else setFound({ asked: handle, coach: data?.[0] || null })
@@ -24,7 +34,7 @@ export default function HandlePage() {
 
   const coach = found?.asked === handle ? found.coach : undefined
   if (coach?.handle && coach.handle !== handle) return <Navigate to={'/' + coach.handle + search} replace />
-  if (coach) return <CoachProfile key={coach.id} coachId={coach.id} />
+  if (coach) return <CoachProfile key={coach.id} coachId={coach.id} first={found.first} />
 
   return (
     <div className="page-body cream-page">

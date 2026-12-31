@@ -1,12 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Helmet } from 'react-helmet-async'
 import SiteNav, { NavSearch } from '../components/SiteNav'
 import NewSinceLastVisit from '../components/NewSinceLastVisit'
 import RecentlyViewed from '../components/RecentlyViewed'
-import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
 import FeaturedResources from '../components/FeaturedResources'
 import { sportPath } from '../lib/catalog'
 import { authPath } from '../lib/authPath'
@@ -14,19 +12,13 @@ import { authPath } from '../lib/authPath'
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [activeSports, setActiveSports] = useState([])
+  const { listings } = useListings()
   const startSelling = () => navigate(user ? '/seller' : authPath({ sell: true, next: '/seller' }))
 
-  useEffect(() => {
-    // Sports with at least one listing a visitor can actually get, most first
-    async function loadSports() {
-      const { data } = await supabase.from('listings').select('sport').or(buyableFilter(await getReadySellerIds()))
-      const counts = {}
-      for (const { sport } of data || []) if (sport) counts[sport] = (counts[sport] || 0) + 1
-      setActiveSports(Object.keys(counts).sort((a, b) => counts[b] - counts[a]))
-    }
-    loadSports().catch(err => console.error('Could not load sports:', err.message))
-  }, [])
+  // Sports with at least one listing a visitor can actually get, most first
+  const counts = {}
+  for (const { sport } of listings || []) if (sport) counts[sport] = (counts[sport] || 0) + 1
+  const activeSports = Object.keys(counts).sort((a, b) => counts[b] - counts[a])
 
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh', overflowX: 'hidden' }}>

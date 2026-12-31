@@ -1,46 +1,30 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useIsSaved, noteSaved } from '../lib/savedListings'
 import { authPath } from '../lib/authPath'
 
 export default function SaveButton({ listingId, dark, size = 'normal' }) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [saved, setSaved] = useState(false)
+  const saved = useIsSaved(user?.id, listingId)
   const [loading, setLoading] = useState(false)
-  const [checked, setChecked] = useState(false)
-
-  useEffect(() => {
-    if (!user) { setChecked(true); return }
-    let cancelled = false
-    supabase
-      .from('saved_listings')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('listing_id', listingId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled) { setSaved(!!data); setChecked(true) }
-      })
-    return () => { cancelled = true }
-  }, [user, listingId])
 
   async function toggle(e) {
     e.stopPropagation()
     if (!user) { navigate(authPath()); return }
     setLoading(true)
-    if (saved) {
-      await supabase.from('saved_listings').delete().eq('user_id', user.id).eq('listing_id', listingId)
-      setSaved(false)
-    } else {
-      await supabase.from('saved_listings').insert({ user_id: user.id, listing_id: listingId })
-      setSaved(true)
-    }
+    const { error } = saved
+      ? await supabase.from('saved_listings').delete().eq('user_id', user.id).eq('listing_id', listingId)
+      : await supabase.from('saved_listings').insert({ user_id: user.id, listing_id: listingId })
+    // 23505: already saved, from another tab
+    if (error && error.code !== '23505') console.error('Could not update saved listing:', error.message)
+    else noteSaved(listingId, !saved)
     setLoading(false)
   }
 
-  if (!checked) return null
+  if (saved === null) return null
 
   const iconSize = size === 'small' ? 16 : 20
   const padding = size === 'small' ? '6px' : '8px'

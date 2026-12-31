@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { PROFILE_COLUMNS } from '../lib/profileColumns'
+import { COACH_SELECT } from '../lib/queries'
+import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
@@ -57,9 +58,8 @@ function ShareCard({ url, name }) {
 // Lifted out of the component so the header stats (follower count, avg
 // rating) and the reviews section below can share one fetch instead of
 // each running their own query.
-function CoachReviews({ sellerId, reviews, loading }) {
+function CoachReviews({ reviews }) {
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
-  if (loading) return null
 
   return (
     <div className="dash-body" style={{ borderTop: '1px solid var(--border-on-cream)', paddingTop: '2rem' }}>
@@ -100,7 +100,10 @@ function CoachReviews({ sellerId, reviews, loading }) {
   )
 }
 
-export default function CoachProfile({ coachId }) {
+const newestFirst = (a, b) => new Date(b.created_at) - new Date(a.created_at)
+
+// `first` is the coach's information when the page around this already has it
+export default function CoachProfile({ coachId, first }) {
   const params = useParams()
   const id = coachId || params.id
   const { user, profile } = useAuth()
@@ -114,24 +117,38 @@ export default function CoachProfile({ coachId }) {
   const [followLoading, setFollowLoading] = useState(false)
   const [fetchError, setFetchError] = useState(false)
   const [reviews, setReviews] = useState([])
-  const [reviewsLoading, setReviewsLoading] = useState(true)
+  const latest = useRef(0)
   const [sportFilter, setSportFilter] = useState('all')
 
-  useEffect(() => { fetchCoach() }, [id])
-
   useEffect(() => {
-    async function fetchReviews() {
-      setReviewsLoading(true)
-      const { data } = await supabase
-        .from('reviews')
-        .select('*, profiles(full_name), listings(title)')
-        .eq('seller_id', id)
-        .order('created_at', { ascending: false })
-      setReviews(data || [])
-      setReviewsLoading(false)
-    }
-    fetchReviews()
+    // What's already known shows at once, then the latest replaces it
+    const known = first || peek('coach:' + id)
+    setLoading(!known)
+    setIsFollowing(false)
+    setSportFilter('all')
+    if (known) show(known)
+    if (!first) fetchCoach()
+    if (!user) return
+    let current = true
+    setFollowLoading(true)
+    supabase.from('followers').select('id').eq('follower_id', user.id).eq('following_id', id).maybeSingle().then(({ data }) => {
+      if (!current) return
+      setIsFollowing(!!data)
+      setFollowLoading(false)
+    })
+    return () => { current = false }
   }, [id])
+  useEffect(() => { if (first) show(first) }, [first])
+
+  function show(row) {
+    const { listings, followers, following, reviews, ...profile } = row || {}
+    setCoach(row ? profile : null)
+    setListings([...(listings || [])].sort(newestFirst))
+    setReviews([...(reviews || [])].sort(newestFirst))
+    setFollowerCount(followers?.[0]?.count || 0)
+    setFollowingCount(following?.[0]?.count || 0)
+    if (row) remember('coach:' + row.id, row)
+  }
 
   // Only the coach sees their own paid listings before Stripe is ready
   const listings = allListings.filter(l => l.price === 0 || coach?.stripe_charges_enabled || user?.id === id)
@@ -147,22 +164,14 @@ export default function CoachProfile({ coachId }) {
   }, [coach])
 
   async function fetchCoach() {
+    // A slower answer for a coach they've already left is ignored
+    const request = ++latest.current
     setFetchError(false)
-    const followers = () => supabase.from('followers').select('*', { count: 'exact', head: true })
-    const [{ data: coachData, error }, { data: listingsData }, { count: fCount }, { count: fgCount }, { data: followData }] = await Promise.all([
-      supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).maybeSingle(),
-      supabase.from('listings').select('*').eq('seller_id', id).order('created_at', { ascending: false }),
-      followers().eq('following_id', id),
-      followers().eq('follower_id', id),
-      user ? supabase.from('followers').select('id').eq('follower_id', user.id).eq('following_id', id).maybeSingle() : { data: null },
-    ])
+    const { data, error } = await supabase.from('profiles').select(COACH_SELECT).eq('id', id).maybeSingle()
+    if (request !== latest.current) return
     // 22P02 is an address that isn't a real coach id
-    if (error && error.code !== '22P02') { setLoading(false); setFetchError(true); return }
-    setCoach(coachData || null)
-    setListings(listingsData || [])
-    setFollowerCount(fCount || 0)
-    setFollowingCount(fgCount || 0)
-    setIsFollowing(!!followData)
+    if (error && error.code !== '22P02') { setLoading(false); setFetchError(!peek('coach:' + id)); return }
+    show(data)
     setLoading(false)
   }
 
@@ -337,7 +346,7 @@ export default function CoachProfile({ coachId }) {
         </div>
       </div>
 
-      <CoachReviews sellerId={id} reviews={reviews} loading={reviewsLoading} />
+      <CoachReviews reviews={reviews} />
 
       <div className="dash-body">
         <BundleShelf title="Bundles" sellerId={coach.id} limit={20} style={{ marginBottom: '2.5rem' }} />

@@ -1,38 +1,33 @@
-import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { makePoll } from '../lib/polling'
 
-export function useNotifications() {
-  const { user } = useAuth()
-  const [notifications, setNotifications] = useState([])
-  const [unreadCount, setUnreadCount] = useState(0)
-
-  useEffect(() => {
-    if (!user) return
-    fetchNotifications()
-    const interval = setInterval(fetchNotifications, 20000)
-    return () => clearInterval(interval)
-  }, [user])
-
-  async function fetchNotifications() {
+const NONE = []
+const poll = makePoll({
+  every: 60000,
+  empty: NONE,
+  async load(userId) {
     const { data, error } = await supabase
       .from('notifications')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(20)
+    if (error) throw error
+    return data || NONE
+  },
+})
 
-    if (error) return
-    setNotifications(data || [])
-    setUnreadCount((data || []).filter(n => !n.read).length)
-  }
+export function useNotifications() {
+  const { user } = useAuth()
+  const notifications = poll.use(user?.id)
+  const unreadCount = notifications.filter(n => !n.read).length
 
   async function markAllRead() {
     if (unreadCount === 0) return
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-    setUnreadCount(0)
+    poll.set(notifications.map(n => ({ ...n, read: true })))
     await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false)
   }
 
-  return { notifications, unreadCount, markAllRead, refresh: fetchNotifications }
+  return { notifications, unreadCount, markAllRead, refresh: poll.check }
 }

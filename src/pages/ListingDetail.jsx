@@ -6,7 +6,9 @@ import { track } from '../lib/track'
 import { addRecent } from '../lib/visitor'
 import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { openFile, requestFile } from '../lib/download'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings, findListing } from '../lib/listings'
+import { LISTING_SELECT } from '../lib/queries'
+import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
@@ -90,11 +92,14 @@ export default function ListingDetail() {
   const { id } = useParams()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
-  const [listing, setListing] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // What's already known about it shows at once, then the full answer replaces it
+  const known = () => peek('listing:' + id) || findListing(id) || null
+  const [listing, setListing] = useState(known)
+  const [loading, setLoading] = useState(() => !known())
+  const [settled, setSettled] = useState(false)
   const [error, setError] = useState(null)
   const [reviews, setReviews] = useState([])
-  const [related, setRelated] = useState([])
+  const { listings: all } = useListings()
   const [hasPurchased, setHasPurchased] = useState(false)
   const [hasReviewed, setHasReviewed] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
@@ -104,11 +109,12 @@ export default function ListingDetail() {
 
   useEffect(() => {
     // Opening a related listing starts clean instead of showing the last one
-    setLoading(true)
-    setListing(null)
+    setLoading(!known())
+    setListing(known())
+    setReviews([])
+    setSettled(false)
     setFailed(false)
     setError(null)
-    setRelated([])
     setHasPurchased(false)
     setHasReviewed(false)
     setShowReviewForm(false)
@@ -121,37 +127,26 @@ export default function ListingDetail() {
   async function fetchListing() {
     // A slower answer for a listing they've already left is ignored
     const request = ++latest.current
-    const [{ data, error }, { data: reviewData }, { data: purchaseData }, { data: reviewCheck }] = await Promise.all([
-      supabase.from('listings').select('*, profiles(full_name, stripe_charges_enabled, avatar_url, verified)').eq('id', id).maybeSingle(),
-      supabase.from('reviews').select('*, profiles(full_name, avatar_url)').eq('listing_id', id).order('created_at', { ascending: false }),
+    const [{ data: row, error }, { data: purchaseData }, { data: reviewCheck }] = await Promise.all([
+      supabase.from('listings').select(LISTING_SELECT).eq('id', id).maybeSingle(),
       user ? supabase.from('purchases').select('id').eq('buyer_id', user.id).eq('listing_id', id).eq('status', 'completed').limit(1) : { data: [] },
       user ? supabase.from('reviews').select('id').eq('buyer_id', user.id).eq('listing_id', id).limit(1) : { data: [] },
     ])
     if (request !== latest.current) return
     // 22P02 is an address that isn't a real listing id
     if (error && error.code !== '22P02') { setFailed(true); setLoading(false); return }
-    if (data) {
-      setListing(data)
+    const { reviews: reviewData, ...data } = row || {}
+    setListing(row ? data : null)
+    if (row) {
+      remember('listing:' + id, data)
       track('listing_view', data.id)
       addRecent(data.id)
-      fetchRelated(data)
     }
-    setReviews(reviewData || [])
+    setReviews((reviewData || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)))
     setHasPurchased((purchaseData || []).length > 0)
     setHasReviewed((reviewCheck || []).length > 0)
+    setSettled(true)
     setLoading(false)
-  }
-
-  async function fetchRelated(currentListing) {
-    const readySellerIds = await getReadySellerIds().catch(() => [])
-    const { data } = await supabase
-      .from('listings')
-      .select('*, profiles(full_name, verified)')
-      .eq('sport', currentListing.sport)
-      .neq('id', currentListing.id)
-      .or(buyableFilter(readySellerIds))
-      .limit(3)
-    if (currentListing.id === id) setRelated(data || [])
   }
 
   async function handleDownload() {
@@ -187,6 +182,7 @@ export default function ListingDetail() {
   )
 
   const sellerReady = !!listing.profiles?.stripe_charges_enabled
+  const related = (all || []).filter(l => l.sport === listing.sport && l.id !== listing.id).slice(0, 3)
   const isOwnListing = user?.id === listing.seller_id
   const shareUrl = 'https://coachespaycoaches.org/listing/' + listing.id
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
@@ -287,7 +283,7 @@ export default function ListingDetail() {
                 <ReviewForm listing={listing} onSubmit={() => { setShowReviewForm(false); setHasReviewed(true); fetchListing() }} />
               )}
 
-              {reviews.length === 0 ? (
+              {!settled ? null : reviews.length === 0 ? (
                 <EmptyState message="No reviews yet. Be the first to review this resource." />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -350,6 +346,8 @@ export default function ListingDetail() {
                 <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center' }} onClick={handleDownload}>
                   Download Free
                 </button>
+              ) : user && !settled ? (
+                <p className="muted" style={{ textAlign: 'center' }}>Checking your library...</p>
               ) : !sellerReady ? (
                 <>
                 {hasPurchased && (

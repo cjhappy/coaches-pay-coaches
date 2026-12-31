@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { listingsChanged } from '../lib/listings'
 import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import ListingForm from '../components/ListingForm'
@@ -46,7 +47,7 @@ function AvatarUploader({ profile, onUpdate }) {
     const path = profile.id + '/avatar.' + ext
     const { error: uploadError } = await supabase.storage
       .from('avatars')
-      .upload(path, compressed, { upsert: true })
+      .upload(path, compressed, { upsert: true, cacheControl: '31536000' })
     if (!uploadError) {
       const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path)
       // The file name never changes, so the address has to, or browsers keep the old photo
@@ -218,6 +219,7 @@ export default function SellerDashboard() {
   }
 
   async function fetchListings() {
+    listingsChanged()
     const { data, error } = await supabase
       .from('listings')
       .select('*')

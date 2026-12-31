@@ -1,22 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
 import { getRecent } from '../lib/visitor'
-import { CARD_FIELDS } from './ResourceCard'
 
 export default function RecentlyViewed({ style }) {
-  const [listings, setListings] = useState([])
-
-  useEffect(() => {
-    const ids = getRecent().slice(0, 4)
-    if (!ids.length) return
-    async function load() {
-      const { data } = await supabase.from('listings').select(CARD_FIELDS).in('id', ids).or(buyableFilter(await getReadySellerIds()))
-      setListings((data || []).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))
-    }
-    load().catch(err => console.error('Could not load recently viewed:', err.message))
-  }, [])
+  const { listings: all } = useListings()
+  const [ids] = useState(() => getRecent().slice(0, 4))
+  const listings = ids.map(id => all?.find(l => l.id === id)).filter(Boolean)
 
   if (listings.length === 0) return null
   return (

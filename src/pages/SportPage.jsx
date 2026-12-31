@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { supabase } from '../lib/supabase'
-import { getReadySellerIds, buyableFilter } from '../lib/buyable'
+import { useListings } from '../lib/listings'
 import { SPORTS, CATEGORIES, slugify, sportPath, sportLabel } from '../lib/catalog'
 import SiteNav from '../components/SiteNav'
-import ResourceCard, { CARD_FIELDS } from '../components/ResourceCard'
+import ResourceCard from '../components/ResourceCard'
 import ErrorState from '../components/ErrorState'
 
 const listWords = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1)
@@ -16,22 +15,7 @@ export default function SportPage() {
   const { sport: sportSlug, category: categorySlug } = useParams()
   const sport = SPORTS.find(s => slugify(s) === sportSlug)
   const category = categorySlug && CATEGORIES.find(c => slugify(c) === categorySlug)
-  const [listings, setListings] = useState(null)
-  const [failed, setFailed] = useState(false)
-
-  async function load() {
-    setFailed(false)
-    setListings(null)
-    try {
-      const { data, error } = await supabase.from('listings').select(CARD_FIELDS)
-        .or(buyableFilter(await getReadySellerIds())).order('created_at', { ascending: false }).limit(1000)
-      if (error) throw error
-      setListings(data)
-    } catch {
-      setFailed(true)
-    }
-  }
-  useEffect(() => { load() }, [])
+  const { listings, failed, retry } = useListings()
   useEffect(() => { window.scrollTo(0, 0) }, [sportSlug, categorySlug])
 
   const known = sport && (!categorySlug || category)
@@ -76,7 +60,7 @@ export default function SportPage() {
           </div>
         )}
 
-        {failed ? <ErrorState message="We couldn't load these resources right now." onRetry={load} />
+        {failed ? <ErrorState message="We couldn't load these resources right now." onRetry={retry} />
           : !listings ? <p className="muted">Loading...</p>
           : shown.length > 0 ? (
             <div className="resource-grid" style={{ marginTop: 0 }}>

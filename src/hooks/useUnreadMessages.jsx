@@ -1,37 +1,22 @@
-import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { makePoll } from '../lib/polling'
 
-export function useUnreadMessages() {
-  const { user } = useAuth()
-  const [unreadCount, setUnreadCount] = useState(0)
-
-  useEffect(() => {
-    if (!user) return
-    fetchUnread()
-    const interval = setInterval(fetchUnread, 10000)
-    return () => clearInterval(interval)
-  }, [user])
-
-  async function fetchUnread() {
-    const { data: convos } = await supabase
+const poll = makePoll({
+  every: 45000,
+  empty: 0,
+  async load(userId) {
+    const { data, error } = await supabase
       .from('conversations')
-      .select('id')
-      .or('buyer_id.eq.' + user.id + ',seller_id.eq.' + user.id)
+      .select('id, messages(count)')
+      .or('buyer_id.eq.' + userId + ',seller_id.eq.' + userId)
+      .eq('messages.read', false)
+      .neq('messages.sender_id', userId)
+    if (error) throw error
+    return data.reduce((sum, c) => sum + (c.messages?.[0]?.count || 0), 0)
+  },
+})
 
-    if (!convos || convos.length === 0) { setUnreadCount(0); return }
-
-    const convoIds = convos.map(c => c.id)
-
-    const { count } = await supabase
-      .from('messages')
-      .select('*', { count: 'exact', head: true })
-      .in('conversation_id', convoIds)
-      .eq('read', false)
-      .neq('sender_id', user.id)
-
-    setUnreadCount(count || 0)
-  }
-
-  return unreadCount
-}
+export const useUnreadMessages = () => poll.use(useAuth().user?.id)
+// After opening a conversation, so the badge clears right away
+export const recheckUnread = poll.check

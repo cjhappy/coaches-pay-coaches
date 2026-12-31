@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { PROFILE_COLUMNS } from '../lib/profileColumns'
+import { COACHES_SELECT } from '../lib/queries'
+import { peek, remember } from '../lib/cache'
 import Avatar from '../components/Avatar'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
@@ -14,9 +15,8 @@ const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball
 export default function Coaches() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
-  const [coaches, setCoaches] = useState([])
-  const [filtered, setFiltered] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [coaches, setCoaches] = useState(() => peek('coaches') || [])
+  const [loading, setLoading] = useState(() => !peek('coaches'))
   const [search, setSearch] = useState('')
   const [sport, setSport] = useState('All')
   const [showFollowing, setShowFollowing] = useState(false)
@@ -25,7 +25,7 @@ export default function Coaches() {
   const [fetchError, setFetchError] = useState(false)
 
   useEffect(() => { fetchCoaches() }, [])
-  useEffect(() => { applyFilters(); setVisibleCount(24) }, [coaches, search, sport, showFollowing, followingIds])
+  useEffect(() => { setVisibleCount(24) }, [search, sport, showFollowing])
 
   async function fetchCoaches() {
     setFetchError(false)
@@ -33,13 +33,13 @@ export default function Coaches() {
     const [{ data: sellers, error }, { data: followingData }] = await Promise.all([
       supabase
         .from('profiles')
-        .select(PROFILE_COLUMNS + ', listings(id, sport, price), followers!followers_following_id_fkey(count)')
+        .select(COACHES_SELECT)
         .in('role', ['seller', 'both'])
         .order('created_at', { ascending: false }),
       user ? supabase.from('followers').select('following_id').eq('follower_id', user.id) : { data: [] },
     ])
 
-    if (error || !sellers) { setLoading(false); setFetchError(true); return }
+    if (error || !sellers) { setLoading(false); setFetchError(!peek('coaches')); return }
 
     const coachesWithStats = sellers.map(({ followers, listings: all, ...seller }) => {
       // Paid listings only count once the seller can take payments
@@ -50,22 +50,20 @@ export default function Coaches() {
     // Coaches with something to offer first, otherwise newest first
     coachesWithStats.sort((a, b) => (b.listings.length > 0) - (a.listings.length > 0))
     setCoaches(coachesWithStats)
+    remember('coaches', coachesWithStats, { keep: true })
 
     setFollowingIds((followingData || []).map(f => f.following_id))
     setLoading(false)
   }
 
-  function applyFilters() {
-    let result = [...coaches]
-    if (showFollowing) result = result.filter(c => followingIds.includes(c.id))
-    if (search) result = result.filter(c =>
-      c.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-      c.handle?.includes(search.toLowerCase().trim()) ||
-      c.bio?.toLowerCase().includes(search.toLowerCase())
-    )
-    if (sport !== 'All') result = result.filter(c => c.sports.includes(sport))
-    setFiltered(result)
-  }
+  let filtered = coaches
+  if (showFollowing) filtered = filtered.filter(c => followingIds.includes(c.id))
+  if (search) filtered = filtered.filter(c =>
+    c.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+    c.handle?.includes(search.toLowerCase().trim()) ||
+    c.bio?.toLowerCase().includes(search.toLowerCase())
+  )
+  if (sport !== 'All') filtered = filtered.filter(c => c.sports.includes(sport))
 
   async function handleSignOut() {
     await signOut()
