@@ -44,10 +44,21 @@ export default function MobileNav() {
   )
 }
 
+const ICONS = {
+  'Feed': 'M4 5h16v11H9l-5 4z',
+  'Browse': 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  'Coaches': 'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-7 8-7s8 3 8 7',
+  'Messages': 'M3 6h18v13H3zM3 7l9 7 9-7',
+  'Store': 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5',
+  'Library': 'M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 14',
+  'Sign In': 'M14 4h6v16h-6M4 12h11m-4-4l4 4-4 4',
+}
+
 function NavItem({ label, onClick, active, badge }) {
   return (
     <button
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
       style={{
         background: 'transparent',
         border: 'none',
@@ -55,8 +66,8 @@ function NavItem({ label, onClick, active, badge }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '4px',
-        padding: '4px 0',
+        gap: '2px',
+        padding: '2px 0',
         minWidth: 0,
         position: 'relative',
         flex: 1
@@ -67,11 +78,12 @@ function NavItem({ label, onClick, active, badge }) {
         height: '3px',
         borderRadius: '2px',
         background: active ? '#FDFB54' : 'transparent',
-        marginBottom: '2px',
+        marginBottom: '1px',
         transition: 'background .2s'
       }} />
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={active ? '#FDFB54' : '#9fb2bd'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[label]} /></svg>
       <span style={{
-        fontSize: '11px',
+        fontSize: '10.5px',
         fontFamily: "'Archivo Condensed', sans-serif",
         fontWeight: active ? 800 : 600,
         textTransform: 'uppercase',

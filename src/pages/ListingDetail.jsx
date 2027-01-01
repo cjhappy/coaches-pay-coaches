@@ -12,13 +12,15 @@ import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
 import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
-import { coachPath } from '../lib/handle'
 import Seo from '../components/Seo'
 import { listingSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ReportButton from '../components/ReportButton'
-import Avatar from '../components/Avatar'
+import SellerCard from '../components/SellerCard'
+import LookInside from '../components/LookInside'
+import Highlights from '../components/Highlights'
+import BuyBar from '../components/BuyBar'
 import SaveButton from '../components/SaveButton'
 import CommentSection from '../components/CommentSection'
 import EmptyState from '../components/EmptyState'
@@ -76,20 +78,6 @@ function ErrorBox({ message }) {
   )
 }
 
-function VerifiedBadge() {
-  return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: '4px',
-      background: 'var(--yellow)', border: '1px solid var(--navy)',
-      color: 'var(--navy)', fontSize: '10px', fontWeight: 700,
-      padding: '2px 8px', borderRadius: '100px', letterSpacing: '.06em',
-      textTransform: 'uppercase', whiteSpace: 'nowrap'
-    }}>
-      ✓ Verified
-    </span>
-  )
-}
-
 export default function ListingDetail() {
   const { id } = useParams()
   const { user, profile, signOut } = useAuth()
@@ -108,6 +96,7 @@ export default function ListingDetail() {
   const [makingGraphic, setMakingGraphic] = useState(false)
   const [failed, setFailed] = useState(false)
   const latest = useRef(0)
+  const buyBox = useRef(null)
 
   useEffect(() => {
     // Opening a related listing starts clean instead of showing the last one
@@ -242,18 +231,9 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {listing.profiles?.full_name && (
-              <Link to={coachPath({ id: listing.seller_id, handle: listing.profiles.handle })} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem', flexWrap: 'wrap', textDecoration: 'none' }}>
-                <Avatar url={listing.profiles.avatar_url} name={listing.profiles.full_name} size={32} radius={8} />
-                <div>
-                  <div className="muted" style={{ fontSize: '.75rem' }}>Posted by</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ color: 'var(--navy)', fontSize: '.9rem', fontWeight: 700, textDecoration: 'underline' }}>{listing.profiles.full_name}</div>
-                    {listing.profiles?.verified && <VerifiedBadge />}
-                  </div>
-                </div>
-              </Link>
-            )}
+            <SellerCard listing={listing} />
+            <LookInside listing={listing} />
+            <Highlights listing={listing} />
 
             <div className="section-label">About this resource</div>
             <p style={{ color: 'var(--navy)', lineHeight: 1.8, fontSize: '.95rem', marginTop: '0.5rem', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
@@ -305,7 +285,7 @@ export default function ListingDetail() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className="cpc-card listing-buy-box" style={{ padding: '1.75rem' }}>
+            <div ref={buyBox} className="cpc-card listing-buy-box" style={{ padding: '1.75rem' }}>
               <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.2rem', marginBottom: '0.25rem' }}>
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
               </div>
@@ -435,6 +415,7 @@ export default function ListingDetail() {
           </div>
         )}
       </div>
+      {!isOwnListing && (listing.price === 0 || (sellerReady && !hasPurchased)) && <BuyBar target={buyBox} listing={listing} />}
     </div>
   )
 }

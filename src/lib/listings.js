@@ -68,3 +68,14 @@ export function useListings() {
   }, [])
   return { listings: state.listings, failed: state.failed && !state.listings, retry: () => { state.failed = false; tell(n => n + 1); refreshListings({ force: true }) } }
 }
+
+// How a coach's work has been rated, across everything they've posted
+export function useSellerStats(sellerId) {
+  const { listings } = useListings()
+  return sellerStats(listings, sellerId)
+}
+export function sellerStats(listings, sellerId) {
+  const theirs = (listings || []).filter(l => l.seller_id === sellerId)
+  const reviews = theirs.reduce((sum, l) => sum + l.reviewCount, 0)
+  return { count: theirs.length, reviews, rating: reviews ? theirs.reduce((sum, l) => sum + l.avgRating * l.reviewCount, 0) / reviews : 0 }
+}

@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase'
 import { COACHES_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
 import Avatar from '../components/Avatar'
+import { useListings, sellerStats } from '../lib/listings'
+import { RatingLine } from '../components/SellerCard'
 import Seo from '../components/Seo'
 import { coachesSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
@@ -16,6 +18,7 @@ const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball
 export default function Coaches() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const { listings: all } = useListings()
   const [coaches, setCoaches] = useState(() => peek('coaches') || [])
   const [loading, setLoading] = useState(() => !peek('coaches'))
   const [search, setSearch] = useState('')
@@ -179,6 +182,7 @@ export default function Coaches() {
                         </span>
                       )}
                     </div>
+                    <RatingLine stats={sellerStats(all, coach.id)} style={{ marginBottom: '5px' }} />
                     <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
                       {coach.sports.slice(0, 3).map(s => <span key={s} className="tag" style={{ fontSize: '.7rem' }}>{s}</span>)}
                     </div>

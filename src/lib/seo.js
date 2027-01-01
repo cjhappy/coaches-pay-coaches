@@ -110,7 +110,7 @@ export function listingSeo(l, reviews = []) {
         '@type': 'Product',
         name: l.title,
         description: shorten(l.description, 4500) || kind,
-        image: l.thumbnail_url || DEFAULT_IMAGE,
+        image: [l.thumbnail_url || DEFAULT_IMAGE, ...(l.previews || [])],
         category: kind,
         url: SITE + path,
         offers: {

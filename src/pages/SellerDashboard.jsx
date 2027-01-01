@@ -475,6 +475,7 @@ export default function SellerDashboard() {
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
+                    {/\.pdf$/i.test(listing.file_name) && !listing.previews?.length && <p className="muted" style={{ fontSize: '.8rem', marginBottom: '8px' }}>No preview yet. Tap Edit to add one.</p>}
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => { setEditListing(listing); setNotice(null); setShowForm(true) }}>Edit</button>
                       {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}

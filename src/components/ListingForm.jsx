@@ -4,6 +4,8 @@ import { sellerEarnings } from '../lib/buyable'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/imageCompress'
 import { SPORTS, CATEGORIES } from '../lib/catalog'
+import { AGES, LEVELS, INSIDE } from '../lib/highlights'
+import PreviewPicker from './PreviewPicker'
 
 
 const TITLE_LIMIT = 100
@@ -28,6 +30,16 @@ async function announceUpdate(listingId, note) {
   }
 }
 
+// Several can be picked
+function Pills({ label, options, value, onChange }) {
+  return (
+    <fieldset className="pick-pills">
+      <legend className="form-label">{label}</legend>
+      {options.map(o => <button key={o} type="button" aria-pressed={value.includes(o)} onClick={() => onChange(value.includes(o) ? value.filter(v => v !== o) : options.filter(x => x === o || value.includes(x)))}>{o}</button>)}
+    </fieldset>
+  )
+}
+
 export default function ListingForm({ listing, onSave, onCancel }) {
   const { user, profile } = useAuth()
   const [title, setTitle] = useState(listing?.title || '')
@@ -42,6 +54,9 @@ export default function ListingForm({ listing, onSave, onCancel }) {
   const [error, setError] = useState(null)
   const [tellBuyers, setTellBuyers] = useState(true)
   const [updateNote, setUpdateNote] = useState('')
+  const [facts, setFacts] = useState({ ages: [], inside: [], level: '', time: '', players: '', equipment: '', ...listing?.highlights })
+  const setFact = (key, value) => setFacts(f => ({ ...f, [key]: value }))
+  const [preview, setPreview] = useState(null) // null until something changes
 
   function validatePrice(val) {
     const num = parseFloat(val)
@@ -125,6 +140,21 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         thumbnail_url = publicUrl
       }
 
+      // A picture that fails to upload never stops the listing from saving
+      let previews = preview ? [] : listing?.previews || []
+      for (const [i, shot] of (preview?.previews || []).entries()) {
+        if (typeof shot === 'string') { previews.push(shot); continue }
+        const path = `${user.id}/preview-${Date.now()}-${i}.jpg`
+        const { error: previewError } = await supabase.storage.from('listings-thumbnails').upload(path, shot.blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+        if (previewError) { console.error('Could not save a preview:', previewError.message); continue }
+        previews.push(supabase.storage.from('listings-thumbnails').getPublicUrl(path).data.publicUrl)
+      }
+      // A new file that isn't a PDF has no page count
+      const pages = file ? preview?.pages : preview?.pages || facts.pages
+      const highlights = Object.fromEntries(Object.entries({ ...facts, pages })
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+        .filter(([, value]) => Array.isArray(value) ? value.length : value))
+
       const payload = {
         seller_id: user.id,
         title,
@@ -136,6 +166,8 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         file_url,
         file_name,
         thumbnail_url,
+        highlights,
+        previews,
         updated_at: new Date().toISOString()
       }
 
@@ -176,7 +208,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
         {listing ? 'Edit Listing' : 'New Listing'}
       </div>
       <form onSubmit={handleSubmit}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <div className="listing-form-grid">
 
           <div style={{ gridColumn: '1 / -1' }}>
             <label className="form-label">Title *</label>
@@ -269,13 +301,31 @@ export default function ListingForm({ listing, onSave, onCancel }) {
             )}
           </div>
 
+          <PreviewPicker file={file} listing={listing} onChange={setPreview} />
+
+          <div className="listing-facts">
+            <h3>Highlights <span className="muted">(optional, but listings with details are easier to buy)</span></h3>
+            <Pills label="Ages" options={AGES} value={facts.ages} onChange={v => setFact('ages', v)} />
+            <Pills label="What's inside" options={INSIDE} value={facts.inside} onChange={v => setFact('inside', v)} />
+            <div className="fact-fields">
+              <label className="form-label">Skill level
+                <select className="form-input" value={facts.level} onChange={e => setFact('level', e.target.value)}><option value="">Not set</option>{LEVELS.map(l => <option key={l}>{l}</option>)}</select>
+              </label>
+              {[['time', 'Time to run', '60 minutes, or 8 weeks'], ['players', 'Players', '8 to 15'], ['equipment', 'Equipment', '2 hoops, cones, a ball each']].map(([key, label, example]) => (
+                <label key={key} className="form-label">{label}
+                  <input className="form-input" value={facts[key]} maxLength={60} placeholder={'e.g. ' + example} onChange={e => setFact(key, e.target.value)} />
+                </label>
+              ))}
+            </div>
+          </div>
+
         </div>
 
         {error && <p className="auth-error">{error}</p>}
 
         <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-          <button type="submit" className="btn btn-green" disabled={loading || priceInvalid || teamPriceInvalid}>
-            {loading ? 'Saving...' : listing ? 'Save Changes →' : 'Publish Listing →'}
+          <button type="submit" className="btn btn-green" disabled={loading || preview?.busy || priceInvalid || teamPriceInvalid}>
+            {preview?.busy ? 'Making Preview...' : loading ? 'Saving...' : listing ? 'Save Changes →' : 'Publish Listing →'}
           </button>
           <button type="button" className="btn btn-ghost-dark" onClick={onCancel}>Cancel</button>
         </div>

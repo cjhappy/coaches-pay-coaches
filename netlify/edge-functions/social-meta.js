@@ -8,6 +8,7 @@
 //
 // Keep the words here the same as the page itself. Showing search engines
 // something different from what people see is against Google's rules.
+import { factsOf } from '../../src/lib/highlights.js'
 import {
   SITE, DEFAULT_IMAGE, homeSeo, browseSeo, coachesSeo, requestsSeo, feedSeo, sportSeo, listingSeo, coachSeo, bundleSeo,
   forSale, priceLabel, coachPage, kindOf, slugify, sportPath, sportLabel,
@@ -61,14 +62,14 @@ async function findPage(path) {
   if (first === 'resources') return sportPage(await sellable(), second, third)
 
   if (first === 'listing') {
-    const [l] = UUID.test(second) ? await ask(`listings?id=eq.${second}&select=${LISTING},reviews(rating,review,created_at,profiles!reviews_buyer_id_fkey(full_name))`) : []
+    const [l] = UUID.test(second) ? await ask(`listings?id=eq.${second}&select=${LISTING},file_name,highlights,previews,reviews(rating,review,created_at,profiles!reviews_buyer_id_fkey(full_name))`) : []
     if (!l) return MISSING
     const more = (await sellable()).filter(o => o.sport === l.sport && o.id !== l.id).slice(0, 3)
     return {
       ...listingSeo(l, l.reviews),
       body: `<nav>${link('/marketplace', 'All resources')} / ${l.sport ? link(sportPath(l.sport), sportLabel(l.sport)) : ''}</nav><h1>${esc(l.title)}</h1><p>${esc(kindOf(l.sport, l.category))}. ${priceLabel(l.price)}</p>
 <p>Posted by ${link(coachPage({ id: l.seller_id, handle: l.profiles?.handle }), l.profiles?.full_name || 'Coach')}</p>${l.thumbnail_url ? `<img src="${esc(l.thumbnail_url)}" alt="${esc(l.title)}">` : ''}
-<h2>About this resource</h2>${paragraphs(l.description)}${l.reviews?.length ? `<h2>Reviews</h2>${l.reviews.map(r => `<p>${esc(r.profiles?.full_name || 'Coach')}, ${r.rating} out of 5. ${esc(r.review || '')}</p>`).join('')}` : ''}${more.length ? `<h2>More ${esc(l.sport)} Resources</h2>${cards(more)}` : ''}`,
+${factsOf(l).length > 1 ? `<h2>Highlights</h2><ul>${factsOf(l).map(f => `<li>${esc(f[1])}: ${esc(f[2])}</li>`).join('')}</ul>` : ''}<h2>About this resource</h2>${paragraphs(l.description)}${l.reviews?.length ? `<h2>Reviews</h2>${l.reviews.map(r => `<p>${esc(r.profiles?.full_name || 'Coach')}, ${r.rating} out of 5. ${esc(r.review || '')}</p>`).join('')}` : ''}${more.length ? `<h2>More ${esc(l.sport)} Resources</h2>${cards(more)}` : ''}`,
     }
   }
   if (first === 'coach') return UUID.test(second) ? coachBody(await ask(`profiles?id=eq.${second}&select=${COACH}`)) : MISSING
