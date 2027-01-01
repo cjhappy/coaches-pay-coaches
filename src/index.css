@@ -1099,3 +1099,4 @@ a.sport-card { text-decoration: none; }
   .store-tabs button { padding: 0 8px; }
   .page-pills .tag { min-height: 38px; padding: 0 14px; }
 }
+.auth-card .role-btn span, .auth-card .role-btn.selected span { color: var(--off); }
