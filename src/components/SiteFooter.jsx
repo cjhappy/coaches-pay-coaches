@@ -11,7 +11,7 @@ export default function SiteFooter() {
         <span className="site-footer-copy">© {new Date().getFullYear()} Coaches Pay Coaches</span>
       </span>
       <span className="site-footer-links">
-        <a href="/onboarding-guide.pdf" download>Getting Started Guide</a>
+        <a href="/onboarding-guide.pdf" target="_blank" rel="noopener">Getting Started Guide</a>
         <Link to={'/requests'}>Requests</Link>
         <Link to={'/find-order'}>Lost Your Download?</Link>
         <Link to={'/terms'}>Terms</Link>

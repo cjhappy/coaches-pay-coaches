@@ -60,11 +60,11 @@ exports.handler = async (event) => {
                       <table width="100%" cellpadding="0" cellspacing="0" style="background:#0D3247;border-radius:10px;padding:20px;margin-bottom:28px;">
                         <tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#FDFB54;font-weight:900;">1.</span>
-                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Connect Stripe (your paid listings stay hidden until you do)</span>
+                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Post your first resource. It's five short steps.</span>
                         </td></tr>
                         <tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
                           <span style="color:#FDFB54;font-weight:900;">2.</span>
-                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Upload your first listing</span>
+                          <span style="color:#ffffff;font-size:13px;"> &nbsp;Connect your bank, so buyers can see your paid listings and you can get paid</span>
                         </td></tr>
                         <tr><td style="padding:8px 0;">
                           <span style="color:#FDFB54;font-weight:900;">3.</span>
@@ -72,7 +72,7 @@ exports.handler = async (event) => {
                         </td></tr>
                       </table>
 
-                      <p style="color:#7a95ae;font-size:13px;line-height:1.6;margin:0 0 20px;">We've attached our full onboarding guide — walk through it at your own pace, or jump straight into your store below.</p>
+                      <p style="color:#7a95ae;font-size:13px;line-height:1.6;margin:0 0 20px;">We've attached our Getting Started Guide. It shows every step with pictures.</p>
 
                       <table cellpadding="0" cellspacing="0">
                         <tr>

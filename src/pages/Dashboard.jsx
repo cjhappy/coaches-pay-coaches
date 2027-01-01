@@ -39,7 +39,7 @@ export default function Dashboard() {
 
       <div className="dash-header">
         <h1>Welcome, <em>{profile?.full_name?.split(' ')[0] || 'Coach'}</em></h1>
-        <p>New here? <a href="/onboarding-guide.pdf" download>Get the quick start guide</a> (PDF).</p>
+        <p>New here? <a href="/onboarding-guide.pdf" target="_blank" rel="noopener">Open the Getting Started Guide</a>.</p>
       </div>
 
       <div className="dash-body">

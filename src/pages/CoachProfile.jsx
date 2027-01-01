@@ -9,7 +9,6 @@ import Avatar from '../components/Avatar'
 import Seo from '../components/Seo'
 import { coachSeo, forSale } from '../lib/seo'
 import MessageButton from '../components/MessageButton'
-import CopyForInstagram from '../components/CopyForInstagram'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
@@ -19,40 +18,20 @@ import { notify } from '../lib/notify'
 import { authPath } from '../lib/authPath'
 import { coachPath, coachUrl, handleLabel, webLink } from '../lib/handle'
 
-function CopyLinkButton({ url }) {
+// Opens the phone's own share menu. On a computer it copies the link.
+function ShareButton({ url, name, own }) {
   const [copied, setCopied] = useState(false)
-  function handleCopy() {
-    navigator.clipboard.writeText(url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  async function share() {
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: name + ' on Coaches Pay Coaches', url }); return } catch (err) { if (err.name === 'AbortError') return }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch { window.prompt('Copy this link:', url) }
   }
-  return (
-    <button
-      onClick={handleCopy}
-      style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.65rem 1rem', background: 'var(--navy)', border: '1.5px solid var(--navy)', borderRadius: '8px', color: 'var(--yellow)', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.8rem', textTransform: 'uppercase', letterSpacing: '.05em', width: '100%', textAlign: 'left' }}
-    >
-      {copied ? 'Copied!' : 'Copy Link'}
-    </button>
-  )
-}
-
-function ShareCard({ url, name }) {
-  const shareText = 'Check out ' + name + ' on Coaches Pay Coaches'
-  const twitterUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(url) + '&hashtags=coaching,youthsports'
-  return (
-    <div className="cpc-card" style={{ padding: '1rem' }}>
-      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.75rem', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '.75rem' }} className="muted">
-        Share Profile
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
-        <a href={twitterUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.65rem 1rem', background: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', textDecoration: 'none', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.8rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>
-          Share on X
-        </a>
-        <CopyForInstagram url={url} />
-        <CopyLinkButton url={url} />
-      </div>
-    </div>
-  )
+  return <button type="button" className="btn btn-ghost" onClick={share}><span aria-live="polite">{copied ? 'Link Copied' : own ? 'Share My Page' : 'Share'}</span></button>
 }
 
 // Lifted out of the component so the header stats (follower count, avg
@@ -62,9 +41,9 @@ function CoachReviews({ reviews }) {
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
 
   return (
-    <div className="dash-body" style={{ borderTop: '1px solid var(--border-on-cream)', paddingTop: '2rem' }}>
+    <div className="dash-body" id="reviews" style={{ borderTop: '1px solid var(--border-on-cream)', paddingTop: '2rem', scrollMarginTop: '80px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="section-label" style={{ margin: 0 }}>Reviews ({reviews.length})</div>
+        <h2 className="coach-heading">Reviews</h2>
         {reviews.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <StarRating rating={Math.round(avgRating)} size={16} />
@@ -72,9 +51,6 @@ function CoachReviews({ reviews }) {
           </div>
         )}
       </div>
-      {reviews.length === 0 ? (
-        <EmptyState message="No reviews yet." />
-      ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {reviews.map(review => (
             <div key={review.id} className="cpc-card" style={{ padding: '1.25rem' }}>
@@ -95,7 +71,6 @@ function CoachReviews({ reviews }) {
             </div>
           ))}
         </div>
-      )}
     </div>
   )
 }
@@ -231,121 +206,63 @@ export default function CoachProfile({ coachId, first }) {
 
       <SiteNav active="coaches" />
 
-      <div style={{
-        position: 'relative',
-        padding: '3rem 5%',
-        background: coach.banner_url
-          ? `linear-gradient(rgba(13,50,71,0.55), rgba(13,50,71,0.55)), url(${coach.banner_url}) center/cover no-repeat`
-          : `linear-gradient(135deg, ${coach.banner_color || 'var(--navy)'} 0%, var(--navy-mid) 55%, var(--navy-light) 100%)`,
-        overflow: 'hidden'
-      }}>
-        {/* Decorative brand accent — a diagonal yellow stripe over the
-            banner (color, image, or default gradient). */}
-        <div style={{
-          position: 'absolute', top: 0, right: '-10%', width: '55%', height: '140%',
-          background: 'var(--yellow)', opacity: 0.06, transform: 'rotate(-12deg)', pointerEvents: 'none'
-        }} />
+      <header className={'coach-hero' + (coach.banner_url ? ' has-photo' : '')} style={coach.banner_url
+        ? { backgroundImage: `linear-gradient(rgba(13,50,71,.72), rgba(13,50,71,.86)), url(${coach.banner_url})` }
+        : { backgroundColor: coach.banner_color || undefined }}>
+        <button type="button" className="coach-back" onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/coaches')}>‹ Back</button>
+        <img className="coach-play" src="/marks/play.svg" alt="" aria-hidden="true" />
 
-        <button className="btn btn-ghost" style={{ padding: '8px 16px', fontSize: '13px', marginBottom: '2rem', position: 'relative' }} onClick={() => navigate(-1)}>
-          Back
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '2rem', flexWrap: 'wrap', position: 'relative' }}>
-          <Avatar url={coach.avatar_url} name={coach.full_name} size={100} radius={20} />
-
-          <div style={{ flex: 1, minWidth: '200px' }}>
-            <div className="section-label" style={{ marginBottom: '8px' }}>Coach Profile</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              <h1 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(28px, 4vw, 48px)', textTransform: 'uppercase', lineHeight: 1, margin: 0, color: 'var(--white)' }}>
-                {coach.full_name}
-              </h1>
-              {coach.verified && (
-                <span className="verified">✓ Verified</span>
-              )}
-            </div>
-
-            {coach.tagline && (
-              <p style={{ color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.95rem', marginBottom: '10px' }}>
-                {coach.tagline}
-              </p>
-            )}
-
-            {coach.handle && <p style={{ color: 'var(--off)', opacity: .85, fontSize: '.85rem', marginBottom: '10px', overflowWrap: 'anywhere' }}>{handleLabel(coach.handle)}</p>}
-
-            {socials.length > 0 && (
-              <div style={{ display: 'flex', gap: '14px', marginBottom: '10px', flexWrap: 'wrap' }}>
-                {socials.map(([label, href]) => (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--off)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none', opacity: .85 }}>{label}</a>
-                ))}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '16px', flexWrap: 'wrap' }}>
-              <div>
-                <span style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', color: 'var(--white)' }}>{followerCount}</span>
-                <span style={{ color: 'var(--muted)', fontSize: '.8rem', marginLeft: '4px' }}>Followers</span>
-              </div>
-              <div>
-                <span style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', color: 'var(--white)' }}>{followingCount}</span>
-                <span style={{ color: 'var(--muted)', fontSize: '.8rem', marginLeft: '4px' }}>Following</span>
-              </div>
-              <div>
-                <span style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', color: 'var(--white)' }}>{listings.length}</span>
-                <span style={{ color: 'var(--muted)', fontSize: '.8rem', marginLeft: '4px' }}>Resources</span>
-              </div>
-              {reviews.length > 0 && (
-                <div>
-                  <span style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', color: 'var(--white)' }}>★ {avgRating.toFixed(1)}</span>
-                  <span style={{ color: 'var(--muted)', fontSize: '.8rem', marginLeft: '4px' }}>({reviews.length} review{reviews.length === 1 ? '' : 's'})</span>
-                </div>
-              )}
-            </div>
-
-            {sports.length > 0 && (
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                {sports.map(s => <span key={s} className="tag" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)', color: 'var(--off)' }}>{s}</span>)}
-              </div>
-            )}
-
-            {coach.bio && (
-              <p style={{ color: 'var(--off)', opacity: .85, fontSize: '.95rem', lineHeight: 1.7, maxWidth: '600px', marginBottom: '16px' }}>
-                {coach.bio}
-              </p>
-            )}
-
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              {!isOwnProfile ? (
-                <button
-                  className={isFollowing ? 'btn btn-ghost' : 'btn btn-green'}
-                  onClick={handleFollow}
-                  disabled={followLoading}
-                  style={{ padding: '10px 28px' }}
-                >
-                  {followLoading ? '...' : isFollowing ? 'Following ✓' : 'Follow'}
-                </button>
-              ) : (
-                <button className="btn btn-ghost" onClick={() => navigate('/seller')} style={{ padding: '10px 28px' }}>
-                  Edit Profile
-                </button>
-              )}
-              {!isOwnProfile && (
-                <MessageButton sellerId={coach.id} listingId={null} listingTitle={null} />
-              )}
-            </div>
+        <div className="coach-top">
+          <div className="coach-photo">
+            <Avatar url={coach.avatar_url} name={coach.full_name} size={132} radius={999} />
+            <img src="/marks/ring.svg" alt="" aria-hidden="true" />
           </div>
-
-          <ShareCard url={shareUrl} name={coach.full_name} />
+          <div className="coach-name">
+            <h1 className={coach.full_name?.split(/[\s-]+/).some(w => w.length > 9) ? 'long' : undefined}>{coach.full_name}</h1>
+            <p className="coach-trust">
+              {coach.verified && <span className="verified">✓ Verified</span>}
+              {reviews.length > 0 && <a href="#reviews"><b aria-hidden="true">★</b> {avgRating.toFixed(1)} ({reviews.length} review{reviews.length === 1 ? '' : 's'})</a>}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <CoachReviews reviews={reviews} />
+        {(coach.tagline || coach.bio) && (
+          <div className="coach-about">
+            {coach.tagline && <strong>{coach.tagline}</strong>}
+            {coach.bio && <p>{coach.bio}</p>}
+          </div>
+        )}
+
+        <dl className="coach-stats">
+          {[[listings.length, 'Resource'], [followerCount, 'Follower'], [followingCount, 'Following']].map(([n, word]) => (
+            <div key={word}><dt>{word === 'Following' || n === 1 ? word : word + 's'}</dt><dd>{n}</dd></div>
+          ))}
+        </dl>
+
+        <div className="coach-actions">
+          {isOwnProfile ? (
+            <Link className="btn btn-green" to="/seller?tab=page">Edit My Page</Link>
+          ) : (
+            <button type="button" className={isFollowing ? 'btn btn-ghost' : 'btn btn-green'} aria-pressed={isFollowing} onClick={handleFollow} disabled={followLoading}>
+              {isFollowing ? 'Following ✓' : 'Follow'}
+            </button>
+          )}
+          {!isOwnProfile && <MessageButton sellerId={coach.id} listingId={null} listingTitle={null} />}
+          <ShareButton url={shareUrl} name={coach.full_name} own={isOwnProfile} />
+        </div>
+
+        {(coach.handle || socials.length > 0) && (
+          <p className="coach-links">
+            {coach.handle && <span>{handleLabel(coach.handle)}</span>}
+            {socials.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+          </p>
+        )}
+      </header>
 
       <div className="dash-body">
         <BundleShelf title="Bundles" sellerId={coach.id} limit={20} style={{ marginBottom: '2.5rem' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-          <div className="section-label" style={{ margin: 0 }}>
-            Resources by {coach.full_name?.split(' ')[0]}
-          </div>
+          <h2 className="coach-heading">Resources by <em className="mark-swipe">{coach.full_name?.split(' ')[0]}</em></h2>
           {sports.length > 1 && (
             <div className="page-pills" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <button
@@ -369,7 +286,9 @@ export default function CoachProfile({ coachId, first }) {
           )}
         </div>
         {listings.length === 0 ? (
-          <EmptyState message="This coach has not uploaded any resources yet." />
+          isOwnProfile
+            ? <EmptyState message="Your page is ready. Now give coaches something to open." cta="Post Your First Resource" onAction={() => navigate('/seller?new=1')} />
+            : <EmptyState message={`${coach.full_name?.split(' ')[0]} hasn't posted anything yet. Follow to hear when they do.`} />
         ) : (
           <div className="dash-grid">
             {visibleListings.map(listing => (
@@ -403,6 +322,8 @@ export default function CoachProfile({ coachId, first }) {
           </div>
         )}
       </div>
+
+      {reviews.length > 0 && <CoachReviews reviews={reviews} />}
     </div>
   )
 }

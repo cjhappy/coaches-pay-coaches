@@ -211,7 +211,7 @@ export default function Home() {
               <li><Link to={'/coaches'}>Coaches</Link></li>
               <li><Link to={'/requests'}>Requests</Link></li>
               <li><Link to={user ? '/dashboard' : authPath({ signup: true })}>{user ? 'Dashboard' : 'Sign Up'}</Link></li>
-              <li><a href="/onboarding-guide.pdf" download>Getting Started Guide</a></li>
+              <li><a href="/onboarding-guide.pdf" target="_blank" rel="noopener">Getting Started Guide</a></li>
               <li><Link to={'/find-order'}>Lost Your Download?</Link></li>
             </ul>
           </div>
