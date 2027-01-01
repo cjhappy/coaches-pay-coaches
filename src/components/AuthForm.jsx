@@ -22,6 +22,8 @@ function Form() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState(null)
+  const [unconfirmed, setUnconfirmed] = useState(null) // an address still waiting to be confirmed
+  const [resending, setResending] = useState(false)
   const [forgotPassword, setForgotPassword] = useState(false)
 
   function toggleRole(r) {
@@ -81,6 +83,7 @@ function Form() {
     e.preventDefault()
     setError(null)
     setMessage(null)
+    setUnconfirmed(null)
     setLoading(true)
 
     if (forgotPassword) {
@@ -97,16 +100,30 @@ function Form() {
       const { data, error } = await signUp({ email, password, fullName, role: getRole() })
       if (error) setError(error.message)
       else {
-        setMessage('Check your email to confirm your account!')
+        setMessage(`Almost done. We sent an email to ${email}. Open it and tap the button to turn on your account.`)
+        setUnconfirmed(email)
         attributeReferral(data?.user?.id)
         sendWelcomeEmail(data?.user?.id)
       }
     } else {
       const { error } = await signIn({ email, password, rememberMe })
       // On success the app moves on to the page they came for
-      if (error) setError(error.message)
+      if (/not confirmed/i.test(error?.message)) {
+        setError("Your account isn't turned on yet. Open the email we sent you and tap the button.")
+        setUnconfirmed(email)
+      } else if (/invalid login/i.test(error?.message)) setError("That email and password don't match. Check both, or tap Forgot password.")
+      else if (error) setError(error.message)
     }
     setLoading(false)
+  }
+
+  async function sendAgain() {
+    setResending(true)
+    const { error } = await supabase.auth.resend({ type: 'signup', email: unconfirmed })
+    setResending(false)
+    if (error) { setMessage(null); setError(/second|rate|limit/i.test(error.message) ? 'We just sent one. Wait a minute, then try again.' : "That didn't send. Please try again."); return }
+    setError(null)
+    setMessage(`Sent again to ${unconfirmed}. It can take a few minutes. Look in your spam folder too.`)
   }
 
   return (
@@ -186,6 +203,9 @@ function Form() {
 
           {error && <p role="alert" className="auth-error">{error}</p>}
           {message && <p role="status" className="auth-message">{message}</p>}
+          {unconfirmed && !forgotPassword && (
+            <button type="button" className="auth-again" onClick={sendAgain} disabled={resending}>{resending ? 'Sending...' : "Didn't get it? Send it again"}</button>
+          )}
 
           <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? 'Loading...' : forgotPassword ? 'Send Reset Link' : mode === 'login' ? 'Log In' : 'Create Account'}

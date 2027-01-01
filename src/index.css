@@ -1215,3 +1215,7 @@ a.sport-card { text-decoration: none; }
   .coach-actions > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
   .coach-actions > *, .coach-actions .btn { width: 100%; padding: 0 .5rem !important; }
 }
+
+/* ---- LOG IN MESSAGES ---- */
+.auth-card .auth-message, .auth-card .auth-error { font-size: 1rem; line-height: 1.5; }
+.auth-again { min-height: 44px; margin-top: .25rem; padding: 0; background: none; border: 0; color: var(--white); font: 700 1rem var(--font-body); text-decoration: underline; cursor: pointer; }
