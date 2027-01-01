@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import NavIcon, { Count } from './NavIcon'
 import { useNotifications } from '../hooks/useNotifications'
 
 const MESSAGES = {
@@ -17,11 +18,11 @@ function timeAgo(dateStr) {
   const seconds = Math.floor((Date.now() - new Date(dateStr)) / 1000)
   if (seconds < 60) return 'just now'
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return minutes + 'm ago'
+  if (minutes < 60) return minutes + ' min ago'
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return hours + 'h ago'
+  if (hours < 24) return hours + ' hr ago'
   const days = Math.floor(hours / 24)
-  if (days < 7) return days + 'd ago'
+  if (days < 7) return days === 1 ? 'yesterday' : days + ' days ago'
   return new Date(dateStr).toLocaleDateString()
 }
 
@@ -29,6 +30,7 @@ export default function NotificationBell() {
   const navigate = useNavigate()
   const { notifications, unreadCount, markAllRead } = useNotifications()
   const [open, setOpen] = useState(false)
+  const button = useRef(null)
 
   function handleOpen() {
     const next = !open
@@ -45,52 +47,31 @@ export default function NotificationBell() {
     else if (n.type === 'sale' || n.type === 'dispute') navigate('/seller')
   }
 
-  return (
-    <div style={{ position: 'relative' }}>
-      <button
-        onClick={handleOpen}
-        aria-label="Notifications"
-        style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', display: 'flex', position: 'relative' }}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        {unreadCount > 0 && (
-          <span style={{ position: 'absolute', top: '2px', right: '2px', width: '9px', height: '9px', borderRadius: '50%', background: '#b91c1c', border: '2px solid var(--cream)' }} />
-        )}
-      </button>
+  useEffect(() => {
+    if (!open) return
+    const close = e => { if (e.key === 'Escape') { setOpen(false); button.current?.focus() } }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [open])
 
+  return (
+    <div className="nav-menu-spot">
+      <button ref={button} type="button" className="nav-tool nav-bell" aria-expanded={open} onClick={handleOpen}>
+        <NavIcon name="alerts" /><span>Alerts</span><Count n={unreadCount} />
+      </button>
       {open && (
         <>
           <div className="account-menu-backdrop" onClick={() => setOpen(false)} />
-          <div className="account-menu" style={{ width: '300px' }}>
-            <div className="account-menu-name">Notifications</div>
-            {notifications.length === 0 ? (
-              <div style={{ padding: '16px 10px', textAlign: 'center', color: 'var(--muted-on-cream)', fontSize: '.875rem' }}>
-                Nothing yet — check back later.
-              </div>
-            ) : (
-              <div style={{ maxHeight: '360px', overflowY: 'auto' }}>
-                {notifications.map(n => (
-                  <a
-                    key={n.id}
-                    onClick={() => handleClick(n)}
-                    style={{
-                      display: 'block', padding: '10px', lineHeight: 1.4,
-                      background: n.read ? 'transparent' : 'rgba(253,251,84,0.15)'
-                    }}
-                  >
-                    <div style={{ fontSize: '.875rem', color: 'var(--navy)', fontWeight: n.read ? 500 : 700 }}>
-                      {MESSAGES[n.type] ? MESSAGES[n.type](n) : 'New notification'}
-                    </div>
-                    <div style={{ fontSize: '.875rem', color: 'var(--muted-on-cream)', marginTop: '2px' }}>
-                      {timeAgo(n.created_at)}
-                    </div>
-                  </a>
-                ))}
-              </div>
-            )}
+          <div className="account-menu alerts">
+            <h2>Alerts</h2>
+            {notifications.length === 0
+              ? <p>Nothing yet. New followers, sales and answers show up here.</p>
+              : notifications.map(n => (
+                <button key={n.id} type="button" className={n.read ? undefined : 'new'} onClick={() => handleClick(n)}>
+                  <span>{MESSAGES[n.type] ? MESSAGES[n.type](n) : 'New notification'}</span>
+                  <small>{timeAgo(n.created_at)}</small>
+                </button>
+              ))}
           </div>
         </>
       )}

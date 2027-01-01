@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import AccountPanel from './AccountPanel'
+import AccountTabs from './AccountTabs'
+import NavIcon, { Count } from './NavIcon'
 import TextSize from './TextSize'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
@@ -71,6 +73,7 @@ export default function SiteNav({ active }) {
   const showSearch = active !== 'marketplace' && active !== 'home' && pathname !== '/coaches'
 
   return (
+    <>
     <nav className="cpc-nav" aria-label="Main">
       <Link className="cpc-logo" to="/" onClick={() => setMenuOpen(false)}>
         <img src="/cpc-logo-wide.svg" alt="Coaches Pay Coaches home" />
@@ -87,30 +90,25 @@ export default function SiteNav({ active }) {
 
       <ul className="nav-links nav-account">
         {user ? (
-          <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {profile && (isSeller
-              ? <Link className="nav-cta" to="/seller">Sell a Resource</Link>
-              : <Link className="nav-cta" to="/purchases">My Library</Link>)}
-            <NotificationBell />
-            <div style={{ position: 'relative' }}>
-            <button type="button" className="nav-avatar" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)}>
-              <span className="sr-only">Account menu{unreadCount > 0 && `, ${unreadCount} unread`}</span>
-              <Avatar url={profile?.avatar_url} name={profile?.full_name} size={38} radius={10} />
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: accountOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M2 4l4 4 4-4" /></svg>
-              {unreadCount > 0 && (
-                <span style={{ position: 'absolute', top: '-2px', right: '-2px', width: '9px', height: '9px', borderRadius: '50%', background: '#b91c1c', border: '2px solid var(--cream)' }} />
+          <>
+            {profile && <li><Link className="nav-cta" to={isSeller ? '/seller?new=1' : '/seller'}><span aria-hidden="true">+</span> Sell</Link></li>}
+            <li><Link className="nav-tool" to="/messages" aria-current={active === 'messages' ? 'page' : undefined}><NavIcon name="messages" /><span>Messages</span><Count n={unreadCount} /></Link></li>
+            <li><NotificationBell /></li>
+            <li className="nav-menu-spot">
+              <button type="button" className="nav-tool nav-avatar" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)}>
+                <Avatar url={profile?.avatar_url} name={profile?.full_name} size={26} radius={999} />
+                <span>Account <i aria-hidden="true" /></span>
+              </button>
+              {accountOpen && (
+                <>
+                  <div className="account-menu-backdrop" onClick={() => setAccountOpen(false)} />
+                  <div className="account-menu">
+                    <AccountPanel profile={profile} active={active} unread={unreadCount} onClose={() => setAccountOpen(false)} onSignOut={handleSignOut} />
+                  </div>
+                </>
               )}
-            </button>
-            {accountOpen && (
-              <>
-                <div className="account-menu-backdrop" onClick={() => setAccountOpen(false)} />
-                <div className="account-menu">
-                  <AccountPanel profile={profile} unread={unreadCount} onClose={() => setAccountOpen(false)} onSignOut={handleSignOut} />
-                </div>
-              </>
-            )}
-            </div>
-          </li>
+            </li>
+          </>
         ) : (
           <>
             <li><Link to={authPath()}>Log In</Link></li>
@@ -120,6 +118,7 @@ export default function SiteNav({ active }) {
       </ul>
 
       {/* Mobile / narrow window: hamburger with everything grouped */}
+      {user && <div className="phone-bell"><NotificationBell /></div>}
       <button type="button" className="hamburger-btn" onClick={() => setMenuOpen(v => !v)} aria-label="Menu" aria-expanded={menuOpen}>
         <span style={menuOpen ? { transform: 'translateY(7px) rotate(45deg)' } : undefined} />
         <span style={menuOpen ? { opacity: 0 } : undefined} />
@@ -130,7 +129,8 @@ export default function SiteNav({ active }) {
         <>
           <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)} />
           <div className="mobile-menu">
-            {user ? <AccountPanel profile={profile} unread={unreadCount} onClose={() => setMenuOpen(false)} onSignOut={handleSignOut} /> : (
+            {isSeller && <Link className="btn btn-green panel-sell" to="/seller?new=1" onClick={() => setMenuOpen(false)}>+ Sell a Resource</Link>}
+            {user ? <AccountPanel profile={profile} active={active} unread={unreadCount} onClose={() => setMenuOpen(false)} onSignOut={handleSignOut} /> : (
               <div className="panel-main">
                 <Link className="panel-join" to={authPath({ signup: true })} onClick={() => setMenuOpen(false)}>Sign Up Free</Link>
                 <Link to={authPath()} onClick={() => setMenuOpen(false)}>Log In</Link>
@@ -147,5 +147,7 @@ export default function SiteNav({ active }) {
         </>
       )}
     </nav>
+    {user && <AccountTabs profile={profile} active={active} unread={unreadCount} />}
+    </>
   )
 }

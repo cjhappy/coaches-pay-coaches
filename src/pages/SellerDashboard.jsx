@@ -83,7 +83,7 @@ function BioEditor({ profile, setProfile }) {
 export default function SellerDashboard() {
   const { user, profile, setProfile, signOut } = useAuth()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [listings, setListings] = useState([])
   const [sales, setSales] = useState([])
   const [loading, setLoading] = useState(true)
@@ -193,6 +193,15 @@ export default function SellerDashboard() {
     listingsChanged()
   }
 
+  // "Sell" in the top bar opens the form, even when you're already here
+  const asked = searchParams.get('new') === '1'
+  const doneAsking = () => setSearchParams(prev => { prev.delete('new'); return prev }, { replace: true })
+  useEffect(() => {
+    if (!asked) return
+    if (showForm && editListing && !window.confirm('Stop editing this listing? Changes you have not saved will be lost.')) return doneAsking()
+    openForm()
+  }, [asked])
+
   function openForm(listing = null) {
     setEditListing(listing)
     setNotice(null)
@@ -203,6 +212,7 @@ export default function SellerDashboard() {
   // Back to the listings, which is where they came from
   function closeForm({ kept } = {}) {
     setShowForm(false)
+    if (asked) doneAsking()
     setActiveTab('listings')
     setNotice(kept ? 'We saved what you typed. Tap "New Listing" when you want to finish it.' : null)
     setTimeout(() => document.getElementById('store-tabs')?.scrollIntoView(), 0)
@@ -210,6 +220,7 @@ export default function SellerDashboard() {
 
   function handleSaved({ created, update }) {
     setShowForm(false)
+    if (asked) doneAsking()
     setActiveTab('listings')
     setNotice(null)
     if (created) window.scrollTo(0, 0)

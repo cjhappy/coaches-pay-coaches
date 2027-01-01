@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { openFile } from '../lib/download'
 import SiteNav from '../components/SiteNav'
+import LibraryTabs from '../components/LibraryTabs'
 import Cover from '../components/Cover'
 import { DrawnTile } from '../components/BrandMarks'
 
@@ -117,10 +118,11 @@ export default function Purchases() {
 
       <div className="dash-header">
         <h1>My <em>Library</em></h1>
-        <p>Everything you've bought, ready to download again.</p>
+        <p>What you've bought and what you've saved for later.</p>
       </div>
 
       <div className="dash-body">
+        <LibraryTabs on="bought" />
         {justPurchased && (
           <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.9rem' }}>
             {waiting ? 'Payment received. Adding your resource to your library...' : 'Purchase successful! Your resource is ready to download below.'}

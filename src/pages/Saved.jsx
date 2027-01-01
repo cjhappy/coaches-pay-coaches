@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { noteSaved } from '../lib/savedListings'
 import { Helmet } from 'react-helmet-async'
+import LibraryTabs from '../components/LibraryTabs'
 import SiteNav from '../components/SiteNav'
 import ResourceCard from '../components/ResourceCard'
 import ErrorState from '../components/ErrorState'
@@ -50,11 +51,12 @@ export default function Saved() {
       <SiteNav active="saved" />
 
       <div className="dash-header">
-        <h1>Saved <em>resources</em></h1>
-        <p>What you've marked to come back to.</p>
+        <h1>My <em>Library</em></h1>
+        <p>What you've bought and what you've saved for later.</p>
       </div>
 
       <div className="dash-body">
+        <LibraryTabs on="saved" />
         {loading ? (
           <p className="muted">Loading...</p>
         ) : fetchError ? (
