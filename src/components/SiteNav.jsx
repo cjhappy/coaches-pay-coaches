@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
+import AccountPanel from './AccountPanel'
 import TextSize from './TextSize'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
@@ -68,16 +69,6 @@ export default function SiteNav({ active }) {
   // These pages have their own, bigger search box
   const showSearch = active !== 'marketplace' && active !== 'home'
 
-  const accountItems = [
-    { label: 'Dashboard', path: '/dashboard', show: true, key: 'dashboard' },
-    { label: isSeller ? 'My Store' : 'Start Selling', path: '/seller', show: !!profile, key: 'seller' },
-    { label: 'My Library', path: '/purchases', show: true, key: 'purchases' },
-    { label: 'Saved', path: '/saved', show: true, key: 'saved' },
-    { label: 'Messages', path: '/messages', show: true, key: 'messages', badge: unreadCount },
-    { label: 'Account Settings', path: '/settings', show: true, key: 'settings' },
-    { label: 'Admin', path: '/admin', show: !!profile?.is_admin, key: 'admin', admin: true },
-  ].filter(i => i.show)
-
   return (
     <nav className="cpc-nav" aria-label="Main">
       <Link className="cpc-logo" to="/" onClick={() => setMenuOpen(false)}>
@@ -113,15 +104,7 @@ export default function SiteNav({ active }) {
               <>
                 <div className="account-menu-backdrop" onClick={() => setAccountOpen(false)} />
                 <div className="account-menu">
-                  <div className="account-menu-name">{profile?.full_name}</div>
-                  {accountItems.map(item => (
-                    <Link key={item.key} className={item.admin ? 'account-menu-admin' : ''} to={item.path} onClick={() => setAccountOpen(false)}>
-                      {item.label}
-                      {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}<span className="sr-only"> unread</span></span>}
-                    </Link>
-                  ))}
-                  <div className="account-menu-divider" />
-                  <button type="button" onClick={handleSignOut}>Sign Out</button>
+                  <AccountPanel profile={profile} unread={unreadCount} onClose={() => setAccountOpen(false)} onSignOut={handleSignOut} />
                 </div>
               </>
             )}
@@ -146,30 +129,18 @@ export default function SiteNav({ active }) {
         <>
           <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)} />
           <div className="mobile-menu">
-            {showSearch && <NavSearch onSearch={search} />}
-            {PAGES.map(p => (
-              <Link key={p.key} className={active === p.key ? 'active' : ''} to={p.path} onClick={() => setMenuOpen(false)}>{p.label}</Link>
-            ))}
-
-            {user && (
-              <>
-                <div className="mobile-menu-section">Account</div>
-                {accountItems.map(item => (
-                  <Link key={item.key} className={item.admin ? 'mobile-menu-admin' : ''} to={item.path} onClick={() => setMenuOpen(false)}>
-                    {item.label}
-                    {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}<span className="sr-only"> unread</span></span>}
-                  </Link>
-                ))}
-                <div className="mobile-menu-divider" />
-                <button type="button" className="mobile-menu-cta" onClick={handleSignOut}>Sign Out</button>
-              </>
-            )}
-            {!user && (
-              <>
+            {user ? <AccountPanel profile={profile} unread={unreadCount} onClose={() => setMenuOpen(false)} onSignOut={handleSignOut} /> : (
+              <div className="panel-main">
+                <Link className="panel-join" to={authPath({ signup: true })} onClick={() => setMenuOpen(false)}>Sign Up Free</Link>
                 <Link to={authPath()} onClick={() => setMenuOpen(false)}>Log In</Link>
-                <Link className="mobile-menu-cta" to={authPath({ signup: true })} onClick={() => setMenuOpen(false)}>Sign Up</Link>
-              </>
+              </div>
             )}
+            <div className="panel-pages" role="group" aria-label="Look around">
+              {PAGES.map(p => (
+                <Link key={p.key} to={p.path} aria-current={active === p.key ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{p.label}</Link>
+              ))}
+            </div>
+            {showSearch && <NavSearch onSearch={search} />}
             <TextSize />
           </div>
         </>
