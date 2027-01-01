@@ -62,7 +62,7 @@ export default function ReportButton({ contentType, contentId, reportedUserId, c
               <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.875rem', textTransform: 'uppercase', color: 'var(--navy)', marginBottom: '8px' }}>
                 Report {contentType}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '10px' }}>
                 {REASONS.map(r => (
                   <label key={r} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '.875rem', color: 'var(--navy)', cursor: 'pointer' }}>
                     <input type="radio" name="report-reason" checked={reason === r} onChange={() => setReason(r)} />

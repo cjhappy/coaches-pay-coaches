@@ -1416,3 +1416,6 @@ footer > .text-size { margin-top: 1.25rem; }
   .places > *, .settings-grid > *, .settings-grid .cpc-card > * { min-width: 0; }
   .settings-grid { overflow-wrap: anywhere; }
 }
+.mobile-menu > .mobile-menu-cta { background: var(--navy); color: var(--yellow); text-align: center; }
+.mobile-menu > a.active { color: var(--navy); font-weight: 800; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--navy); padding-left: 16px; }
+input[type="radio"], input[type="checkbox"]:not(.switch) { width: 24px; height: 24px; flex: none; accent-color: var(--navy); }
