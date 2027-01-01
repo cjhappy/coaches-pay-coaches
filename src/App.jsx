@@ -62,7 +62,7 @@ function App() {
           <Route path="/auth" element={user ? <AfterLogin /> : <AuthForm />} />
           <Route path="/welcome" element={<ProtectedRoute freshProfile><Welcome /></ProtectedRoute>} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/founding" element={<Founding />} />
+          <Route path="/original" element={<Founding />} />
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />

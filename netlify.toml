@@ -21,7 +21,7 @@
   function = "social-meta"
 
 [[edge_functions]]
-  path = "/founding"
+  path = "/original"
   function = "social-meta"
 
 [[edge_functions]]
@@ -51,7 +51,7 @@
 # Coaches' own addresses, like /coach-chris. Skips the site's own pages.
 [[edge_functions]]
   pattern = "^/[A-Za-z0-9][A-Za-z0-9-]{1,28}[A-Za-z0-9]/?$"
-  excludedPattern = "^/(auth|terms|privacy|refunds|feed|marketplace|requests|checkout-success|find-order|coaches|dashboard|seller|purchases|admin|messages|settings|saved|welcome|founding|about|reset-password)/?$"
+  excludedPattern = "^/(auth|terms|privacy|refunds|feed|marketplace|requests|checkout-success|find-order|coaches|dashboard|seller|purchases|admin|messages|settings|saved|welcome|original|about|reset-password)/?$"
   function = "social-meta"
 
 [[headers]]

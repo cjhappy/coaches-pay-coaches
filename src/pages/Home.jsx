@@ -114,7 +114,7 @@ export default function Home() {
             <h2>Sellers</h2>
             <ul>
               <li><button type="button" onClick={startSelling}>Start Selling</button></li>
-              <li><Link to={'/founding'}>Founding Coaches</Link></li>
+              <li><Link to={'/original'}>Original Coaches</Link></li>
               <li><Link to={'/about#fees'}>What It Costs</Link></li>
               <li><Link to={'/seller'}>My Store</Link></li>
             </ul>

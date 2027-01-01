@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { peek, remember } from './cache'
 
-// The first 50 coaches to post a listing. The database hands out the numbers
+// Original Coaches (called "founding" in the code and database): the first 50 coaches to post a listing. The database hands out the numbers
 // (give_founding_number), so nobody can pick their own.
 export const FOUNDING_SPOTS = 50
 export const isFounding = coach => coach?.founding_number > 0

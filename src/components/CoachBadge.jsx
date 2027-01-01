@@ -10,7 +10,7 @@ export default function CoachBadge({ coach }) {
   return (
     <>
       {title ? <span className="verified team">{title}</span> : coach?.verified && <span className="verified" title={'Verified: ' + VERIFIED_MEANS}>✓ Verified</span>}
-      {isFounding(coach) && <span className="verified founding" title={`One of the first 50 coaches to post here. No. ${coach.founding_number}.`}><span aria-hidden="true">★</span> Founding Coach</span>}
+      {isFounding(coach) && <span className="verified founding" title={`One of the first 50 coaches to post here. No. ${coach.founding_number}.`}><span aria-hidden="true">★</span> Original Coach</span>}
     </>
   )
 }

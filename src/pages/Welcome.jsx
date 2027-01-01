@@ -155,7 +155,7 @@ export default function Welcome() {
                 <p>Use a plan you already have. A PDF works, or take photos of the paper and we'll make the file.</p>
                 <ul>
                   <li>It's five short steps, and you can stop and come back.</li>
-                  {left > 0 && <li>You'd be one of the first 50 coaches to post, so you get the <strong>Founding Coach</strong> badge.</li>}
+                  {left > 0 && <li>You'd be one of the first 50 coaches to post, so you get the <strong>Original Coach</strong> badge.</li>}
                   <li>Make it free, or set a price.</li>
                   <li>If you set a price, we'll help you connect your bank after. That's how you get paid.</li>
                 </ul>

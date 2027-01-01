@@ -14,7 +14,7 @@ export default function SiteFooter() {
       <span className="site-footer-links">
         <a href="/onboarding-guide.pdf" target="_blank" rel="noopener">Getting Started Guide</a>
         <Link to={'/about'}>About</Link>
-        <Link to={'/founding'}>Founding Coaches</Link>
+        <Link to={'/original'}>Original Coaches</Link>
         <Link to={'/requests'}>Requests</Link>
         <Link to={'/find-order'}>Lost Your Download?</Link>
         <Link to={'/terms'}>Terms</Link>

@@ -27,7 +27,7 @@ export default function About() {
           <p>It's run by <Link className="text-link" to="/coach-giordano">Chris Giordano</Link>, the owner, and <Link className="text-link" to="/cjhappy">CJ Happy</Link>, the chief operating officer.</p>
           <div className="post-buttons">
             <Link className="btn btn-green" to="/marketplace">Find a Plan</Link>
-            <Link className="btn btn-ghost-dark" to="/founding">Become a Founding Coach</Link>
+            <Link className="btn btn-ghost-dark" to="/original">Become an Original Coach</Link>
           </div>
         </section>
 

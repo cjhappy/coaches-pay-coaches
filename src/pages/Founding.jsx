@@ -23,12 +23,12 @@ export default function Founding() {
       <Seo page={foundingSeo()} />
       <SiteNav active="founding" />
       <header className="page-top founding-top">
-        <h1>Founding <span className="mark-swipe">coaches</span></h1>
-        <p>{full ? 'The first 50 coaches to post on Coaches Pay Coaches. All 50 spots are taken.' : 'Be one of the first 50 coaches to post on Coaches Pay Coaches, and you\'re a Founding Coach for good.'}</p>
+        <h1>Original <span className="mark-swipe">coaches</span></h1>
+        <p>{full ? 'The first 50 coaches to post on Coaches Pay Coaches. All 50 spots are taken.' : 'Be one of the first 50 coaches to post on Coaches Pay Coaches, and you\'re an Original Coach for good.'}</p>
         {left > 0 && <p className="spots-left"><strong>{left}</strong> of {FOUNDING_SPOTS} spots left</p>}
         {mine ? (
           <div className="founding-mine">
-            <p><strong>You're in, Coach.</strong> You're Founding Coach No. {mine.founding_number}.</p>
+            <p><strong>You're in, Coach.</strong> You're Original Coach No. {mine.founding_number}.</p>
             <ShareButton className="btn btn-green" label="Share My Page" url={SITE + coachPath(mine)} title={mine.full_name} />
           </div>
         ) : !full && <div className="founding-go"><Link className="btn btn-green" to={join}>{user ? 'Post Something' : 'Join and Post'}</Link></div>}
@@ -40,7 +40,7 @@ export default function Founding() {
             <section>
               <h2 className="coach-heading">What you <em className="mark-swipe">get</em></h2>
               <ul className="founding-gets">
-                <li><strong>The badge, for good</strong> "Founding Coach" shows on your page and on everything you post.</li>
+                <li><strong>The badge, for good</strong> "Original Coach" shows on your page and on everything you post.</li>
                 <li><strong>A spot on this page</strong> Your photo, your number and a link to your page.</li>
                 <li><strong>A say in what we build</strong> Tell CJ and Chris what would help you, and we'll listen.</li>
               </ul>
