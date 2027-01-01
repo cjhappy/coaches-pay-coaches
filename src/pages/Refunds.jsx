@@ -11,7 +11,6 @@ export default function RefundPolicy() {
       <SiteNav active="refunds" />
 
       <div className="dash-header">
-        <div className="section-label">Legal</div>
         <h1>Refund <em>Policy</em></h1>
         <p>Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
       </div>

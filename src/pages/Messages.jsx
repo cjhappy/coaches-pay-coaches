@@ -1,27 +1,30 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useEmailPreferences } from '../hooks/useEmailPreferences'
 import { recheckUnread } from '../hooks/useUnreadMessages'
 import { supabase } from '../lib/supabase'
 import SiteNav from '../components/SiteNav'
 import ReportButton from '../components/ReportButton'
+import PageTop from '../components/PageTop'
+import Avatar from '../components/Avatar'
+import { DrawnTile } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 
 function MessageEmailSwitch() {
   const { preferences, setPreference } = useEmailPreferences()
   if (!preferences) return null
   return (
-    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '10px', color: 'var(--off)', fontSize: '.875rem', cursor: 'pointer' }}>
+    <label className="msg-email">
       Email me new messages
-      <input type="checkbox" role="switch" className="switch on-navy" checked={preferences.message_emails} onChange={e => setPreference('message_emails', e.target.checked)} />
+      <input type="checkbox" role="switch" className="switch" checked={preferences.message_emails} onChange={e => setPreference('message_emails', e.target.checked)} />
     </label>
   )
 }
 
 export default function Messages() {
-  const { user, profile, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const [conversations, setConversations] = useState([])
   const [activeConvo, setActiveConvo] = useState(null)
@@ -31,7 +34,7 @@ export default function Messages() {
   const [sending, setSending] = useState(false)
   const [showChat, setShowChat] = useState(false)
   const [fetchError, setFetchError] = useState(false)
-  const messagesEndRef = useRef(null)
+  const scrollRef = useRef(null)
   const isMobile = window.innerWidth <= 768
 
   useEffect(() => { fetchConversations() }, [])
@@ -62,8 +65,10 @@ export default function Messages() {
   }, [activeConvo])
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    // Only the chat moves, never the page around it
+    const box = scrollRef.current
+    if (box) box.scrollTop = box.scrollHeight
+  }, [messages, showChat])
 
   async function fetchConversations() {
     setFetchError(false)
@@ -151,17 +156,8 @@ export default function Messages() {
     setSending(false)
   }
 
-  async function handleSignOut() {
-    await signOut()
-    navigate('/auth')
-  }
-
   function getOtherPerson(convo) {
     return user.id === convo.buyer_id ? convo.seller : convo.buyer
-  }
-
-  function getInitials(name) {
-    return name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'
   }
 
   function selectConvo(convo) {
@@ -169,153 +165,84 @@ export default function Messages() {
     setShowChat(true)
   }
 
-  if (loading) return <div className="page-body" style={{ padding: '4rem 5%', color: 'var(--muted)' }}>Loading...</div>
+  const top = <><Helmet><title>Messages | Coaches Pay Coaches</title></Helmet><SiteNav active="messages" /></>
 
+  if (loading || fetchError || !conversations.length) return (
+    <div className="page-body cream-page">
+      {top}
+      <PageTop title={<>My <em className="mark-swipe">messages</em></>} text="Ask a coach a question, or answer one." />
+      <div className="dash-body">
+        {loading ? <p className="muted">Loading...</p>
+          : fetchError ? <ErrorState message="We couldn't load your messages right now." onRetry={() => { setLoading(true); fetchConversations() }} />
+          : (
+            <div className="cpc-card msg-none">
+              <DrawnTile mark="play" />
+              <h2>No messages yet</h2>
+              <p>Want to know if a plan fits your team? Open a coach's page and tap Message Coach.</p>
+              <Link className="btn btn-green" to="/coaches">Find a Coach</Link>
+            </div>
+          )}
+      </div>
+    </div>
+  )
+
+  const other = activeConvo && getOtherPerson(activeConvo)
+  const Name = isMobile ? 'h1' : 'h2' // on a phone the chat is the whole page
   return (
-    <div className="page-body">
-      <SiteNav active="messages" />
-
-      <div style={{ height: 'calc(100vh - 72px - var(--bar))', overflow: 'hidden', display: 'flex' }}>
-
-        {/* Sidebar — hide on mobile when chat is open */}
-        <div style={{
-          width: isMobile ? '100%' : '320px',
-          display: isMobile && showChat ? 'none' : 'flex',
-          flexDirection: 'column',
-          borderRight: '1px solid var(--border)',
-          background: 'var(--navy-mid)',
-          overflowY: 'auto',
-          flexShrink: 0
-        }}>
-          <div style={{ padding: '1.25rem', borderBottom: '1px solid var(--border)' }}>
-            <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase' }}>Messages</h1>
+    <div className="page-body cream-page">
+      {top}
+      <div className={'msgs' + (showChat ? ' chatting' : '')}>
+        <div className="msg-list">
+          <div className="msg-list-top">
+            <h1>My messages</h1>
             <MessageEmailSwitch />
           </div>
-
-          {fetchError ? (
-            <div style={{ padding: '1.5rem' }}>
-              <ErrorState message="We couldn't load your messages right now." onRetry={fetchConversations} dark />
-            </div>
-          ) : conversations.length === 0 ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--muted)', fontSize: '.9rem' }}>
-              No conversations yet. Message a coach from their profile or a listing page.
-            </div>
-          ) : (
-            conversations.map(convo => {
-              const other = getOtherPerson(convo)
-              const isActive = activeConvo?.id === convo.id
-              return (
-                <div
-                  key={convo.id}
-                  onClick={() => selectConvo(convo)}
-                  style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', cursor: 'pointer', background: isActive ? 'var(--navy-light)' : 'transparent', transition: 'background .15s' }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)', flexShrink: 0 }}>
-                      {getInitials(other?.full_name)}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.95rem', textTransform: 'uppercase', marginBottom: '2px' }}>{other?.full_name}</div>
-                      {convo.listings?.title && (
-                        <div style={{ color: 'var(--muted)', fontSize: '.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          re: {convo.listings.title}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )
-            })
-          )}
+          {conversations.map(convo => {
+            const person = getOtherPerson(convo)
+            return (
+              <button key={convo.id} type="button" aria-current={activeConvo?.id === convo.id ? 'true' : undefined} onClick={() => selectConvo(convo)}>
+                <Avatar url={person?.avatar_url} name={person?.full_name} size={46} radius={999} />
+                <span><strong>{person?.full_name || 'A coach'}</strong>{convo.listings?.title && <small>About {convo.listings.title}</small>}</span>
+              </button>
+            )
+          })}
         </div>
 
-        {/* Chat — full screen on mobile */}
-        {activeConvo && (isMobile ? showChat : true) ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', background: 'var(--navy-mid)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              {isMobile && (
-                <button
-                  onClick={() => setShowChat(false)}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--green)', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', paddingRight: '8px' }}
-                >
-                  ← Back
-                </button>
-              )}
-              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)' }}>
-                {getInitials(getOtherPerson(activeConvo)?.full_name)}
-              </div>
+        {activeConvo ? (
+          <section className="msg-chat" aria-label={`Messages with ${other?.full_name || 'a coach'}`}>
+            <div className="msg-chat-top">
+              <button type="button" className="msg-back" onClick={() => setShowChat(false)}><span aria-hidden="true">‹ </span>All</button>
+              <Avatar url={other?.avatar_url} name={other?.full_name} size={42} radius={999} />
               <div>
-                <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase' }}>{getOtherPerson(activeConvo)?.full_name}</div>
-                {activeConvo.listings?.title && (
-                  <div style={{ color: 'var(--muted)', fontSize: '.875rem' }}>re: {activeConvo.listings.title}</div>
-                )}
+                <Name>{other?.full_name || 'A coach'}</Name>
+                {activeConvo.listings?.title && <Link to={'/listing/' + activeConvo.listings.id}>{activeConvo.listings.title}</Link>}
               </div>
-              <button
-                className="btn btn-ghost"
-                style={{ marginLeft: 'auto', padding: '6px 14px', fontSize: '.875rem' }}
-                onClick={() => navigate('/coach/' + getOtherPerson(activeConvo)?.id)}
-              >
-                View Profile
-              </button>
+              {other?.id && <Link className="btn btn-ghost-dark" to={'/coach/' + other.id}>See Page</Link>}
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {messages.length === 0 ? (
-                <div style={{ textAlign: 'center', color: 'var(--muted)', fontSize: '.9rem', marginTop: '2rem' }}>
-                  No messages yet. Start the conversation!
-                </div>
-              ) : (
-                messages.map(msg => {
-                  const isMe = msg.sender_id === user.id
-                  return (
-                    <div key={msg.id} style={{ display: 'flex', justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
-                      <div style={{
-                        maxWidth: '75%', padding: '.75rem 1rem',
-                        borderRadius: isMe ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                        background: isMe ? 'var(--green)' : 'var(--navy-card)',
-                        color: isMe ? 'var(--navy)' : 'var(--off)',
-                        fontSize: '.9rem', lineHeight: 1.5,
-                        border: isMe ? 'none' : '1px solid var(--border)'
-                      }}>
-                        {msg.content}
-                        <div style={{ fontSize: '.875rem', opacity: 0.6, marginTop: '4px', textAlign: 'right', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
-                          {!isMe && (
-                            <ReportButton
-                              contentType="message"
-                              contentId={msg.id}
-                              reportedUserId={msg.sender_id}
-                              contentSnapshot={msg.content}
-                              dark
-                            />
-                          )}
-                          {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                      </div>
+            <div ref={scrollRef} className="msg-scroll" role="log" tabIndex={0} aria-label="Messages">
+              {messages.length === 0 && <p className="muted" style={{ textAlign: 'center', marginTop: '2rem' }}>No messages yet. Say hello.</p>}
+              {messages.map(msg => {
+                const mine = msg.sender_id === user.id
+                return (
+                  <div key={msg.id} className={'msg' + (mine ? ' mine' : '')}>
+                    <span className="sr-only">{mine ? 'You' : other?.full_name}: </span>
+                    {msg.content}
+                    <div>
+                      {!mine && <ReportButton contentType="message" contentId={msg.id} reportedUserId={msg.sender_id} contentSnapshot={msg.content} />}
+                      {new Date(msg.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                     </div>
-                  )
-                })
-              )}
-              <div ref={messagesEndRef} />
+                  </div>
+                )
+              })}
             </div>
 
-            <form onSubmit={sendMessage} style={{ padding: '1rem', borderTop: '1px solid var(--border)', background: 'var(--navy-mid)', display: 'flex', gap: '10px' }}>
-              <input
-                className="form-input"
-                value={newMessage}
-                onChange={e => setNewMessage(e.target.value)}
-                placeholder="Type a message..."
-                style={{ flex: 1 }}
-              />
-              <button type="submit" className="btn btn-green" disabled={sending || !newMessage.trim()} style={{ padding: '0 20px', flexShrink: 0 }}>
-                Send
-              </button>
+            <form className="msg-write" onSubmit={sendMessage}>
+              <input className="form-input" aria-label="Your message" value={newMessage} onChange={e => setNewMessage(e.target.value)} placeholder="Type a message" />
+              <button type="submit" className="btn btn-green" disabled={sending || !newMessage.trim()}>Send</button>
             </form>
-          </div>
-        ) : !isMobile ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '1rem' }}>
-            Select a conversation to start messaging.
-          </div>
-        ) : null}
+          </section>
+        ) : <p className="msg-pick muted">Pick a conversation to read it.</p>}
       </div>
     </div>
   )

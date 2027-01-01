@@ -190,7 +190,7 @@ export default function Feed() {
     <div className="page-body cream-page">
       <Seo page={feedSeo()} />
       <SiteNav active="feed" />
-      <PageTop title={<>What's <em className="mark-swipe">new</em></>} text="New resources, questions and tips from coaches." />
+      <PageTop title={<>Coaches' <em className="mark-swipe">feed</em></>} text="What's new: resources, questions and tips from coaches." />
 
       <div className="feed-body">
         <div className="browse-filters">

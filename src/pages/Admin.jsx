@@ -265,7 +265,6 @@ export default function Admin() {
       <SiteNav active="admin" />
 
       <div className="dash-header">
-        <div className="section-label">Admin</div>
         <h1>Admin <em>Dashboard</em></h1>
         <p>Manage users, listings, and platform revenue.</p>
         {lastUpdated && (

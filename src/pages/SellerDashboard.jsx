@@ -12,11 +12,11 @@ import SellerCompleteness from '../components/SellerCompleteness'
 import StorefrontEditor from '../components/StorefrontEditor'
 import RevenueChart from '../components/RevenueChart'
 import SiteNav from '../components/SiteNav'
-import { ListingPlaceholder } from '../components/BrandMarks'
 import EmptyState from '../components/EmptyState'
 import ShareGraphic from '../components/ShareGraphic'
 import SellerOffers from '../components/SellerOffers'
 import OpenRequests from '../components/OpenRequests'
+import Cover from '../components/Cover'
 import HandleEditor from '../components/HandleEditor'
 
 function BioEditor({ profile, setProfile }) {
@@ -96,7 +96,7 @@ export default function SellerDashboard() {
   const [disconnectLoading, setDisconnectLoading] = useState(false)
   const [stripeStatus, setStripeStatus] = useState(null)
   const [checkingStripe, setCheckingStripe] = useState(false)
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') === 'page' ? 'page' : 'listings')
+  const [activeTab, setActiveTab] = useState(['page', 'sales'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'listings')
 
   useEffect(() => {
     fetchListings()
@@ -287,7 +287,7 @@ export default function SellerDashboard() {
       <SiteNav active="seller" />
 
       <div className="dash-header">
-        <h1>Your <em>Store</em></h1>
+        <h1>My <em>Store</em></h1>
         <p>{canSell ? 'Your store is open.' : 'Post your resources and get paid when coaches buy them.'} <Link to={coachPath(profile)}>See your public page</Link></p>
       </div>
 
@@ -407,10 +407,8 @@ export default function SellerDashboard() {
               <div className="dash-grid">
                 {listings.map(listing => (
                   <div key={listing.id} className="cpc-card" style={{ padding: '1.25rem' }}>
-                    {listing.thumbnail_url && (
-                      <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
-                    )}
-                    <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>{listing.title}</div>
+                    <div className="store-cover"><Cover listing={listing} /></div>
+                    <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', marginBottom: '4px', color: 'var(--navy)' }}>{listing.title}</div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
                       <span className="tag">{listing.sport}</span>
                       <span className="tag">{listing.category}</span>
@@ -418,8 +416,8 @@ export default function SellerDashboard() {
                     {listing.price > 0 && !canSell && (
                       <p style={{ color: '#8a5a09', fontSize: '.875rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect your bank</p>
                     )}
-                    <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
-                      {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
+                    <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
+                      {listing.price === 0 ? 'Free' : '$' + Number(listing.price).toFixed(2)}
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '.875rem', justifyContent: 'center' }} onClick={() => openForm(listing)}>Edit</button>
@@ -462,14 +460,10 @@ export default function SellerDashboard() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {sales.map(sale => (
-                  <div key={sale.id} className="cpc-card" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-                    {sale.listings?.thumbnail_url ? (
-                      <img src={sale.listings.thumbnail_url} alt={sale.listings.title} style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} loading="lazy" decoding="async" />
-                    ) : (
-                      <ListingPlaceholder height={70} style={{ width: '70px' }} />
-                    )}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>{sale.listings?.title}</div>
+                  <div key={sale.id} className="cpc-card order-row">
+                    <div className="row-cover"><Cover listing={sale.listings || {}} /></div>
+                    <div className="order-what">
+                      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.15rem', lineHeight: 1.25, marginBottom: '6px', color: 'var(--navy)' }}>{sale.listings?.title}</div>
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
                         <span className="tag">{sale.listings?.sport}</span>
                         <span className="tag">{sale.listings?.category}</span>
@@ -480,7 +474,7 @@ export default function SellerDashboard() {
                       </div>
                       <div className="muted" style={{ fontSize: '.875rem' }}>{new Date(sale.created_at).toLocaleDateString()}</div>
                     </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div className="order-end money">
                       <div style={{ color: '#1a7a3e', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.2rem' }}>+${Number(sale.amount_seller).toFixed(2)}</div>
                       <div className="muted" style={{ fontSize: '.875rem' }}>of ${Number(sale.amount_total).toFixed(2)} total</div>
                     </div>

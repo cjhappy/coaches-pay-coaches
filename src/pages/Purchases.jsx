@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { openFile } from '../lib/download'
 import SiteNav from '../components/SiteNav'
-import { ListingPlaceholder, DrawnTile } from '../components/BrandMarks'
+import Cover from '../components/Cover'
+import { DrawnTile } from '../components/BrandMarks'
 
 export default function Purchases() {
   const { profile, signOut } = useAuth()
@@ -115,9 +116,8 @@ export default function Purchases() {
       <SiteNav active="purchases" />
 
       <div className="dash-header">
-        <div className="section-label">My Library</div>
-        <h1>Your <em>Purchases</em></h1>
-        <p>All your purchased coaching materials in one place.</p>
+        <h1>My <em>Library</em></h1>
+        <p>Everything you've bought, ready to download again.</p>
       </div>
 
       <div className="dash-body">
@@ -134,23 +134,19 @@ export default function Purchases() {
         ) : purchases.length === 0 && error ? null : purchases.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
             <DrawnTile mark="play" />
-            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't purchased anything yet.</p>
-            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace</button>
+            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't bought anything yet.</p>
+            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse Resources</button>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {purchases.map(purchase => (
-              <div key={purchase.id} className="cpc-card" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+              <div key={purchase.id} className="cpc-card order-row">
 
-                {getThumbnail(purchase) ? (
-                  <img src={getThumbnail(purchase)} alt={getTitle(purchase)} style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} loading="lazy" decoding="async" />
-                ) : (
-                  <ListingPlaceholder height={80} style={{ width: '80px' }} />
-                )}
+                <div className="row-cover"><Cover listing={{ title: getTitle(purchase), sport: getSport(purchase), thumbnail_url: getThumbnail(purchase) }} /></div>
 
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                    <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', color: 'var(--navy)' }}>
+                <div className="order-what">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', marginBottom: '6px' }}>
+                    <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.15rem', lineHeight: 1.25, color: 'var(--navy)' }}>
                       {getTitle(purchase)}
                     </div>
                     {purchase.license === 'team' && <span className="tag">Team license</span>}
@@ -173,17 +169,16 @@ export default function Purchases() {
                   )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>
-                  <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem' }}>
-                    {Number(purchase.amount_total) === 0 ? (purchase.bundle_id ? 'INCLUDED' : 'FREE') : `$${Number(purchase.amount_total).toFixed(2)}`}
+                <div className="order-end">
+                  <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem' }}>
+                    {Number(purchase.amount_total) === 0 ? (purchase.bundle_id ? 'Included' : 'Free') : `$${Number(purchase.amount_total).toFixed(2)}`}
                   </div>
                   <button
                     className="btn btn-green"
-                    style={{ padding: '8px 18px', fontSize: '.875rem' }}
                     onClick={() => handleDownload(purchase)}
                     disabled={downloadingId === purchase.id || !getFileUrl(purchase)}
                   >
-                    {downloadingId === purchase.id ? 'Generating...' : 'Download'}
+                    {downloadingId === purchase.id ? 'Opening...' : 'Download'}
                   </button>
                 </div>
 

@@ -115,7 +115,7 @@ export default function AccountSettings() {
 
       <div className="dash-body settings-grid">
         <div>
-          <section className="cpc-card"><AvatarUploader /></section>
+          <section className="cpc-card" style={{ marginBottom: '1.5rem' }}><AvatarUploader /></section>
           <HandleEditor />
           <section className="cpc-card">
             <h2>Login</h2>

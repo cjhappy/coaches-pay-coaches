@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { COACHES_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
+import Cover from '../components/Cover'
 import Avatar from '../components/Avatar'
 import { whileOpen } from '../lib/polling'
 import { useListings, sellerStats } from '../lib/listings'
@@ -20,7 +21,7 @@ const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball
 
 function CoachCard({ coach, all }) {
   const count = coach.listings.length
-  const covers = (all || []).filter(l => l.seller_id === coach.id && l.thumbnail_url).slice(0, 3)
+  const covers = (all || []).filter(l => l.seller_id === coach.id).slice(0, 3)
   return (
     <article className="cpc-card coach-card">
       <div className="coach-card-top">
@@ -32,7 +33,7 @@ function CoachCard({ coach, all }) {
         </div>
       </div>
       {(coach.tagline || coach.bio) && <p className="coach-card-bio">{coach.tagline || coach.bio}</p>}
-      {covers.length > 0 && <div className="coach-card-covers" aria-hidden="true">{covers.map(l => <img key={l.id} src={l.thumbnail_url} alt="" loading="lazy" decoding="async" />)}</div>}
+      {covers.length > 0 && <div className="coach-card-covers" aria-hidden="true">{covers.map(l => <Cover key={l.id} listing={l} />)}</div>}
       <span className="coach-card-more">See {count === 1 ? 'their resource' : `all ${count} resources`}</span>
     </article>
   )

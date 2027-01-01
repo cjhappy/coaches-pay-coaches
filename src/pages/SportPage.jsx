@@ -42,7 +42,7 @@ export default function SportPage() {
           <Link to="/marketplace">All resources</Link>
           {known && category && <><span aria-hidden="true">/</span><Link to={sportPath(sport)}>{name}</Link></>}
         </nav>
-        <h1>{heading}</h1>
+        <h1>{heading.split(' ').slice(0, -1).join(' ')} <em>{heading.split(' ').at(-1)}</em></h1>
         {!empty && <p>{intro}</p>}
       </div>
 

@@ -259,7 +259,7 @@ export default function Requests() {
       <Seo page={requestsSeo(id ? requests?.[0] : null)} />
       <SiteNav active="requests" />
 
-      <PageTop title={id ? <>A coach <em className="mark-swipe">needs help</em></> : <>Ask <em className="mark-swipe">coaches</em></>} text={id ? 'Know something that fits? Reply below.' : 'Say what you need for your team. Any coach can answer, and it\'s free.'}>
+      <PageTop title={id ? <>A coach <em className="mark-swipe">needs help</em></> : <>Coach <em className="mark-swipe">requests</em></>} text={id ? 'Know something that fits? Reply below.' : 'Say what you need for your team. Any coach can answer, and it\'s free.'}>
         {!id && !(wantsForm && user) && <button type="button" className="btn btn-green" onClick={() => startForm()}>Ask for Something</button>}
       </PageTop>
 

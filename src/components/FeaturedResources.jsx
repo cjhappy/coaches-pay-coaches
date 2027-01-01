@@ -5,7 +5,7 @@ import { useBestSellers, featuredOrder } from '../lib/ranking'
 import { getSport, saveSport } from '../lib/visitor'
 import ResourceCard from './ResourceCard'
 
-const COUNT = 6
+const COUNT = 8
 
 // The visitor's sport first, then best sellers, then a mix of coaches
 export default function FeaturedResources({ sports }) {

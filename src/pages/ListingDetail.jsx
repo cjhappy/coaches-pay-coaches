@@ -17,6 +17,7 @@ import { listingSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import ReportButton from '../components/ReportButton'
 import SellerCard from '../components/SellerCard'
+import Avatar from '../components/Avatar'
 import Cover from '../components/Cover'
 import ResourceCard from '../components/ResourceCard'
 import ShareButton from '../components/ShareButton'
@@ -149,14 +150,13 @@ export default function ListingDetail() {
 
       <SiteNav active="marketplace" />
 
-      <div style={{ padding: '2.5rem 5%', maxWidth: '900px', margin: '0 auto' }}>
-        <button className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem', marginBottom: '2rem' }} onClick={() => navigate('/marketplace')}>
-          Back
-        </button>
+      <div className="listing-page">
+        <Link className="listing-back" to="/marketplace"><span aria-hidden="true">‹ </span>All resources</Link>
 
-        <div className="listing-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem', alignItems: 'start' }}>
+        <div className="listing-detail-grid">
           <div className="listing-about">
             <Cover listing={listing} big />
+            <LookInside listing={listing} />
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <ListingBadges listing={listing} />
@@ -165,7 +165,7 @@ export default function ListingDetail() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
-              <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: 'clamp(28px, 4vw, 42px)', textTransform: 'uppercase', lineHeight: 1, color: 'var(--navy)', margin: 0 }}>
+              <h1 className="listing-title">
                 {listing.title}
               </h1>
               {!isOwnListing && (
@@ -193,7 +193,6 @@ export default function ListingDetail() {
             )}
 
             <SellerCard listing={listing} />
-            <LookInside listing={listing} />
             <Highlights listing={listing} />
 
             <h2 className="section-label">About this resource</h2>
@@ -229,9 +228,7 @@ export default function ListingDetail() {
                     <div key={review.id} className="cpc-card" style={{ padding: '1.25rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)' }}>
-                            {review.profiles?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'}
-                          </div>
+                          <Avatar url={review.profiles?.avatar_url} name={review.profiles?.full_name} size={34} radius={999} />
                           <span style={{ color: 'var(--navy)', fontSize: '.9rem', fontWeight: 700 }}>{review.profiles?.full_name}</span>
                         </div>
                         <span className="muted" style={{ fontSize: '.875rem' }}>{new Date(review.created_at).toLocaleDateString()}</span>
@@ -249,10 +246,10 @@ export default function ListingDetail() {
 
           <div className="listing-side" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div ref={buyBox} className="cpc-card listing-buy-box" style={{ padding: '1.75rem' }}>
-              <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.2rem', marginBottom: '0.25rem' }}>
+              <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.6rem', lineHeight: 1.1, marginBottom: '0.25rem' }}>
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
               </div>
-              <p className="muted" style={{ fontSize: '.875rem', marginBottom: '1.5rem' }}>
+              <p className="muted" style={{ fontSize: '.95rem', marginBottom: '1.1rem' }}>
                 {[fileKind(listing.file_name), listing.highlights?.pages > 0 && `${listing.highlights.pages} ${listing.highlights.pages === 1 ? 'page' : 'pages'}`, listing.price === 0 ? 'free to download' : 'pay once, keep it'].filter(Boolean).join(', ')}
               </p>
 
@@ -312,9 +309,6 @@ export default function ListingDetail() {
                 />
               )}
 
-              <p className="muted" style={{ fontSize: '.875rem', textAlign: 'center', marginTop: '1rem' }}>
-                {listing.price === 0 ? 'No charges.' : ''}
-              </p>
             </div>
 
             <div className="listing-share">

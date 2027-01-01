@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
 import AccountPanel from './AccountPanel'
@@ -34,6 +34,7 @@ export function NavSearch({ onSearch }) {
 export default function SiteNav({ active }) {
   const navigate = useNavigate()
   const { user, profile, signOut } = useAuth()
+  const { pathname } = useLocation()
   const unreadCount = useUnreadMessages()
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -67,7 +68,7 @@ export default function SiteNav({ active }) {
   const search = term => go('/marketplace?search=' + encodeURIComponent(term))
   const isSeller = profile?.role === 'seller' || profile?.role === 'both'
   // These pages have their own, bigger search box
-  const showSearch = active !== 'marketplace' && active !== 'home'
+  const showSearch = active !== 'marketplace' && active !== 'home' && pathname !== '/coaches'
 
   return (
     <nav className="cpc-nav" aria-label="Main">

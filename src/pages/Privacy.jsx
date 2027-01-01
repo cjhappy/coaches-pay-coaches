@@ -10,11 +10,12 @@ export default function Privacy() {
       <Helmet><title>Privacy Policy | Coaches Pay Coaches</title></Helmet>
       <SiteNav />
 
-      <div style={{ maxWidth: '760px', margin: '0 auto', padding: '3rem 5%' }}>
-        <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: 'clamp(32px, 5vw, 52px)', textTransform: 'uppercase', marginBottom: '8px' }}>
-          Privacy <em style={{ color: 'var(--navy)', background: 'var(--yellow)', fontStyle: 'normal', padding: '0 10px' }}>Policy</em>
-        </h1>
-        <p className="muted" style={{ fontSize: '.9rem', marginBottom: '3rem' }}>Last updated: December 2026</p>
+      <div className="dash-header">
+        <h1>Privacy <em>Policy</em></h1>
+        <p>Last updated: December 2026</p>
+      </div>
+
+      <div style={{ maxWidth: '760px', margin: '0 auto', padding: '2.5rem 5% 3rem' }}>
 
         {[
           {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useListings } from '../lib/listings'
+import Cover from './Cover'
 import { getRecent } from '../lib/visitor'
 
 export default function RecentlyViewed({ style }) {
@@ -15,7 +16,7 @@ export default function RecentlyViewed({ style }) {
       <div className="recent-grid">
         {listings.map(l => (
           <Link key={l.id} to={`/listing/${l.id}`} className="recent-item">
-            <img src={l.thumbnail_url || '/cpc-icon-play.svg'} alt="" className={l.thumbnail_url ? '' : 'placeholder'} loading="lazy" />
+            <div className="row-cover"><Cover listing={l} /></div>
             <span>
               <strong>{l.title}</strong>
               <span>{l.price === 0 ? 'Free' : '$' + Number(l.price).toFixed(2)}</span>

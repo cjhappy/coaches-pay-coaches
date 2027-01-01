@@ -26,6 +26,7 @@ export default function BuyPanel({ listing, bundle, initialError }) {
   const [consent, setConsent] = useState(false)
   const [buying, setBuying] = useState(false)
   const [error, setError] = useState(initialError || null)
+  const [copiesOpen, setCopiesOpen] = useState(false)
   const [codeOpen, setCodeOpen] = useState(false)
   const [codeText, setCodeText] = useState('')
   const [code, setCode] = useState(null) // { code, percentOff }
@@ -100,7 +101,25 @@ export default function BuyPanel({ listing, bundle, initialError }) {
         </fieldset>
       )}
 
-      {!isTeam && (
+      <label className="consent">
+        <input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); setError(null) }} />
+        <span className="muted">I understand that all sales are final and agree to the <a className="text-link" href="/refunds" target="_blank" rel="noopener noreferrer">no-refund policy</a>.</span>
+      </label>
+
+      <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={buy} disabled={buying}>
+        {buying ? 'Opening checkout...' : `${copies > 1 ? `Buy ${copies} copies` : 'Buy Now'} · ${money(each * copies)}`}
+      </button>
+      {code && <p className="muted" style={{ textAlign: 'center', fontSize: '.875rem' }}>You save {money((fullPrice - each) * copies)}</p>}
+      {error && <p role="alert" className="auth-error">{error}</p>}
+
+      {((listing && !code && !codeOpen) || (!isTeam && !copiesOpen)) && (
+        <div className="buy-extras">
+          {!isTeam && !copiesOpen && <button type="button" className="link-button" onClick={() => setCopiesOpen(true)}>Buy more copies</button>}
+          {listing && !code && !codeOpen && <button type="button" className="link-button" onClick={() => setCodeOpen(true)}>Have a discount code?</button>}
+        </div>
+      )}
+
+      {!isTeam && copiesOpen && (
         <div className="copies-row">
           <span>Copies</span>
           <div className="stepper">
@@ -122,20 +141,7 @@ export default function BuyPanel({ listing, bundle, initialError }) {
           </div>
           {codeError && <p role="alert" className="auth-error">{codeError}</p>}
         </form>
-      ) : (
-        <button type="button" className="link-button" style={{ justifySelf: 'start' }} onClick={() => setCodeOpen(true)}>Have a discount code?</button>
-      ))}
-
-      <label className="consent">
-        <input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); setError(null) }} />
-        <span className="muted">I understand that all sales are final and agree to the <a className="text-link" href="/refunds" target="_blank" rel="noopener noreferrer">no-refund policy</a>.</span>
-      </label>
-
-      <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={buy} disabled={buying}>
-        {buying ? 'Opening checkout...' : `${copies > 1 ? `Buy ${copies} copies` : 'Buy Now'} · ${money(each * copies)}`}
-      </button>
-      {code && <p className="muted" style={{ textAlign: 'center', fontSize: '.875rem' }}>You save {money((fullPrice - each) * copies)}</p>}
-      {error && <p role="alert" className="auth-error">{error}</p>}
+      ) : null)}
 
       {!user && (
         <p className="muted" style={{ fontSize: '.875rem', textAlign: 'center', lineHeight: 1.5 }}>

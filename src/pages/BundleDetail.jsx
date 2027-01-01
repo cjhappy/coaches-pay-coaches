@@ -8,7 +8,7 @@ import SiteNav from '../components/SiteNav'
 import BuyPanel from '../components/BuyPanel'
 import Avatar from '../components/Avatar'
 import ErrorState from '../components/ErrorState'
-import { ListingPlaceholder } from '../components/BrandMarks'
+import Cover from '../components/Cover'
 
 export default function BundleDetail() {
   const { id } = useParams()
@@ -44,7 +44,7 @@ export default function BundleDetail() {
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {bundle.items.map(l => (
                     <Link key={l.id} className="bundle-item" to={'/listing/' + l.id}>
-                      {l.thumbnail_url ? <img src={l.thumbnail_url} alt="" loading="lazy" /> : <ListingPlaceholder height={64} style={{ width: '64px' }} />}
+                      <div className="row-cover"><Cover listing={l} /></div>
                       <span><strong>{l.title}</strong><small className="muted">{l.sport}, {l.category}</small></span>
                       <span className="muted">{Number(l.price) === 0 ? 'Free' : money(l.price)}</span>
                     </Link>

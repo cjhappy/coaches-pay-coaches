@@ -50,9 +50,8 @@ export default function Saved() {
       <SiteNav active="saved" />
 
       <div className="dash-header">
-        <div className="section-label">My Library</div>
-        <h1>Your <em>Saved</em> Resources</h1>
-        <p>Listings you've bookmarked to come back to later.</p>
+        <h1>Saved <em>resources</em></h1>
+        <p>What you've marked to come back to.</p>
       </div>
 
       <div className="dash-body">
@@ -63,7 +62,7 @@ export default function Saved() {
         ) : saved.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
             <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>Nothing saved yet. Tap the bookmark on any resource to keep it here.</p>
-            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace</button>
+            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse Resources</button>
           </div>
         ) : (
           <div className="rgrid">
