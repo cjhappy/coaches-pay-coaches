@@ -64,7 +64,9 @@ export default function Welcome() {
     setSaving(false)
     if (problem) {
       console.error('Setup did not save:', problem.message)
-      setError('That did not save. Check your connection and try again.')
+      setError(problem.code
+        ? `That did not save. Tap "Skip this step" to keep going. You can add it later from your dashboard. (Code ${problem.code})`
+        : 'That did not save. Check your connection and try again.')
       return
     }
     setProfile(prev => ({ ...prev, ...fields }))
