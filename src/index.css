@@ -1528,3 +1528,5 @@ input[type="radio"], input[type="checkbox"]:not(.switch) { width: 24px; height: 
   html[data-text="biggest"] .cpc-nav:has(.nav-tool) .hamburger-btn { display: flex !important; }
   html[data-text="biggest"] .phone-bell { display: block; }
 }
+.cpc-nav:not(:has(.nav-tool)) .nav-account { gap: 22px; }
+.cpc-nav:not(:has(.nav-tool)) .nav-cta { margin-right: 0; }
