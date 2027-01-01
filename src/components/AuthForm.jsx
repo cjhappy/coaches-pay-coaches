@@ -12,7 +12,7 @@ export default function AuthForm() {
 }
 
 function Form() {
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, accountGone } = useAuth()
   const [mode, setMode] = useState(new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login')
   const [roles, setRoles] = useState({ buyer: true, seller: new URLSearchParams(window.location.search).get('sell') === '1' })
   const [fullName, setFullName] = useState('')
@@ -201,6 +201,7 @@ function Form() {
             </div>
           )}
 
+          {accountGone && !error && !message && <p role="status" className="auth-message">That account was deleted, so we logged you out. You can make a new one any time.</p>}
           {error && <p role="alert" className="auth-error">{error}</p>}
           {message && <p role="status" className="auth-message">{message}</p>}
           {unconfirmed && !forgotPassword && (

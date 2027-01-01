@@ -24,6 +24,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [profileFresh, setProfileFresh] = useState(false)
+  const [accountGone, setAccountGone] = useState(false)
   const asking = useRef(null)
 
   useEffect(() => {
@@ -39,6 +40,30 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (profile && profile.id === user?.id) loginStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
   }, [profile, user])
+
+  // A login saved in this browser outlives the account it belongs to. So when
+  // the profile is missing, ask the server, and log out if it's really gone.
+  async function checkAccount() {
+    const { data, error } = await supabase.auth.getUser()
+    const gone = error ? error.code === 'user_not_found' || error.status === 403 || error.status === 404 : !!data?.user
+    if (!gone) return // a dropped connection never logs anyone out
+    setAccountGone(true)
+    await supabase.auth.signOut({ scope: 'local' })
+  }
+
+  // The same check for a page that was left open, when they come back to it
+  useEffect(() => {
+    if (!user) return
+    let last = Date.now()
+    const check = async () => {
+      if (document.hidden || Date.now() - last < 60000) return
+      last = Date.now()
+      const { data, error } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle()
+      if (!error && !data) checkAccount()
+    }
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [user?.id])
 
   // These show on your listings too. When one changes (a new photo, a new
   // address, Stripe connected), the rest of the site picks it up right away.
@@ -78,7 +103,8 @@ export function AuthProvider({ children }) {
       .single()
     if (asking.current !== userId) return // logged out or switched meanwhile
     asking.current = null
-    if (!error) setProfile(data)
+    if (error?.code === 'PGRST116') await checkAccount() // no such profile
+    if (!error) { setProfile(data); setAccountGone(false) }
     setProfileFresh(true)
     setLoading(false)
   }
@@ -103,7 +129,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
- <AuthContext.Provider value={{ user, profile, setProfile, profileFresh, loading, signUp, signIn, signOut }}>
+ <AuthContext.Provider value={{ user, profile, setProfile, profileFresh, loading, accountGone, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )
