@@ -13,7 +13,7 @@ export default function SellerCompleteness({ profile, listings, onConnectStripe,
   return (
     <SetupCard title="Store setup" steps={[
       { label: 'Post your first resource', done: listings?.length > 0, cta: 'New Listing', go: list },
-      ...(sellsPaid ? [{ label: 'Connect Stripe so you can get paid', done: !!profile?.stripe_charges_enabled && !!profile?.stripe_payouts_enabled, cta: profile?.stripe_account_id ? 'Finish Setup' : 'Connect Stripe', go: onConnectStripe || (() => navigate('/seller')) }] : []),
+      ...(sellsPaid ? [{ label: 'Connect your bank so you can get paid', done: !!profile?.stripe_charges_enabled && !!profile?.stripe_payouts_enabled, cta: profile?.stripe_account_id ? 'Finish Setup' : 'Connect My Bank', go: onConnectStripe || (() => navigate('/seller')) }] : []),
       { label: 'Add a profile photo', done: !!profile?.avatar_url, cta: 'Add Photo', go: page },
       { label: 'Write a short bio', done: !!profile?.bio?.trim(), cta: 'Write Bio', go: page },
       { label: 'Give a listing a cover image', done: !!listings?.some(l => l.thumbnail_url), cta: 'My Listings', go: mine },

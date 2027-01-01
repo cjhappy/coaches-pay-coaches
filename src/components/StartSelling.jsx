@@ -39,7 +39,7 @@ export default function StartSelling() {
           <ul style={{ color: 'var(--navy)', lineHeight: 1.7, paddingLeft: '1.2rem', marginBottom: '1.5rem' }}>
             <li>Listing is free, and you set the price.</li>
             <li>We take 12% plus $0.99 when something sells.</li>
-            <li>To get paid, you'll connect a Stripe account.</li>
+            <li>To get paid, you'll connect your bank through Stripe.</li>
           </ul>
           {error && <p role="alert" className="auth-error" style={{ marginBottom: '1rem' }}>{error}</p>}
           <button className="btn btn-green" onClick={handleStart} disabled={saving}>{saving ? 'Opening...' : 'Start Selling'}</button>

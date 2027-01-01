@@ -40,6 +40,8 @@ export default function SaveButton({ listingId, dark, size = 'normal' }) {
         border: `1.5px solid ${saved ? 'var(--navy)' : dark ? 'rgba(255,255,255,0.2)' : 'var(--border-on-cream)'}`,
         borderRadius: '8px',
         padding,
+        minWidth: '44px',
+        minHeight: '44px',
         cursor: 'pointer',
         display: 'flex',
         alignItems: 'center',

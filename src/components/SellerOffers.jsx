@@ -171,7 +171,7 @@ export default function SellerOffers({ listings, sales, canSell }) {
 
   return (
     <div className="offers">
-      {!canSell && <p className="request-note"><strong>Connect Stripe first.</strong> Bundles and codes only work once you can take payments.</p>}
+      {!canSell && <p className="request-note"><strong>Connect your bank first.</strong> Bundles and codes only work once you can take payments.</p>}
       {error && <p role="alert" className="auth-error">{error}</p>}
 
       <section className="cpc-card">

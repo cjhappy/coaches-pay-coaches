@@ -257,13 +257,13 @@ export default function Feed() {
             <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px' }}>
               <button
                 onClick={() => setFilter('all')}
-                style={{ padding: '6px 16px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'all' ? 'var(--navy)' : 'transparent', color: filter === 'all' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
+                style={{ padding: '6px 16px', minHeight: '42px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'all' ? 'var(--navy)' : 'transparent', color: filter === 'all' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
               >
                 All
               </button>
               <button
                 onClick={() => setFilter('following')}
-                style={{ padding: '6px 16px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'following' ? 'var(--navy)' : 'transparent', color: filter === 'following' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
+                style={{ padding: '6px 16px', minHeight: '42px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'following' ? 'var(--navy)' : 'transparent', color: filter === 'following' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
               >
                 Following
               </button>

@@ -154,7 +154,7 @@ function Form() {
                 </button>
               </div>
               {roles.seller && (
-                <p style={{ color: 'var(--muted)', fontSize: '.78rem', marginTop: '.5rem' }}>To sell, you'll connect a Stripe account. Paid listings show on the marketplace once that's done.</p>
+                <p style={{ color: 'var(--muted)', fontSize: '.78rem', marginTop: '.5rem' }}>To get paid, you'll connect your bank through Stripe after you sign up.</p>
               )}
               {roles.buyer && roles.seller && (
                 <p style={{ color: 'var(--green)', fontSize: '.78rem', marginTop: '.5rem' }}>✓ You'll be able to both buy and sell</p>
@@ -178,7 +178,7 @@ function Form() {
                 <input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: '18px', height: '18px', margin: 0, padding: 0, accentColor: '#FDFB54' }} />
                 Remember me
               </label>
-              <button type="button" onClick={() => { setForgotPassword(true); setError(null); setMessage(null) }} style={{ background: 'none', border: 'none', color: 'var(--green)', fontSize: '.85rem', cursor: 'pointer', padding: 0 }}>
+              <button type="button" onClick={() => { setForgotPassword(true); setError(null); setMessage(null) }} style={{ background: 'none', border: 'none', color: 'var(--green)', fontSize: '.95rem', cursor: 'pointer', minHeight: '44px', padding: 0 }}>
                 Forgot password?
               </button>
             </div>

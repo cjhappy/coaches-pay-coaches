@@ -90,6 +90,7 @@ export default function SellerDashboard() {
   const [editListing, setEditListing] = useState(null)
   const [sharing, setSharing] = useState(null) // { listing, justPublished }
   const [notice, setNotice] = useState(null)
+  const [needsStripe, setNeedsStripe] = useState(null) // a paid listing just saved without Stripe
   const [stripeLoading, setStripeLoading] = useState(false)
   const [disconnectLoading, setDisconnectLoading] = useState(false)
   const [stripeStatus, setStripeStatus] = useState(null)
@@ -191,14 +192,35 @@ export default function SellerDashboard() {
     listingsChanged()
   }
 
+  function openForm(listing = null) {
+    setEditListing(listing)
+    setNotice(null)
+    setShowForm(true)
+    window.scrollTo(0, 0)
+  }
+
+  // Back to the listings, which is where they came from
+  function closeForm({ kept } = {}) {
+    setShowForm(false)
+    setActiveTab('listings')
+    setNotice(kept ? 'We saved what you typed. Tap "New Listing" when you want to finish it.' : null)
+    setTimeout(() => document.getElementById('store-tabs')?.scrollIntoView(), 0)
+  }
+
   function handleSaved({ created, update }) {
     setShowForm(false)
+    setActiveTab('listings')
+    setNotice(null)
+    if (created) window.scrollTo(0, 0)
+    else setTimeout(() => document.getElementById('store-tabs')?.scrollIntoView(), 0)
+    if (created && created.price > 0 && !canSell) setNeedsStripe(created)
     fetchListings()
     listingsChanged()
     // Only offer to share something people can already open
     if (created && (created.price === 0 || canSell)) setSharing({ listing: created, justPublished: true })
     if (update?.failed) setNotice('Your new file is saved, but we could not tell past buyers.')
     else if (update?.tooSoon) setNotice("Your new file is saved. You told buyers about an update today, so we didn't alert them again.")
+    else if (!created && !update) setNotice('Your changes are saved.')
     else if (update) setNotice(update.notified ? `Your new file is saved, and ${update.notified} past ${update.notified === 1 ? 'buyer was' : 'buyers were'} told.` : 'Your new file is saved.')
   }
 
@@ -268,23 +290,42 @@ export default function SellerDashboard() {
         <p>{canSell ? 'Your store is open.' : 'Post your resources and get paid when coaches buy them.'} <Link to={coachPath(profile)}>See your public page</Link></p>
       </div>
 
-      <div className="dash-body">
+      {/* While someone is posting or editing, that's the only thing on the page */}
+      {showForm && loading && <div className="dash-body"><p className="muted">Loading...</p></div>}
+      {showForm && !loading && (
+        <div className="dash-body">
+          <ListingForm key={editListing?.id || 'new'} listing={editListing} listings={listings} onSave={handleSaved} onCancel={closeForm} />
+        </div>
+      )}
 
-        {!stripeConnected && hiddenCount > 0 && (
+      {!showForm && <div className="dash-body">
+
+        {needsStripe && (
+          <div className="cpc-card one-step-left" role="status">
+            <h2>Saved. One step left.</h2>
+            <p><strong>{needsStripe.title}</strong> shows up for buyers as soon as you connect a bank account. We use Stripe for this. They'll ask for your name, address, date of birth and bank details, so they know where to send your money.</p>
+            <div className="post-buttons">
+              <button className="btn btn-green" onClick={handleConnectStripe} disabled={stripeLoading}>{stripeLoading ? 'Opening Stripe...' : 'Connect My Bank'}</button>
+              <button className="btn btn-ghost-dark" onClick={() => setNeedsStripe(null)}>Do It Later</button>
+            </div>
+          </div>
+        )}
+
+        {!needsStripe && !stripeConnected && hiddenCount > 0 && (
           <div className="cpc-card" style={{ padding: '1.5rem', marginBottom: '2rem', borderColor: 'var(--navy)', background: 'var(--yellow-dim)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.1rem', textTransform: 'uppercase', marginBottom: '4px', color: 'var(--navy)' }}>
-                {`${hiddenCount} paid listing${hiddenCount > 1 ? 's are' : ' is'} hidden. Connect Stripe to show ${hiddenCount > 1 ? 'them' : 'it'}.`}
+                {`${hiddenCount} paid listing${hiddenCount > 1 ? 's are' : ' is'} hidden. Connect your bank to show ${hiddenCount > 1 ? 'them' : 'it'}.`}
               </div>
-              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.88rem' }}>Paid listings only show on the marketplace after you connect Stripe, which is how you get paid. Free listings show right away.</p>
+              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.88rem' }}>Buyers can see paid listings once you have a way to get paid. We use Stripe to send your money. Free listings show right away.</p>
             </div>
             <button className="btn btn-green" onClick={handleConnectStripe} disabled={stripeLoading}>
-              {stripeLoading ? 'Connecting...' : 'Connect Stripe'}
+              {stripeLoading ? 'Opening Stripe...' : 'Connect My Bank'}
             </button>
           </div>
         )}
 
-        {stripeIncomplete && (
+        {!needsStripe && stripeIncomplete && (
           <div style={{ background: 'rgba(180,120,10,0.08)', border: '1px solid rgba(180,120,10,0.35)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', color: '#8a5a09', marginBottom: '4px' }}>⚠ Stripe Setup Incomplete</div>
@@ -334,7 +375,7 @@ export default function SellerDashboard() {
           </div>
         )}
 
-        {!loading && <SellerCompleteness profile={profile} listings={listings} onConnectStripe={handleConnectStripe} onPage={() => openTab('page')} onNewListing={() => { openTab('listings'); setEditListing(null); setShowForm(true) }} />}
+        {!loading && !needsStripe && <SellerCompleteness profile={profile} listings={listings} onConnectStripe={handleConnectStripe} onPage={() => openTab('page')} onNewListing={() => openForm()} />}
 
         <dl className="store-stats">
           <div><dt>You've earned</dt><dd>${totalEarnings.toFixed(2)}</dd></div>
@@ -353,21 +394,13 @@ export default function SellerDashboard() {
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
               <h2 className="card-title" id="your-listings">Your listings</h2>
-              <button className="btn btn-green" onClick={() => { setEditListing(null); setShowForm(true) }}>+ New Listing</button>
+              <button className="btn btn-green" onClick={() => openForm()}>+ New Listing</button>
             </div>
             {notice && <p role="status" className="request-note" style={{ marginBottom: '1.25rem', fontWeight: 600 }}>{notice}</p>}
-            {showForm && (
-              <ListingForm
-                key={editListing?.id || 'new'}
-                listing={editListing}
-                onSave={handleSaved}
-                onCancel={() => setShowForm(false)}
-              />
-            )}
             {loading ? (
               <p className="muted">Loading...</p>
             ) : listings.length === 0 ? (
-              <EmptyState message="No listings yet." cta="Upload a Resource" onAction={() => setShowForm(true)} />
+              <EmptyState message="No listings yet." cta="Upload a Resource" onAction={() => openForm()} />
             ) : (
               <div className="dash-grid">
                 {listings.map(listing => (
@@ -381,14 +414,14 @@ export default function SellerDashboard() {
                       <span className="tag">{listing.category}</span>
                     </div>
                     {listing.price > 0 && !canSell && (
-                      <p style={{ color: '#8a5a09', fontSize: '.8rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect Stripe</p>
+                      <p style={{ color: '#8a5a09', fontSize: '.8rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect your bank</p>
                     )}
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
                     {/\.pdf$/i.test(listing.file_name) && !listing.previews?.length && <p className="muted" style={{ fontSize: '.8rem', marginBottom: '8px' }}>No preview yet. Tap Edit to add one.</p>}
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => { setEditListing(listing); setNotice(null); setShowForm(true); openTab('listings') }}>Edit</button>
+                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => openForm(listing)}>Edit</button>
                       {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}
                       <button className="btn" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }} onClick={() => deleteListing(listing.id)}>Delete</button>
                     </div>
@@ -456,7 +489,7 @@ export default function SellerDashboard() {
             )}
           </>
         )}
-      </div>
+      </div>}
       {sharing && <ShareGraphic listing={sharing.listing} justPublished={sharing.justPublished} sellerName={profile?.full_name} onClose={() => setSharing(null)} />}
     </div>
   )

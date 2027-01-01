@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { compressImage } from '../lib/imageCompress'
 import Avatar from './Avatar'
 
-const MAX_SIZE_MB = 5
+const MAX_SIZE_MB = 30 // phone photos are big, and it's shrunk before it's uploaded
 
 export default function AvatarUploader() {
   const { profile, setProfile } = useAuth()
