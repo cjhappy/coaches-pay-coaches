@@ -12,7 +12,7 @@ function MessageEmailSwitch() {
   const { preferences, setPreference } = useEmailPreferences()
   if (!preferences) return null
   return (
-    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '10px', color: 'var(--off)', fontSize: '.85rem', cursor: 'pointer' }}>
+    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '10px', color: 'var(--off)', fontSize: '.875rem', cursor: 'pointer' }}>
       Email me new messages
       <input type="checkbox" role="switch" className="switch on-navy" checked={preferences.message_emails} onChange={e => setPreference('message_emails', e.target.checked)} />
     </label>
@@ -211,13 +211,13 @@ export default function Messages() {
                   style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', cursor: 'pointer', background: isActive ? 'var(--navy-light)' : 'transparent', transition: 'background .15s' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '14px', color: 'var(--navy)', flexShrink: 0 }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)', flexShrink: 0 }}>
                       {getInitials(other?.full_name)}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.95rem', textTransform: 'uppercase', marginBottom: '2px' }}>{other?.full_name}</div>
                       {convo.listings?.title && (
-                        <div style={{ color: 'var(--muted)', fontSize: '.75rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ color: 'var(--muted)', fontSize: '.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           re: {convo.listings.title}
                         </div>
                       )}
@@ -241,18 +241,18 @@ export default function Messages() {
                   ← Back
                 </button>
               )}
-              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '12px', color: 'var(--navy)' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)' }}>
                 {getInitials(getOtherPerson(activeConvo)?.full_name)}
               </div>
               <div>
                 <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase' }}>{getOtherPerson(activeConvo)?.full_name}</div>
                 {activeConvo.listings?.title && (
-                  <div style={{ color: 'var(--muted)', fontSize: '.78rem' }}>re: {activeConvo.listings.title}</div>
+                  <div style={{ color: 'var(--muted)', fontSize: '.875rem' }}>re: {activeConvo.listings.title}</div>
                 )}
               </div>
               <button
                 className="btn btn-ghost"
-                style={{ marginLeft: 'auto', padding: '6px 14px', fontSize: '12px' }}
+                style={{ marginLeft: 'auto', padding: '6px 14px', fontSize: '.875rem' }}
                 onClick={() => navigate('/coach/' + getOtherPerson(activeConvo)?.id)}
               >
                 View Profile
@@ -278,7 +278,7 @@ export default function Messages() {
                         border: isMe ? 'none' : '1px solid var(--border)'
                       }}>
                         {msg.content}
-                        <div style={{ fontSize: '.7rem', opacity: 0.6, marginTop: '4px', textAlign: 'right', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+                        <div style={{ fontSize: '.875rem', opacity: 0.6, marginTop: '4px', textAlign: 'right', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
                           {!isMe && (
                             <ReportButton
                               contentType="message"

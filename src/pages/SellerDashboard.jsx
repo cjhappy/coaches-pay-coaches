@@ -45,7 +45,7 @@ function BioEditor({ profile, setProfile }) {
       <AvatarUploader />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: editing ? '1rem' : '0' }}>
         <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', color: 'var(--navy)' }}>Your Bio</div>
-        <button className="btn btn-ghost-dark" style={{ padding: '6px 14px', fontSize: '12px' }} onClick={() => { setBio(profile?.bio || ''); setEditing(!editing) }}>
+        <button className="btn btn-ghost-dark" style={{ padding: '6px 14px', fontSize: '.875rem' }} onClick={() => { setBio(profile?.bio || ''); setEditing(!editing) }}>
           {editing ? 'Cancel' : 'Edit'}
         </button>
       </div>
@@ -62,11 +62,11 @@ function BioEditor({ profile, setProfile }) {
             style={{ resize: 'vertical', marginBottom: '0.5rem', borderColor: overLimit ? '#b91c1c' : undefined }}
           />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '.78rem', color: overLimit ? '#b91c1c' : 'var(--muted-on-cream)' }}>
+            <span style={{ fontSize: '.875rem', color: overLimit ? '#b91c1c' : 'var(--muted-on-cream)' }}>
               {charCount}/{BIO_LIMIT} characters {overLimit && '— over limit'}
             </span>
           </div>
-          <button className="btn btn-green" style={{ padding: '8px 20px', fontSize: '13px', opacity: overLimit ? 0.5 : 1 }} onClick={saveBio} disabled={saving || overLimit}>
+          <button className="btn btn-green" style={{ padding: '8px 20px', fontSize: '.875rem', opacity: overLimit ? 0.5 : 1 }} onClick={saveBio} disabled={saving || overLimit}>
             {saving ? 'Saving...' : 'Save Bio'}
           </button>
           {failed && <p role="alert" className="auth-error" style={{ margin: '8px 0 0' }}>That did not save. Please try again.</p>}
@@ -330,7 +330,7 @@ export default function SellerDashboard() {
           <div style={{ background: 'rgba(180,120,10,0.08)', border: '1px solid rgba(180,120,10,0.35)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', color: '#8a5a09', marginBottom: '4px' }}>⚠ Stripe Setup Incomplete</div>
-              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.85rem', margin: 0 }}>
+              <p style={{ color: 'var(--muted-on-cream)', fontSize: '.875rem', margin: 0 }}>
                 {checkingStripe ? (
                   'Just finished with Stripe? Checking your status now — this can take a few seconds…'
                 ) : (
@@ -416,15 +416,15 @@ export default function SellerDashboard() {
                       <span className="tag">{listing.category}</span>
                     </div>
                     {listing.price > 0 && !canSell && (
-                      <p style={{ color: '#8a5a09', fontSize: '.8rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect your bank</p>
+                      <p style={{ color: '#8a5a09', fontSize: '.875rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect your bank</p>
                     )}
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => openForm(listing)}>Edit</button>
-                      {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}
-                      <button className="btn" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }} onClick={() => deleteListing(listing.id)}>Delete</button>
+                      <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '.875rem', justifyContent: 'center' }} onClick={() => openForm(listing)}>Edit</button>
+                      {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '.875rem', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}
+                      <button className="btn" style={{ flex: 1, padding: '8px', fontSize: '.875rem', justifyContent: 'center', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }} onClick={() => deleteListing(listing.id)}>Delete</button>
                     </div>
                   </div>
                 ))}
@@ -443,7 +443,7 @@ export default function SellerDashboard() {
             {stripeFullyActive && (
               <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                 <div style={{ color: 'var(--navy)', fontWeight: 600, fontSize: '.9rem' }}>✓ Stripe connected — payouts active</div>
-                <button className="btn" style={{ background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c', fontSize: '12px', padding: '6px 14px' }} onClick={handleDisconnectStripe} disabled={disconnectLoading}>
+                <button className="btn" style={{ background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c', fontSize: '.875rem', padding: '6px 14px' }} onClick={handleDisconnectStripe} disabled={disconnectLoading}>
                   {disconnectLoading ? 'Disconnecting...' : 'Disconnect Stripe'}
                 </button>
               </div>
@@ -478,11 +478,11 @@ export default function SellerDashboard() {
                         {sale.bundle_title && <span className="tag">Bundle: {sale.bundle_title}</span>}
                         {sale.discount_code && <span className="tag">{sale.discount_code}</span>}
                       </div>
-                      <div className="muted" style={{ fontSize: '.78rem' }}>{new Date(sale.created_at).toLocaleDateString()}</div>
+                      <div className="muted" style={{ fontSize: '.875rem' }}>{new Date(sale.created_at).toLocaleDateString()}</div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div style={{ color: '#1a7a3e', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.2rem' }}>+${Number(sale.amount_seller).toFixed(2)}</div>
-                      <div className="muted" style={{ fontSize: '.75rem' }}>of ${Number(sale.amount_total).toFixed(2)} total</div>
+                      <div className="muted" style={{ fontSize: '.875rem' }}>of ${Number(sale.amount_total).toFixed(2)} total</div>
                     </div>
                   </div>
                 ))}

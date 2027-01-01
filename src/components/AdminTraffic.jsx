@@ -3,16 +3,16 @@ import { supabase } from '../lib/supabase'
 
 const RANGES = [7, 30, 90]
 const cell = { padding: '10px 12px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }
-const head = { ...cell, fontSize: '.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em' }
+const head = { ...cell, fontSize: '.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em' }
 const left = { textAlign: 'left', whiteSpace: 'normal' }
 const dayLabel = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
 function Tile({ label, value, note }) {
   return (
     <div className="cpc-card" style={{ padding: '1.25rem' }}>
-      <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>{label}</div>
+      <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>{label}</div>
       <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{value.toLocaleString()}</div>
-      <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>{note}</div>
+      <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>{note}</div>
     </div>
   )
 }
@@ -23,7 +23,7 @@ function DailyVisits({ daily }) {
   const shown = active === null ? null : daily[active]
   return (
     <div className="cpc-card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: 'var(--navy)', fontSize: '.85rem', marginBottom: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: 'var(--navy)', fontSize: '.875rem', marginBottom: '1rem' }}>
         <strong>Visits per day</strong>
         <span aria-live="polite">{shown ? `${dayLabel(shown.day)}: ${shown.visits} visit${shown.visits === 1 ? '' : 's'}` : `Busiest day: ${max === 1 && !daily.some(d => d.visits) ? 0 : max}`}</span>
       </div>
@@ -36,7 +36,7 @@ function DailyVisits({ daily }) {
           </div>
         ))}
       </div>
-      <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.75rem', marginTop: '6px' }}>
+      <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.875rem', marginTop: '6px' }}>
         <span>{dayLabel(daily[0].day)}</span><span>Today</span>
       </div>
     </div>
@@ -75,7 +75,7 @@ export default function AdminTraffic() {
             <button key={r} aria-pressed={days === r} onClick={() => setDays(r)} style={{ padding: '6px 14px', borderRadius: '100px', border: '1.5px solid var(--navy)', background: days === r ? 'var(--yellow)' : 'transparent', color: 'var(--navy)', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer' }}>{r} days</button>
           ))}
         </div>
-        <span className="muted" style={{ fontSize: '.8rem' }}>
+        <span className="muted" style={{ fontSize: '.875rem' }}>
           {failed ? '⚠️ Couldn\'t refresh. These may be out of date.' : data.tracking_since ? `Tracking since ${new Date(data.tracking_since).toLocaleDateString()}` : 'Waiting for the first visit'}
         </span>
       </div>
@@ -90,7 +90,7 @@ export default function AdminTraffic() {
       <DailyVisits daily={data.daily} />
 
       <div className="cpc-card" style={{ padding: '1.25rem', marginBottom: '1rem', overflowX: 'auto' }}>
-        <strong style={{ color: 'var(--navy)', fontSize: '.85rem' }}>Listings</strong>
+        <strong style={{ color: 'var(--navy)', fontSize: '.875rem' }}>Listings</strong>
         {data.listings.length === 0 ? <p className="muted" style={{ marginTop: '.75rem' }}>No listing views yet.</p> : (
           <table style={{ width: '100%', borderCollapse: 'collapse', color: 'var(--navy)', fontSize: '.88rem', marginTop: '.5rem' }}>
             <thead><tr className="muted">
@@ -110,7 +110,7 @@ export default function AdminTraffic() {
       </div>
 
       <div className="cpc-card" style={{ padding: '1.25rem' }}>
-        <strong style={{ color: 'var(--navy)', fontSize: '.85rem' }}>Where visits come from</strong>
+        <strong style={{ color: 'var(--navy)', fontSize: '.875rem' }}>Where visits come from</strong>
         {data.sources.length === 0 ? <p className="muted" style={{ marginTop: '.75rem' }}>No visits yet.</p> : (
           <table style={{ width: '100%', borderCollapse: 'collapse', color: 'var(--navy)', fontSize: '.88rem', marginTop: '.5rem' }}>
             <thead><tr className="muted"><th scope="col" style={{ ...head, ...left }}>Source</th><th scope="col" style={head}>Visits</th></tr></thead>
@@ -122,7 +122,7 @@ export default function AdminTraffic() {
             ))}</tbody>
           </table>
         )}
-        <p className="muted" style={{ fontSize: '.78rem', marginTop: '1rem' }}>
+        <p className="muted" style={{ fontSize: '.875rem', marginTop: '1rem' }}>
           To see where a shared link worked, add a tag to the end of it, like <code>?utm_source=instagram</code>.
         </p>
       </div>

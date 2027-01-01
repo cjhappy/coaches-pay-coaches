@@ -38,7 +38,7 @@ export default function RevenueChart({ sales }) {
     <div className="cpc-card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
       <div className="section-label" style={{ marginBottom: '1rem' }}>Revenue — Last 12 Weeks</div>
       {sales.length === 0 ? (
-        <p className="muted" style={{ fontSize: '.85rem' }}>No sales yet — your revenue trend will show up here once you make your first sale.</p>
+        <p className="muted" style={{ fontSize: '.875rem' }}>No sales yet — your revenue trend will show up here once you make your first sale.</p>
       ) : (
         <svg viewBox={`0 0 ${width} ${height + 24}`} width="100%" height={height + 24} role="img" aria-label="Weekly revenue chart">
           {buckets.map((b, i) => {

@@ -18,8 +18,8 @@ export default function RefundPolicy() {
 
       <div className="dash-body" style={{ maxWidth: '720px' }}>
 
-        <div className="cpc-card" style={{ padding: '1.75rem', marginBottom: '1.5rem', borderColor: '#b91c1c', background: 'rgba(185,28,28,0.05)' }}>
-          <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.1rem', textTransform: 'uppercase', color: '#b91c1c', marginBottom: '8px' }}>All Sales Are Final</div>
+        <div className="cpc-card" style={{ padding: '1.75rem', marginBottom: '1.5rem', borderColor: '#8f1414', background: 'rgba(185,28,28,0.05)' }}>
+          <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.1rem', textTransform: 'uppercase', color: '#8f1414', marginBottom: '8px' }}>All Sales Are Final</div>
           <p style={{ color: 'var(--navy)', fontSize: '.92rem', lineHeight: 1.7, margin: 0 }}>
             Due to the digital nature of all products sold on Coaches Pay Coaches, all purchases are final and non-refundable. Once a file has been delivered, we are unable to offer refunds, exchanges, or credits under any circumstances.
           </p>
@@ -46,7 +46,7 @@ export default function RefundPolicy() {
               'Purchases made on behalf of another person or organization',
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ color: '#b91c1c', fontWeight: 700, flexShrink: 0, marginTop: '2px' }}>×</span>
+                <span style={{ color: '#8f1414', fontWeight: 700, flexShrink: 0, marginTop: '2px' }}>×</span>
                 <span style={{ color: 'var(--navy)', fontSize: '.9rem', lineHeight: 1.6 }}>{item}</span>
               </div>
             ))}
@@ -70,7 +70,7 @@ export default function RefundPolicy() {
               </div>
             ))}
           </div>
-          <p style={{ color: 'var(--muted-on-cream)', fontSize: '.85rem', lineHeight: 1.6, marginTop: '1rem', marginBottom: 0 }}>
+          <p style={{ color: 'var(--muted-on-cream)', fontSize: '.875rem', lineHeight: 1.6, marginTop: '1rem', marginBottom: 0 }}>
             To request a review under these exceptions, contact us at <a href="mailto:cjhappy@coachespaycoaches.org" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>cjhappy@coachespaycoaches.org</a> or <a href="mailto:cgiordano@coachespaycoaches.org" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>cgiordano@coachespaycoaches.org</a> within 7 days of purchase with your order details and a description of the issue. We do not guarantee a refund will be issued.
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function RefundPolicy() {
           </p>
         </div>
 
-        <p className="muted" style={{ fontSize: '.8rem', textAlign: 'center', marginTop: '2rem' }}>
+        <p className="muted" style={{ fontSize: '.875rem', textAlign: 'center', marginTop: '2rem' }}>
           By purchasing on Coaches Pay Coaches you confirm you have read and agreed to this policy.
         </p>
 

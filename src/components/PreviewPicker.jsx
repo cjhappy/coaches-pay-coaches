@@ -109,7 +109,7 @@ export default function PreviewPicker({ file, listing, onChange }) {
           )}
           {status === 'working' && <p role="status" className="muted preview-note">Making your preview...</p>}
           {status === 'failed' && <p role="alert" className="preview-note" style={{ color: '#b91c1c' }}>We couldn't make a preview from this file. You can still save your listing. A PDF with a password won't work.</p>}
-          {!file && !pages && status !== 'working' && <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '13px' }} onClick={fromSaved}>{saved.length ? 'Choose Different Pages' : 'Make a Preview'}</button>}
+          {!file && !pages && status !== 'working' && <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem' }} onClick={fromSaved}>{saved.length ? 'Choose Different Pages' : 'Make a Preview'}</button>}
         </>
       )}
     </div>

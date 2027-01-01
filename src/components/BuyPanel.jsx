@@ -131,14 +131,14 @@ export default function BuyPanel({ listing, bundle, initialError }) {
         <span className="muted">I understand that all sales are final and agree to the <a className="text-link" href="/refunds" target="_blank" rel="noopener noreferrer">no-refund policy</a>.</span>
       </label>
 
-      <button type="button" className="btn btn-green" style={{ justifyContent: 'center', opacity: consent ? 1 : .45 }} onClick={buy} disabled={buying}>
+      <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={buy} disabled={buying}>
         {buying ? 'Opening checkout...' : `${copies > 1 ? `Buy ${copies} copies` : 'Buy Now'} · ${money(each * copies)}`}
       </button>
-      {code && <p className="muted" style={{ textAlign: 'center', fontSize: '.82rem' }}>You save {money((fullPrice - each) * copies)}</p>}
+      {code && <p className="muted" style={{ textAlign: 'center', fontSize: '.875rem' }}>You save {money((fullPrice - each) * copies)}</p>}
       {error && <p role="alert" className="auth-error">{error}</p>}
 
       {!user && (
-        <p className="muted" style={{ fontSize: '.78rem', textAlign: 'center', lineHeight: 1.5 }}>
+        <p className="muted" style={{ fontSize: '.875rem', textAlign: 'center', lineHeight: 1.5 }}>
           Buying as a guest. We'll email your download. <Link className="text-link" to={authPath()}>Log in</Link> to keep it in your library.
         </p>
       )}

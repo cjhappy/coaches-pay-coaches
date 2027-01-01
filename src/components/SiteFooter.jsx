@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import TextSize from './TextSize'
 import { useAuth } from '../context/AuthContext'
 
 export default function SiteFooter() {
   const { profile } = useAuth()
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" aria-label="Site">
       <span className="site-footer-brand">
         <img src="/cpc-badge.svg" alt="" className="site-footer-badge" />
         <span className="site-footer-copy">© {new Date().getFullYear()} Coaches Pay Coaches</span>
@@ -20,6 +21,7 @@ export default function SiteFooter() {
         {profile && <Link to={'/settings'}>Account Settings</Link>}
         {profile?.is_admin && <Link to={'/admin'} className="site-footer-admin">Admin</Link>}
       </span>
+      <TextSize />
     </footer>
   )
 }

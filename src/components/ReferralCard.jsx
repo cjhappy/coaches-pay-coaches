@@ -40,7 +40,7 @@ export default function ReferralCard({ profile }) {
           onClick={e => e.target.select()}
           style={{
             flex: 1, minWidth: '220px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)',
-            borderRadius: '8px', padding: '.6rem .9rem', color: 'var(--navy)', fontSize: '.85rem', fontFamily: 'var(--font-body)'
+            borderRadius: '8px', padding: '.6rem .9rem', color: 'var(--navy)', fontSize: '.875rem', fontFamily: 'var(--font-body)'
           }}
         />
         <button className="btn btn-green" onClick={handleCopy}>

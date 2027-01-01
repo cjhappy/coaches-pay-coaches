@@ -146,6 +146,16 @@ export default function Coaches() {
           </div>
         )}
 
+        {!loading && !fetchError && (
+          <div className="ask-strip">
+            <div>
+              <strong>Not sure who to ask?</strong>
+              <span>Post what you need, and any coach can answer.</span>
+            </div>
+            <Link className="btn btn-green" to="/requests">Ask Every Coach</Link>
+          </div>
+        )}
+
         {active.length > visibleCount && (
           <div style={{ textAlign: 'center', marginTop: '2rem' }}>
             <button className="btn btn-ghost-dark" onClick={() => setVisibleCount(c => c + 24)}>

@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component {
             style={{
               background: '#0D3247', color: '#FDFB54', border: 'none', borderRadius: '8px',
               padding: '12px 28px', fontFamily: "'Archivo Condensed', sans-serif", fontWeight: 700,
-              fontSize: '14px', textTransform: 'uppercase', letterSpacing: '.3px', cursor: 'pointer'
+              fontSize: '.875rem', textTransform: 'uppercase', letterSpacing: '.3px', cursor: 'pointer'
             }}
           >
             Reload Page

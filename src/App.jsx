@@ -37,6 +37,7 @@ function App() {
       <Analytics />
       <PageChange />
       <AnnouncementBar />
+      <main id="main" tabIndex={-1}>
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -69,6 +70,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      </main>
       <AppFooter />
       <MobileNav />
     </BrowserRouter>

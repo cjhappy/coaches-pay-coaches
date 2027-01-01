@@ -5,6 +5,7 @@ import { homeSeo } from '../lib/seo'
 import SiteNav, { NavSearch } from '../components/SiteNav'
 import NewSinceLastVisit from '../components/NewSinceLastVisit'
 import RecentlyViewed from '../components/RecentlyViewed'
+import TextSize from '../components/TextSize'
 import { useListings } from '../lib/listings'
 import FeaturedResources from '../components/FeaturedResources'
 import { sportPath } from '../lib/catalog'
@@ -29,7 +30,6 @@ export default function Home() {
       <SiteNav active="home" />
 
       <style>{`
-        @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
 
         .sport-pill { display:inline-flex; align-items:center; gap:7px; background: rgba(253,251,84,0.08); border: 1.5px solid rgba(253,251,84,0.35); color: var(--cream); font-family: var(--font-sub); font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 7px 16px; border-radius: 100px; transition: all .2s; text-decoration: none; }
@@ -45,7 +45,7 @@ export default function Home() {
       {/* HERO — navy, full-color logo treatment per brand guide */}
       <section style={{ background: 'var(--navy)', marginTop: 'calc(72px + var(--bar))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'clamp(34px, 7vh, 76px) 5% clamp(34px, 6vh, 64px)', position: 'relative', overflow: 'hidden' }}>
 
-        <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: 'clamp(14px, 3vh, 30px)', position: 'relative', zIndex: 2 }}>
+        <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '.75rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: 'clamp(14px, 3vh, 30px)', position: 'relative', zIndex: 2 }}>
           Now open to coaches in every sport
         </div>
 
@@ -73,16 +73,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <div style={{ borderTop: '2px solid var(--navy)', borderBottom: '2px solid var(--navy)', background: 'var(--navy)', padding: '13px 0', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', animation: 'marquee 32s linear infinite', whiteSpace: 'nowrap' }}>
-          {Array(2).fill(['Practice Plans', 'Drill Libraries', 'Playbooks', 'Season Plans', 'Nutrition Guides', 'Film Breakdowns', 'Scouting Reports', 'S&C Programs', 'Mental Performance', 'Recruiting Guides']).flat().map((item, i) => (
-            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '14px', padding: '0 28px', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2.5px', textTransform: 'uppercase', color: 'var(--cream)' }}>
-              {item} <img src="/marks/star.svg" alt="" style={{ width: '15px', height: '15px' }} />
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* WHAT'S HERE */}
+      <ul className="home-kinds" aria-label="What you'll find">
+        {['Practice plans', 'Drills', 'Playbooks', 'Season plans', 'Strength programs'].map(kind => <li key={kind}><img src="/marks/star.svg" alt="" />{kind}</li>)}
+      </ul>
 
       <NewSinceLastVisit />
       <FeaturedResources sports={activeSports} />
@@ -113,7 +107,7 @@ export default function Home() {
         <div style={{ marginBottom: '52px' }}>
           <div className="section-label">How It Works</div>
           <h2 className="section-title" style={{ color: 'var(--white)' }}>Four steps. <em className="mark-box">Start today.</em></h2>
-          <p style={{ color: 'var(--off)', fontSize: '16px', maxWidth: '500px', lineHeight: 1.7, opacity: .8 }}>Everything you need to learn from other coaches, or share what you know.</p>
+          <p style={{ color: 'var(--off)', fontSize: '1rem', maxWidth: '500px', lineHeight: 1.7, opacity: .8 }}>Everything you need to learn from other coaches, or share what you know.</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '2px', border: '2px solid var(--navy-light)', borderRadius: '12px', overflow: 'hidden', background: 'var(--navy-light)' }}>
           {[
@@ -123,9 +117,9 @@ export default function Home() {
             { num: '4', title: 'Share Your Knowledge', desc: 'Create a seller profile, upload your content, and earn when other coaches use it.' },
           ].map((step, i) => (
             <div key={i} style={{ background: 'var(--navy)', padding: '36px 28px', position: 'relative' }}>
-              <div style={{ width: '58px', height: '50px', marginBottom: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'url(/marks/ring.svg) center / contain no-repeat', fontFamily: 'var(--font-header)', fontSize: '20px', color: 'var(--white)' }}>{step.num}</div>
-              <h3 style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '20px', textTransform: 'uppercase', letterSpacing: '.3px', marginBottom: '10px', color: 'var(--white)' }}>{step.title}</h3>
-              <p style={{ color: 'var(--off)', fontSize: '14px', lineHeight: 1.65, opacity: .85 }}>{step.desc}</p>
+              <div style={{ width: '58px', height: '50px', marginBottom: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'url(/marks/ring.svg) center / contain no-repeat', fontFamily: 'var(--font-header)', fontSize: '1.25rem', color: 'var(--white)' }}>{step.num}</div>
+              <h3 style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '.3px', marginBottom: '10px', color: 'var(--white)' }}>{step.title}</h3>
+              <p style={{ color: 'var(--off)', fontSize: '.875rem', lineHeight: 1.65, opacity: .85 }}>{step.desc}</p>
             </div>
           ))}
         </div>
@@ -139,7 +133,7 @@ export default function Home() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '10px', marginTop: '48px' }}>
           {activeSports.map(sport => (
             <Link key={sport} className="sport-card" to={sportPath(sport)}>
-              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '15px', textTransform: 'uppercase', letterSpacing: '.3px' }}>{sport}</div>
+              <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.9375rem', textTransform: 'uppercase', letterSpacing: '.3px' }}>{sport}</div>
             </Link>
           ))}
         </div>
@@ -165,8 +159,8 @@ export default function Home() {
             { title: 'Strength Coaches', desc: 'Share periodization plans, lifting programs, and performance tracking tools with your community.' },
           ].map(w => (
             <div key={w.title} className="who-card">
-              <h3 style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '19px', textTransform: 'uppercase', marginBottom: '8px', color: 'var(--navy)' }}>{w.title}</h3>
-              <p style={{ fontSize: '14px', color: 'var(--muted-on-cream)', lineHeight: 1.65 }}>{w.desc}</p>
+              <h3 style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1875rem', textTransform: 'uppercase', marginBottom: '8px', color: 'var(--navy)' }}>{w.title}</h3>
+              <p style={{ fontSize: '.875rem', color: 'var(--muted-on-cream)', lineHeight: 1.65 }}>{w.desc}</p>
             </div>
           ))}
         </div>
@@ -179,7 +173,7 @@ export default function Home() {
             <h2 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(32px, 5vw, 56px)', textTransform: 'uppercase', color: 'var(--white)', marginBottom: '22px', lineHeight: 1.2 }}>
               Share your <em className="mark-underline">knowledge</em>
             </h2>
-            <p style={{ color: 'var(--off)', fontSize: '16px', maxWidth: '520px', marginBottom: '32px', lineHeight: 1.7, opacity: .85 }}>
+            <p style={{ color: 'var(--off)', fontSize: '1rem', maxWidth: '520px', marginBottom: '32px', lineHeight: 1.7, opacity: .85 }}>
               Every coach, trainer, and sports professional has something worth passing on. Create your profile, upload what you've built, and help other coaches do their jobs better.
             </p>
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
@@ -200,7 +194,7 @@ export default function Home() {
           </div>
 
           <div className="footer-col">
-            <h4>Browse</h4>
+            <h2>Browse</h2>
             <ul>
               <li><Link to={'/marketplace'}>Marketplace</Link></li>
               <li><Link to={'/coaches'}>Coaches</Link></li>
@@ -212,15 +206,15 @@ export default function Home() {
           </div>
 
           <div className="footer-col">
-            <h4>Sellers</h4>
+            <h2>Sellers</h2>
             <ul>
-              <li><a onClick={startSelling}>Start Selling</a></li>
+              <li><button type="button" onClick={startSelling}>Start Selling</button></li>
               <li><Link to={'/seller'}>My Store</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h4>Company</h4>
+            <h2>Company</h2>
             <ul>
               <li><Link to={'/terms'}>Terms of Service</Link></li>
               <li><Link to={'/privacy'}>Privacy Policy</Link></li>
@@ -231,14 +225,15 @@ export default function Home() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ color: 'var(--off)', fontSize: '.82rem', opacity: .7 }}>© 2026 <em style={{ color: 'var(--yellow)', fontStyle: 'normal' }}>Coaches Pay Coaches</em>. Built for coaches, by coaches.</div>
+          <div style={{ color: 'var(--off)', fontSize: '.875rem', opacity: .9 }}>© {new Date().getFullYear()} <em style={{ color: 'var(--yellow)', fontStyle: 'normal' }}>Coaches Pay Coaches</em>. Built for coaches, by coaches.</div>
           <div style={{ display: 'flex', gap: '1.5rem' }}>
-            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/terms'}>Terms</Link>
-            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/privacy'}>Privacy</Link>
-            <Link style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', cursor: 'pointer', textDecoration: 'none' }} to={'/refunds'}>Refunds</Link>
-            <a style={{ color: 'var(--off)', opacity: .7, fontSize: '.82rem', textDecoration: 'none' }} href="mailto:cjhappy@coachespaycoaches.org,cgiordano@coachespaycoaches.org">Contact</a>
+            <Link className="footer-small" to={'/terms'}>Terms</Link>
+            <Link className="footer-small" to={'/privacy'}>Privacy</Link>
+            <Link className="footer-small" to={'/refunds'}>Refunds</Link>
+            <a className="footer-small" href="mailto:cjhappy@coachespaycoaches.org,cgiordano@coachespaycoaches.org">Contact</a>
           </div>
         </div>
+        <TextSize />
       </footer>
     </div>
   )

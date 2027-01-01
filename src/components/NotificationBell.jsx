@@ -67,7 +67,7 @@ export default function NotificationBell() {
           <div className="account-menu" style={{ width: '300px' }}>
             <div className="account-menu-name">Notifications</div>
             {notifications.length === 0 ? (
-              <div style={{ padding: '16px 10px', textAlign: 'center', color: 'var(--muted-on-cream)', fontSize: '13px' }}>
+              <div style={{ padding: '16px 10px', textAlign: 'center', color: 'var(--muted-on-cream)', fontSize: '.875rem' }}>
                 Nothing yet — check back later.
               </div>
             ) : (
@@ -81,10 +81,10 @@ export default function NotificationBell() {
                       background: n.read ? 'transparent' : 'rgba(253,251,84,0.15)'
                     }}
                   >
-                    <div style={{ fontSize: '13px', color: 'var(--navy)', fontWeight: n.read ? 500 : 700 }}>
+                    <div style={{ fontSize: '.875rem', color: 'var(--navy)', fontWeight: n.read ? 500 : 700 }}>
                       {MESSAGES[n.type] ? MESSAGES[n.type](n) : 'New notification'}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--muted-on-cream)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '.875rem', color: 'var(--muted-on-cream)', marginTop: '2px' }}>
                       {timeAgo(n.created_at)}
                     </div>
                   </a>

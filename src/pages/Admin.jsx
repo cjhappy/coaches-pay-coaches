@@ -269,7 +269,7 @@ export default function Admin() {
         <h1>Admin <em>Dashboard</em></h1>
         <p>Manage users, listings, and platform revenue.</p>
         {lastUpdated && (
-          <p role="status" style={{ fontSize: '.8rem', marginTop: '6px' }}>
+          <p role="status" style={{ fontSize: '.875rem', marginTop: '6px' }}>
             {updateFailed
               ? `⚠️ Couldn't refresh. Showing numbers from ${lastUpdated.toLocaleTimeString()}.`
               : `● Live · updated ${lastUpdated.toLocaleTimeString()}`}
@@ -282,54 +282,54 @@ export default function Admin() {
         {/* Stats Row 1 */}
         <div className="admin-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1rem' }}>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Users</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Users</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{stats.totalUsers}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>{stats.totalSellers} sellers · {stats.totalBuyers} buyers</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>{stats.totalSellers} sellers · {stats.totalBuyers} buyers</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Listings</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Listings</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{stats.totalListings}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>{listings.filter(l => l.price === 0).length} free · {listings.filter(l => l.price > 0).length} paid</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>{listings.filter(l => l.price === 0).length} free · {listings.filter(l => l.price > 0).length} paid</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Sales</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Total Sales</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{stats.totalSales}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>avg ${stats.avgOrderValue.toFixed(2)} / order</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>avg ${stats.avgOrderValue.toFixed(2)} / order</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Platform Revenue</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Platform Revenue</div>
             <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '0 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>${stats.totalRevenue.toFixed(2)}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>${revenueThisMonth.toFixed(2)} this month · before Stripe fees</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>${revenueThisMonth.toFixed(2)} this month · before Stripe fees</div>
           </div>
         </div>
 
         {/* Stats Row 2 */}
         <div className="admin-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Verified Sellers</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Verified Sellers</div>
             <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '0 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>{stats.verifiedSellers}</div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>of {stats.totalSellers} sellers</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>of {stats.totalSellers} sellers</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Stripe Connected</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Stripe Connected</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>
               {users.filter(u => u.stripe_account_id).length}
             </div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>sellers with Stripe</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>sellers with Stripe</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Listings w/ Thumbnail</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Listings w/ Thumbnail</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>
               {listings.filter(l => l.thumbnail_url).length}
             </div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>of {stats.totalListings} total</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>of {stats.totalListings} total</div>
           </div>
           <div className="cpc-card" style={{ padding: '1.25rem' }}>
-            <div className="muted" style={{ fontSize: '.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Gross Volume</div>
+            <div className="muted" style={{ fontSize: '.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>Gross Volume</div>
             <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2rem' }}>
               ${completedPurchases.reduce((sum, p) => sum + Number(p.amount_total), 0).toFixed(2)}
             </div>
-            <div className="muted" style={{ fontSize: '.75rem', marginTop: '4px' }}>total buyer spend</div>
+            <div className="muted" style={{ fontSize: '.875rem', marginTop: '4px' }}>total buyer spend</div>
           </div>
         </div>
 
@@ -365,38 +365,38 @@ export default function Admin() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
             {filteredUsers.map(u => (
               <div key={u.id} className="cpc-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '12px', color: 'var(--yellow)', flexShrink: 0 }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--yellow)', flexShrink: 0 }}>
                   {u.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                     <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', color: 'var(--navy)' }}>{u.full_name}</div>
                     {u.verified && (
-                      <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>✓ VERIFIED</span>
+                      <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>✓ VERIFIED</span>
                     )}
                     {u.is_admin && (
-                      <span style={{ background: 'rgba(180,120,10,0.1)', border: '1px solid rgba(180,120,10,0.4)', color: '#8a5a09', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>ADMIN</span>
+                      <span style={{ background: 'rgba(180,120,10,0.1)', border: '1px solid rgba(180,120,10,0.4)', color: '#8a5a09', fontSize: '.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>ADMIN</span>
                     )}
                   </div>
-                  <div className="muted" style={{ fontSize: '.8rem' }}>
+                  <div className="muted" style={{ fontSize: '.875rem' }}>
                     {u.email} · {u.role} · joined {new Date(u.created_at).toLocaleDateString()}
                     {u.stripe_account_id && <span style={{ color: '#1a7a3e', fontWeight: 600, marginLeft: '8px' }}>· Stripe connected</span>}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '12px' }} onClick={() => navigate('/coach/' + u.id)}>
+                  <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '.875rem' }} onClick={() => navigate('/coach/' + u.id)}>
                     View
                   </button>
                   <button
                     className="btn"
-                    style={{ padding: '5px 12px', fontSize: '12px', border: '1.5px solid', borderColor: u.verified ? 'var(--navy)' : 'var(--border-on-cream)', background: u.verified ? 'var(--yellow)' : 'transparent', color: 'var(--navy)' }}
+                    style={{ padding: '5px 12px', fontSize: '.75rem', border: '1.5px solid', borderColor: u.verified ? 'var(--navy)' : 'var(--border-on-cream)', background: u.verified ? 'var(--yellow)' : 'transparent', color: 'var(--navy)' }}
                     onClick={() => toggleVerified(u.id, u.verified)}
                   >
                     {u.verified ? '✓ Verified' : 'Verify'}
                   </button>
                   <button
                     className="btn"
-                    style={{ padding: '5px 12px', fontSize: '12px', border: '1.5px solid', borderColor: u.is_admin ? '#8a5a09' : 'var(--border-on-cream)', background: u.is_admin ? 'rgba(180,120,10,0.1)' : 'transparent', color: u.is_admin ? '#8a5a09' : 'var(--muted-on-cream)' }}
+                    style={{ padding: '5px 12px', fontSize: '.875rem', border: '1.5px solid', borderColor: u.is_admin ? '#8a5a09' : 'var(--border-on-cream)', background: u.is_admin ? 'rgba(180,120,10,0.1)' : 'transparent', color: u.is_admin ? '#8a5a09' : 'var(--muted-on-cream)' }}
                     onClick={() => toggleAdmin(u.id, u.is_admin)}
                   >
                     {u.is_admin ? 'Remove Admin' : 'Make Admin'}
@@ -404,7 +404,7 @@ export default function Admin() {
                   {u.stripe_account_id && (
                     <button
                       className="btn"
-                      style={{ padding: '5px 12px', fontSize: '12px', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
+                      style={{ padding: '5px 12px', fontSize: '.875rem', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
                       disabled={disconnectingId === u.id}
                       onClick={() => disconnectSellerStripe(u.id, u.full_name)}
                     >
@@ -414,7 +414,7 @@ export default function Admin() {
                   {u.id !== user.id && (
                     <button
                       className="btn"
-                      style={{ padding: '5px 12px', fontSize: '12px', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
+                      style={{ padding: '5px 12px', fontSize: '.875rem', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
                       onClick={() => deleteProfile(u.id)}
                     >
                       Delete
@@ -438,7 +438,7 @@ export default function Admin() {
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{listing.title}</div>
-                  <div className="muted" style={{ fontSize: '.8rem' }}>
+                  <div className="muted" style={{ fontSize: '.875rem' }}>
                     by {listing.profiles?.full_name} · {listing.sport} · {listing.category} · {new Date(listing.created_at).toLocaleDateString()}
                   </div>
                 </div>
@@ -447,12 +447,12 @@ export default function Admin() {
                     {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                   </div>
                   {!listing.thumbnail_url && (
-                    <span style={{ fontSize: '10px', color: '#8a5a09', border: '1px solid rgba(180,120,10,0.35)', padding: '2px 8px', borderRadius: '100px' }}>No Thumbnail</span>
+                    <span style={{ fontSize: '.75rem', color: '#8a5a09', border: '1px solid rgba(180,120,10,0.35)', padding: '2px 8px', borderRadius: '100px' }}>No Thumbnail</span>
                   )}
-                  <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '12px' }} onClick={() => navigate('/listing/' + listing.id)}>View</button>
+                  <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '.875rem' }} onClick={() => navigate('/listing/' + listing.id)}>View</button>
                   <button
                     className="btn"
-                    style={{ padding: '5px 12px', fontSize: '12px', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
+                    style={{ padding: '5px 12px', fontSize: '.875rem', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
                     onClick={() => deleteListing(listing.id)}
                   >
                     Delete
@@ -466,9 +466,9 @@ export default function Admin() {
         {/* Sales Tab */}
         {activeTab === 'sales' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
-            <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '.85rem' }}>
+            <div className="muted" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '.875rem' }}>
               <span>{undelivered.length > 0 ? `⚠️ ${undelivered.length} download email${undelivered.length === 1 ? " hasn't" : "s haven't"} gone out` : 'You get an email if an order fails.'}</span>
-              <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '12px' }} onClick={sendTestAlert}>Send Test Alert</button>
+              <button className="btn btn-ghost-dark" style={{ padding: '5px 12px', fontSize: '.875rem' }} onClick={sendTestAlert}>Send Test Alert</button>
             </div>
             {completedPurchases.length === 0 ? (
               <div className="cpc-card" style={{ padding: '2.5rem', textAlign: 'center' }}>
@@ -478,23 +478,23 @@ export default function Admin() {
               <div key={purchase.id} className="cpc-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '2px', color: 'var(--navy)' }}>{purchase.listings?.title || purchase.listing_title}</div>
-                  <div className="muted" style={{ fontSize: '.8rem' }}>
+                  <div className="muted" style={{ fontSize: '.875rem' }}>
                     Buyer: {purchase.profiles?.full_name || purchase.guest_email || 'Guest'} · {new Date(purchase.created_at).toLocaleDateString()}{purchase.quantity > 1 && ` · ${purchase.quantity} copies`}
                   </div>
-                  {undelivered.includes(purchase) && <div style={{ color: '#b91c1c', fontSize: '.8rem', fontWeight: 700, marginTop: '4px' }}>⚠️ Download email not sent. Contact this buyer.</div>}
+                  {undelivered.includes(purchase) && <div style={{ color: '#b91c1c', fontSize: '.875rem', fontWeight: 700, marginTop: '4px' }}>⚠️ Download email not sent. Contact this buyer.</div>}
                 </div>
                 <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>${Number(purchase.amount_total).toFixed(2)}</div>
-                    <div className="muted" style={{ fontSize: '.75rem' }}>total</div>
+                    <div className="muted" style={{ fontSize: '.875rem' }}>total</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>${Number(purchase.amount_platform).toFixed(2)}</div>
-                    <div className="muted" style={{ fontSize: '.75rem' }}>your cut</div>
+                    <div className="muted" style={{ fontSize: '.875rem' }}>your cut</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="muted" style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>${Number(purchase.amount_seller).toFixed(2)}</div>
-                    <div className="muted" style={{ fontSize: '.75rem' }}>seller payout</div>
+                    <div className="muted" style={{ fontSize: '.875rem' }}>seller payout</div>
                   </div>
                 </div>
               </div>
@@ -516,7 +516,7 @@ export default function Admin() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <span className="tag" style={{ textTransform: 'uppercase' }}>{report.content_type}</span>
                       <span style={{
-                        fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', textTransform: 'uppercase',
+                        fontSize: '.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', textTransform: 'uppercase',
                         background: report.status === 'pending' ? 'rgba(180,120,10,0.1)' : report.status === 'resolved' ? 'rgba(26,122,62,0.1)' : 'var(--cream-card)',
                         color: report.status === 'pending' ? '#8a5a09' : report.status === 'resolved' ? '#1a7a3e' : 'var(--muted-on-cream)',
                         border: report.status === 'pending' ? '1px solid rgba(180,120,10,0.35)' : report.status === 'resolved' ? '1px solid rgba(26,122,62,0.3)' : '1px solid var(--border-on-cream)'
@@ -524,18 +524,18 @@ export default function Admin() {
                         {report.status}
                       </span>
                     </div>
-                    <span className="muted" style={{ fontSize: '.78rem' }}>{new Date(report.created_at).toLocaleDateString()}</span>
+                    <span className="muted" style={{ fontSize: '.875rem' }}>{new Date(report.created_at).toLocaleDateString()}</span>
                   </div>
 
-                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', color: 'var(--navy)', marginBottom: '4px' }}>
+                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.875rem', color: 'var(--navy)', marginBottom: '4px' }}>
                     Reason: {report.reason || '—'}
                   </div>
                   {report.content_snapshot && (
-                    <div style={{ background: 'var(--cream-card)', border: '1px solid var(--border-on-cream)', borderRadius: '8px', padding: '10px 14px', margin: '8px 0', color: 'var(--navy)', fontSize: '.85rem', lineHeight: 1.5 }}>
+                    <div style={{ background: 'var(--cream-card)', border: '1px solid var(--border-on-cream)', borderRadius: '8px', padding: '10px 14px', margin: '8px 0', color: 'var(--navy)', fontSize: '.875rem', lineHeight: 1.5 }}>
                       "{report.content_snapshot}"
                     </div>
                   )}
-                  <div className="muted" style={{ fontSize: '.78rem', marginBottom: report.status === 'pending' ? '12px' : 0 }}>
+                  <div className="muted" style={{ fontSize: '.875rem', marginBottom: report.status === 'pending' ? '12px' : 0 }}>
                     Reported by {report.reporter?.full_name || 'Unknown'}
                     {report.reported?.full_name && <> · About {report.reported.full_name}</>}
                   </div>
@@ -544,12 +544,12 @@ export default function Admin() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         className="btn"
-                        style={{ padding: '6px 14px', fontSize: '12px', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
+                        style={{ padding: '6px 14px', fontSize: '.875rem', background: '#fff', color: '#b91c1c', border: '1.5px solid #b91c1c' }}
                         onClick={() => deleteReportedContent(report)}
                       >
                         Delete Content
                       </button>
-                      <button className="btn btn-ghost-dark" style={{ padding: '6px 14px', fontSize: '12px' }} onClick={() => dismissReport(report.id)}>
+                      <button className="btn btn-ghost-dark" style={{ padding: '6px 14px', fontSize: '.875rem' }} onClick={() => dismissReport(report.id)}>
                         Dismiss
                       </button>
                     </div>

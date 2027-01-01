@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUnreadMessages } from '../hooks/useUnreadMessages'
+import TextSize from './TextSize'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
 import { authPath } from '../lib/authPath'
@@ -20,7 +21,7 @@ export function NavSearch({ onSearch }) {
     if (term.trim()) onSearch(term.trim())
   }
   return (
-    <form className="nav-search" role="search" onSubmit={handleSubmit}>
+    <form className="nav-search" role="search" aria-label="Whole site" onSubmit={handleSubmit}>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
       </svg>
@@ -35,6 +36,19 @@ export default function SiteNav({ active }) {
   const unreadCount = useUnreadMessages()
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
+
+  // Escape closes an open menu and goes back to the button that opened it
+  useEffect(() => {
+    if (!menuOpen && !accountOpen) return
+    const close = e => {
+      if (e.key !== 'Escape') return
+      document.querySelector(accountOpen ? '.nav-avatar' : '.hamburger-btn')?.focus()
+      setMenuOpen(false)
+      setAccountOpen(false)
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [menuOpen, accountOpen])
 
   async function handleSignOut() {
     setMenuOpen(false)
@@ -65,7 +79,7 @@ export default function SiteNav({ active }) {
   ].filter(i => i.show)
 
   return (
-    <nav className="cpc-nav">
+    <nav className="cpc-nav" aria-label="Main">
       <Link className="cpc-logo" to="/" onClick={() => setMenuOpen(false)}>
         <img src="/cpc-logo-wide.svg" alt="Coaches Pay Coaches home" />
       </Link>
@@ -87,7 +101,8 @@ export default function SiteNav({ active }) {
               : <Link className="nav-cta" to="/purchases">My Library</Link>)}
             <NotificationBell />
             <div style={{ position: 'relative' }}>
-            <button type="button" className="nav-avatar" aria-label="Account menu" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)}>
+            <button type="button" className="nav-avatar" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)}>
+              <span className="sr-only">Account menu{unreadCount > 0 && `, ${unreadCount} unread`}</span>
               <Avatar url={profile?.avatar_url} name={profile?.full_name} size={38} radius={10} />
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: accountOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M2 4l4 4 4-4" /></svg>
               {unreadCount > 0 && (
@@ -100,13 +115,13 @@ export default function SiteNav({ active }) {
                 <div className="account-menu">
                   <div className="account-menu-name">{profile?.full_name}</div>
                   {accountItems.map(item => (
-                    <a key={item.key} className={item.admin ? 'account-menu-admin' : ''} onClick={() => go(item.path)}>
+                    <Link key={item.key} className={item.admin ? 'account-menu-admin' : ''} to={item.path} onClick={() => setAccountOpen(false)}>
                       {item.label}
-                      {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}</span>}
-                    </a>
+                      {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}<span className="sr-only"> unread</span></span>}
+                    </Link>
                   ))}
                   <div className="account-menu-divider" />
-                  <a onClick={handleSignOut}>Sign Out</a>
+                  <button type="button" onClick={handleSignOut}>Sign Out</button>
                 </div>
               </>
             )}
@@ -121,7 +136,7 @@ export default function SiteNav({ active }) {
       </ul>
 
       {/* Mobile / narrow window: hamburger with everything grouped */}
-      <button className="hamburger-btn" onClick={() => setMenuOpen(v => !v)} aria-label="Menu" aria-expanded={menuOpen}>
+      <button type="button" className="hamburger-btn" onClick={() => setMenuOpen(v => !v)} aria-label="Menu" aria-expanded={menuOpen}>
         <span style={menuOpen ? { transform: 'translateY(7px) rotate(45deg)' } : undefined} />
         <span style={menuOpen ? { opacity: 0 } : undefined} />
         <span style={menuOpen ? { transform: 'translateY(-7px) rotate(-45deg)' } : undefined} />
@@ -140,21 +155,22 @@ export default function SiteNav({ active }) {
               <>
                 <div className="mobile-menu-section">Account</div>
                 {accountItems.map(item => (
-                  <a key={item.key} className={item.admin ? 'mobile-menu-admin' : ''} onClick={() => go(item.path)}>
+                  <Link key={item.key} className={item.admin ? 'mobile-menu-admin' : ''} to={item.path} onClick={() => setMenuOpen(false)}>
                     {item.label}
-                    {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}</span>}
-                  </a>
+                    {item.badge > 0 && <span className="account-menu-badge">{item.badge > 9 ? '9+' : item.badge}<span className="sr-only"> unread</span></span>}
+                  </Link>
                 ))}
                 <div className="mobile-menu-divider" />
-                <a className="mobile-menu-cta" onClick={handleSignOut}>Sign Out</a>
+                <button type="button" className="mobile-menu-cta" onClick={handleSignOut}>Sign Out</button>
               </>
             )}
             {!user && (
               <>
-                <a onClick={() => go(authPath())}>Log In</a>
-                <a className="mobile-menu-cta" onClick={() => go(authPath({ signup: true }))}>Sign Up</a>
+                <Link to={authPath()} onClick={() => setMenuOpen(false)}>Log In</Link>
+                <Link className="mobile-menu-cta" to={authPath({ signup: true })} onClick={() => setMenuOpen(false)}>Sign Up</Link>
               </>
             )}
+            <TextSize />
           </div>
         </>
       )}

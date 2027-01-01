@@ -6,16 +6,18 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { SPORTS, CATEGORIES } from '../lib/catalog'
 import { getSport } from '../lib/visitor'
+import PageTop from '../components/PageTop'
 import SiteNav from '../components/SiteNav'
 import Avatar from '../components/Avatar'
 import ReportButton from '../components/ReportButton'
+import { coachPath } from '../lib/handle'
 import ErrorState from '../components/ErrorState'
 import { authPath } from '../lib/authPath'
 
 const FIELDS = `id, user_id, title, details, sport, category, status, created_at,
-  author:profiles!resource_requests_user_id_fkey(full_name, avatar_url),
+  author:profiles!resource_requests_user_id_fkey(full_name, avatar_url, handle),
   replies:request_replies(id, user_id, message, created_at,
-    author:profiles!request_replies_user_id_fkey(full_name, avatar_url),
+    author:profiles!request_replies_user_id_fkey(full_name, avatar_url, handle),
     listing:listings(id, title, price))`
 
 const postedOn = date => new Date(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -147,8 +149,8 @@ function RequestCard({ request: r, startOpen, myListings, onChange }) {
       <div className="request-foot">
         <span className="tag">{r.sport}</span>
         {r.category && <span className="tag">{r.category}</span>}
-        <button type="button" className="link-button" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-          {open ? 'Hide replies' : replies.length ? `See ${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}` : 'Reply'}
+        <button type="button" className={'btn ' + (open ? 'btn-ghost-dark' : 'btn-green')} aria-expanded={open} onClick={() => setOpen(v => !v)}>
+          {open ? 'Close' : replies.length ? `See ${replies.length} ${replies.length === 1 ? 'Answer' : 'Answers'}` : isMine ? 'No Answers Yet' : 'I Can Help'}
         </button>
         <span style={{ flex: 1 }} />
         {isMine && <button type="button" className="link-button" onClick={() => run(supabase.from('resource_requests').update({ status: r.status === 'open' ? 'found' : 'open' }).eq('id', r.id))}>{r.status === 'open' ? 'Mark as found' : 'Reopen'}</button>}
@@ -163,7 +165,7 @@ function RequestCard({ request: r, startOpen, myListings, onChange }) {
             <div key={p.id} className="request-reply">
               <Avatar url={p.author?.avatar_url} name={p.author?.full_name} size={30} radius={8} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p className="request-meta"><Link className="text-link" to={'/coach/' + p.user_id}>{p.author?.full_name || 'A coach'}</Link> <span className="muted">{postedOn(p.created_at)}</span></p>
+                <p className="request-meta"><Link className="text-link" to={coachPath({ id: p.user_id, handle: p.author?.handle })}>{p.author?.full_name || 'A coach'}</Link> <span className="muted">{postedOn(p.created_at)}</span></p>
                 <p className="request-details">{p.message}</p>
                 {p.listing && (
                   <Link className="reply-listing" to={'/listing/' + p.listing.id}><span>{p.listing.title}</span><strong>{priceOf(p.listing)}</strong></Link>
@@ -182,6 +184,34 @@ function RequestCard({ request: r, startOpen, myListings, onChange }) {
   )
 }
 
+// Ideas to tap, so nobody has to face a blank form. These are examples and say
+// so; they never pose as requests from real coaches.
+const IDEAS = [
+  ['Zone offense for a 10U team', 'Basketball'],
+  ['My first football practice plan', 'Football'],
+  ['Warm-up for a small gym', 'Volleyball'],
+  ['4-week beginner strength program', 'Multi-Sport'],
+]
+function Starters({ first, onPick }) {
+  return (
+    <section className="starters">
+      {first && (
+        <>
+          <h2>How it works</h2>
+          <ol>
+            <li><strong>Say what you need.</strong> One sentence is enough.</li>
+            <li><strong>Coaches answer.</strong> They can point you to something or offer to make it.</li>
+            <li><strong>Use it at practice.</strong></li>
+          </ol>
+        </>
+      )}
+      <h2>{first ? 'Be the first to ask' : 'Need something too?'}</h2>
+      <p>Tap an example to start. You can change the words.</p>
+      <div className="idea-row">{IDEAS.map(([title, sport]) => <button key={title} type="button" onClick={() => onPick(title, sport)}>{title}</button>)}</div>
+    </section>
+  )
+}
+
 export default function Requests() {
   const { id } = useParams()
   const { user, profile } = useAuth()
@@ -192,6 +222,7 @@ export default function Requests() {
   const [myListings, setMyListings] = useState([])
   const [sport, setSport] = useState('All')
   const [showFound, setShowFound] = useState(false)
+  const [posted, setPosted] = useState(false)
   const wantsForm = params.get('new') === '1'
   const canSell = profile?.role === 'seller' || profile?.role === 'both'
 
@@ -212,9 +243,11 @@ export default function Requests() {
       .then(({ data }) => setMyListings((data || []).filter(l => l.price === 0 || profile?.stripe_charges_enabled)))
   }, [user?.id, canSell, profile?.stripe_charges_enabled])
 
-  function startForm() {
-    if (!user) navigate(authPath({ next: '/requests?new=1' }))
-    else setParams({ new: '1' })
+  function startForm(title = '', sport = '') {
+    const next = new URLSearchParams({ new: '1', ...(title && { title }), ...(sport && { sport }) })
+    setPosted(false)
+    if (!user) navigate(authPath({ next: '/requests?' + next }))
+    else { setParams(next); window.scrollTo({ top: 0 }) }
   }
 
   const sports = [...new Set((requests || []).map(r => r.sport))]
@@ -226,20 +259,17 @@ export default function Requests() {
       <Seo page={requestsSeo(id ? requests?.[0] : null)} />
       <SiteNav active="requests" />
 
-      <div className="dash-header request-header">
-        <div>
-          <h1>Resource Requests</h1>
-          <p>Say what you need. Coaches answer with something that fits.</p>
-        </div>
-        {!(wantsForm && user) && <button type="button" className="btn btn-green" onClick={startForm}>Post a Request</button>}
-      </div>
+      <PageTop title={id ? <>A coach <em className="mark-swipe">needs help</em></> : <>Ask <em className="mark-swipe">coaches</em></>} text={id ? 'Know something that fits? Reply below.' : 'Say what you need for your team. Any coach can answer, and it\'s free.'}>
+        {!id && !(wantsForm && user) && <button type="button" className="btn btn-green" onClick={() => startForm()}>Ask for Something</button>}
+      </PageTop>
 
       <div className="dash-body request-page">
         {id && <Link className="text-link" to="/requests">All requests</Link>}
         {wantsForm && user && (
           <RequestForm
+            key={params.toString()}
             initial={{ title: (params.get('title') || '').slice(0, 100), sport: SPORTS.includes(params.get('sport')) ? params.get('sport') : getSport() || '' }}
-            onDone={() => { setSport('All'); id ? navigate('/requests') : setParams({}); load() }}
+            onDone={() => { setPosted(true); setSport('All'); id ? navigate('/requests') : setParams({}); load() }}
             onCancel={() => setParams({})}
           />
         )}
@@ -247,9 +277,11 @@ export default function Requests() {
           <p className="request-note"><Link className="text-link" to={authPath()}>Log in or sign up</Link> to post a request. It's free.</p>
         )}
 
+        {posted && <p role="status" className="request-posted"><strong>Your request is up.</strong> When a coach answers, it shows up under the bell.</p>}
+
         {!id && (sports.length > 1 || foundCount > 0) && (
           <div className="pill-row">
-            {sports.length > 1 && ['All', ...sports].map(s => <button key={s} type="button" className="sport-choice" aria-pressed={sport === s} onClick={() => setSport(s)}>{s}</button>)}
+            {sports.length > 1 && ['All', ...sports].map(s => <button key={s} type="button" className="sport-choice" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : s}</button>)}
             {foundCount > 0 && (
               <label className="found-toggle"><input type="checkbox" checked={showFound} onChange={e => setShowFound(e.target.checked)} /> Show found requests</label>
             )}
@@ -259,10 +291,12 @@ export default function Requests() {
         {failed ? <ErrorState message="We couldn't load requests right now." onRetry={load} />
           : !requests ? <p className="muted">Loading...</p>
           : shown.length === 0 ? (
-            <div className="request-note">
-              {id ? 'This request was removed.' : requests.length ? 'No open requests here right now.' : <><strong>No requests yet.</strong> Post the first one: a drill, a practice plan, anything you wish you had for your team.</>}
-            </div>
+            id ? <p className="request-note">This request was removed.</p>
+              : requests.length ? <p className="request-note">No open requests here right now.</p>
+              : null
           ) : shown.map(r => <RequestCard key={r.id} request={r} startOpen={!!id} myListings={myListings} onChange={load} />)}
+
+        {!id && requests && !failed && !(wantsForm && user) && <Starters first={!requests.length} onPick={startForm} />}
       </div>
     </div>
   )

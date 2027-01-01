@@ -21,7 +21,7 @@ export default function EmailPreferences() {
         </label>
       ))}
       {error && <p role="alert" className="auth-error" style={{ marginTop: '1rem' }}>{error}</p>}
-      <p className="muted" style={{ fontSize: '.8rem', marginTop: '1rem' }}>You'll always get emails about your orders, sales and account security.</p>
+      <p className="muted" style={{ fontSize: '.875rem', marginTop: '1rem' }}>You'll always get emails about your orders, sales and account security.</p>
     </div>
   )
 }

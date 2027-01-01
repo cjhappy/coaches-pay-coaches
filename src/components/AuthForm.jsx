@@ -171,10 +171,10 @@ function Form() {
                 </button>
               </div>
               {roles.seller && (
-                <p style={{ color: 'var(--muted)', fontSize: '.78rem', marginTop: '.5rem' }}>To get paid, you'll connect your bank through Stripe after you sign up.</p>
+                <p style={{ color: 'var(--muted)', fontSize: '.875rem', marginTop: '.5rem' }}>To get paid, you'll connect your bank through Stripe after you sign up.</p>
               )}
               {roles.buyer && roles.seller && (
-                <p style={{ color: 'var(--green)', fontSize: '.78rem', marginTop: '.5rem' }}>✓ You'll be able to both buy and sell</p>
+                <p style={{ color: 'var(--green)', fontSize: '.875rem', marginTop: '.5rem' }}>✓ You'll be able to both buy and sell</p>
               )}
             </>
           )}
@@ -191,7 +191,7 @@ function Form() {
 
           {mode === 'login' && !forgotPassword && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem' }}>
-              <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', margin: 0, cursor: 'pointer', color: 'var(--muted)', fontSize: '.85rem', fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>
+              <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', margin: 0, cursor: 'pointer', color: 'var(--muted)', fontSize: '.875rem', fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>
                 <input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: '18px', height: '18px', margin: 0, padding: 0, accentColor: '#FDFB54' }} />
                 Remember me
               </label>

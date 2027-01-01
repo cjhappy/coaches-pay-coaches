@@ -99,9 +99,9 @@ export default function CommentSection({ listing }) {
 
   return (
     <div style={{ marginTop: '2.5rem' }}>
-      <div className="section-label" style={{ marginBottom: '1.5rem' }}>
+      <h2 className="section-label" style={{ marginBottom: '1.5rem' }}>
         Comments {comments.length > 0 && `(${comments.length})`}
-      </div>
+      </h2>
 
       <form onSubmit={handleSubmit} style={{ marginBottom: '1.5rem' }}>
         <textarea
@@ -115,8 +115,8 @@ export default function CommentSection({ listing }) {
           style={{ resize: 'vertical', marginBottom: '.5rem' }}
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="muted" style={{ fontSize: '.75rem' }}>{text.length}/{COMMENT_LIMIT}</span>
-          <button type="submit" className="btn btn-green" style={{ padding: '8px 20px', fontSize: '13px' }} disabled={submitting || !text.trim()}>
+          <span className="muted" style={{ fontSize: '.875rem' }}>{text.length}/{COMMENT_LIMIT}</span>
+          <button type="submit" className="btn btn-green" style={{ padding: '8px 20px', fontSize: '.875rem' }} disabled={submitting || !text.trim()}>
             {submitting ? 'Posting...' : user ? 'Post Comment' : 'Log In to Comment'}
           </button>
         </div>
@@ -134,16 +134,16 @@ export default function CommentSection({ listing }) {
             <div key={comment.id} className="cpc-card" style={{ padding: '1.1rem 1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '10px', color: 'var(--navy)', flexShrink: 0 }}>
+                  <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)', flexShrink: 0 }}>
                     {comment.profiles?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'}
                   </div>
                   <span style={{ color: 'var(--navy)', fontSize: '.88rem', fontWeight: 700 }}>{comment.profiles?.full_name || 'Deleted user'}</span>
                   {comment.user_id === listing.seller_id && (
-                    <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '9px', fontWeight: 700, padding: '1px 6px', borderRadius: '100px', letterSpacing: '.05em' }}>COACH</span>
+                    <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '.75rem', fontWeight: 700, padding: '1px 6px', borderRadius: '100px', letterSpacing: '.05em' }}>COACH</span>
                   )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span className="muted" style={{ fontSize: '.75rem' }}>{new Date(comment.created_at).toLocaleDateString()}</span>
+                  <span className="muted" style={{ fontSize: '.875rem' }}>{new Date(comment.created_at).toLocaleDateString()}</span>
                   {user?.id !== comment.user_id && (
                     <ReportButton
                       contentType="comment"
@@ -156,7 +156,7 @@ export default function CommentSection({ listing }) {
                     <button
                       onClick={() => handleDelete(comment.id)}
                       disabled={deletingId === comment.id}
-                      style={{ background: 'none', border: 'none', color: '#b91c1c', fontSize: '.75rem', cursor: 'pointer', padding: 0, opacity: 0.7 }}
+                      style={{ background: 'none', border: 'none', color: '#b91c1c', fontSize: '.875rem', cursor: 'pointer', padding: 0, opacity: 0.7 }}
                     >
                       {deletingId === comment.id ? 'Deleting...' : 'Delete'}
                     </button>

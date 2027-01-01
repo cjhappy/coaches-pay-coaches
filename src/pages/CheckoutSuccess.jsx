@@ -67,7 +67,7 @@ export default function CheckoutSuccess() {
               <p className="muted" style={{ fontSize: '.9rem', lineHeight: 1.7, marginBottom: '1.25rem' }}>
                 We're also emailing you a link that works for 30 days. If it doesn't arrive, <Link to="/find-order" style={linkStyle}>send it again</Link>.
               </p>
-              <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '2rem' }}>
+              <p className="muted" style={{ fontSize: '.875rem', lineHeight: 1.6, marginBottom: '2rem' }}>
                 <Link to={authPath({ signup: true, next: '/purchases' })} style={linkStyle}>Create a free account</Link> with the same email to keep this in your library.
               </p>
             </>

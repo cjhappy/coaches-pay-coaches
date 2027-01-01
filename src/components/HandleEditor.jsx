@@ -63,8 +63,8 @@ export default function HandleEditor() {
         <>
           <p style={{ color: 'var(--navy)', fontWeight: 700, overflowWrap: 'anywhere', marginBottom: '.9rem' }}>{handleLabel(handle)}</p>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} onClick={handleCopy}>{copied ? 'Copied!' : 'Copy Link'}</button>
-            <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 18px', fontSize: '13px' }} onClick={startEditing}>Change</button>
+            <button type="button" className="btn btn-green" style={{ padding: '8px 18px', fontSize: '.875rem' }} onClick={handleCopy}>{copied ? 'Copied!' : 'Copy Link'}</button>
+            <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 18px', fontSize: '.875rem' }} onClick={startEditing}>Change</button>
           </div>
         </>
       ) : (
@@ -79,12 +79,12 @@ export default function HandleEditor() {
               maxLength={HANDLE_MAX} placeholder={cleanHandle(profile?.full_name || '') || 'your-name'} required minLength={3}
               autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-describedby="page-address-note" />
           </div>
-          <p id="page-address-note" role="status" style={{ fontSize: '.82rem', margin: '6px 0 .9rem', minHeight: '1.3em', fontWeight: checked ? 700 : 400, color: error || checked?.problem ? '#b91c1c' : 'var(--navy)' }}>
+          <p id="page-address-note" role="status" style={{ fontSize: '.875rem', margin: '6px 0 .9rem', minHeight: '1.3em', fontWeight: checked ? 700 : 400, color: error || checked?.problem ? '#b91c1c' : 'var(--navy)' }}>
             {error || (checked ? checked.problem || `${wanted} is available.` : wanted.length < 3 ? 'At least 3 characters: letters, numbers and dashes.' : wanted === handle ? 'This is your address now.' : 'Checking...')}
           </p>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} disabled={saving || wanted.length < 3 || wanted === handle || !!checked?.problem}>{saving ? 'Saving...' : 'Save Address'}</button>
-            {handle && <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 18px', fontSize: '13px' }} onClick={() => setEditing(false)}>Cancel</button>}
+            <button className="btn btn-green" style={{ padding: '8px 18px', fontSize: '.875rem' }} disabled={saving || wanted.length < 3 || wanted === handle || !!checked?.problem}>{saving ? 'Saving...' : 'Save Address'}</button>
+            {handle && <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 18px', fontSize: '.875rem' }} onClick={() => setEditing(false)}>Cancel</button>}
           </div>
         </form>
       )}

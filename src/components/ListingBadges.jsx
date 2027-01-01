@@ -14,5 +14,5 @@ export function ListingBadges({ listing, style }) {
 export function BuyerCount({ listing, style }) {
   const { buyers } = useBadges(listing)
   if (!buyers) return null
-  return <p className="muted" style={{ fontSize: '.8rem', fontWeight: 600, ...style }}>Bought by {buyers}+ coaches</p>
+  return <p className="muted" style={{ fontSize: '.875rem', fontWeight: 600, ...style }}>Bought by {buyers}+ coaches</p>
 }

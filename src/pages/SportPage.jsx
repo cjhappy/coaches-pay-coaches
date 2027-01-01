@@ -56,11 +56,12 @@ export default function SportPage() {
 
         {failed ? <ErrorState message="We couldn't load these resources right now." onRetry={retry} />
           : !listings ? <p className="muted">Loading...</p>
-          : shown.length > 0 ? (
-            <div className="rgrid" style={{ marginTop: 0 }}>
+          : shown.length > 0 ? (<>
+            <h2 className="sr-only">Resources</h2>
+            <div className="rgrid" role="group" aria-label="Resources" style={{ marginTop: 0 }}>
               {shown.map(l => <ResourceCard key={l.id} listing={l} />)}
             </div>
-          ) : (
+          </>) : (
             <p style={{ color: 'var(--navy)', fontSize: '1.05rem' }}>
               {known ? `Nobody has posted ${heading.toLowerCase()} yet.` : 'That page does not exist.'} <Link className="text-link" to="/marketplace">Browse everything</Link>.
             </p>

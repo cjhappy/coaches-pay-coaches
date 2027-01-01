@@ -105,7 +105,7 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
         maxLength={TAGLINE_LIMIT}
         style={{ marginBottom: '.4rem' }}
       />
-      <div className="muted" style={{ fontSize: '.72rem', marginBottom: '1rem' }}>{tagline.length}/{TAGLINE_LIMIT} — shown under your name, above your bio</div>
+      <div className="muted" style={{ fontSize: '.875rem', marginBottom: '1rem' }}>{tagline.length}/{TAGLINE_LIMIT} — shown under your name, above your bio</div>
 
       <label className="form-label">Banner Color</label>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
@@ -130,18 +130,18 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
           <img src={bannerUrl} alt="" style={{ width: '80px', height: '44px', objectFit: 'cover', borderRadius: '6px' }} />
         )}
         <label style={{ cursor: 'pointer' }}>
-          <span className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '12px', pointerEvents: 'none' }}>
+          <span className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem', pointerEvents: 'none' }}>
             {uploading ? 'Uploading...' : bannerUrl ? 'Replace Image' : 'Upload Image'}
           </span>
           <input type="file" accept="image/*" onChange={handleBannerUpload} style={{ display: 'none' }} />
         </label>
         {bannerUrl && (
-          <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '12px' }} onClick={() => setBannerUrl(null)}>
+          <button type="button" className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem' }} onClick={() => setBannerUrl(null)}>
             Remove
           </button>
         )}
       </div>
-      <div className="muted" style={{ fontSize: '.72rem', marginBottom: '1rem' }}>If set, this replaces the banner color on your storefront.</div>
+      <div className="muted" style={{ fontSize: '.875rem', marginBottom: '1rem' }}>If set, this replaces the banner color on your storefront.</div>
 
       <label className="form-label">Social &amp; Website Links</label>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem', marginBottom: '1rem' }}>
@@ -155,7 +155,7 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
           <label className="form-label">Featured Listings (up to 3)</label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem', marginBottom: '1rem' }}>
             {listings.map(l => (
-              <label key={l.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '.85rem', color: 'var(--navy)', cursor: 'pointer' }}>
+              <label key={l.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '.875rem', color: 'var(--navy)', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={featuredIds.includes(l.id)}
@@ -171,7 +171,7 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
 
       {error && <p className="auth-error" style={{ marginBottom: '.75rem' }}>{error}</p>}
 
-      <button className="btn btn-green" style={{ padding: '8px 20px', fontSize: '13px' }} onClick={handleSave} disabled={saving || uploading}>
+      <button className="btn btn-green" style={{ padding: '8px 20px', fontSize: '.875rem' }} onClick={handleSave} disabled={saving || uploading}>
         {saving ? 'Saving...' : saved ? 'Saved ✓' : 'Save Storefront'}
       </button>
     </div>

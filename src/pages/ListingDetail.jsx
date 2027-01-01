@@ -38,7 +38,7 @@ function ErrorBox({ message }) {
   if (!message) return null
   return (
     <div style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: '8px', padding: '0.75rem 1rem', marginTop: '0.75rem' }}>
-      <p style={{ color: '#b91c1c', fontSize: '.82rem', margin: 0, lineHeight: 1.5 }}>⚠ {message}</p>
+      <p style={{ color: '#b91c1c', fontSize: '.875rem', margin: 0, lineHeight: 1.5 }}>⚠ {message}</p>
     </div>
   )
 }
@@ -150,7 +150,7 @@ export default function ListingDetail() {
       <SiteNav active="marketplace" />
 
       <div style={{ padding: '2.5rem 5%', maxWidth: '900px', margin: '0 auto' }}>
-        <button className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '13px', marginBottom: '2rem' }} onClick={() => navigate('/marketplace')}>
+        <button className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem', marginBottom: '2rem' }} onClick={() => navigate('/marketplace')}>
           Back
         </button>
 
@@ -186,7 +186,7 @@ export default function ListingDetail() {
             {reviews.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
                 <StarRating rating={Math.round(avgRating)} />
-                <span className="muted" style={{ fontSize: '.85rem' }}>
+                <span className="muted" style={{ fontSize: '.875rem' }}>
                   {avgRating.toFixed(1)} ({reviews.length} review{reviews.length !== 1 ? 's' : ''})
                 </span>
               </div>
@@ -196,7 +196,7 @@ export default function ListingDetail() {
             <LookInside listing={listing} />
             <Highlights listing={listing} />
 
-            <div className="section-label">About this resource</div>
+            <h2 className="section-label">About this resource</h2>
             <p style={{ color: 'var(--navy)', lineHeight: 1.8, fontSize: '.95rem', marginTop: '0.5rem', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
               {listing.description}
             </p>
@@ -207,11 +207,11 @@ export default function ListingDetail() {
 
             <div style={{ marginTop: '2.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-                <div className="section-label" style={{ margin: 0 }}>
+                <h2 className="section-label" style={{ margin: 0 }}>
                   Reviews {reviews.length > 0 && '(' + reviews.length + ')'}
-                </div>
+                </h2>
                 {hasPurchased && !hasReviewed && !isOwnListing && (
-                  <button className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '13px' }} onClick={() => setShowReviewForm(!showReviewForm)}>
+                  <button className="btn btn-ghost-dark" style={{ padding: '8px 16px', fontSize: '.875rem' }} onClick={() => setShowReviewForm(!showReviewForm)}>
                     {showReviewForm ? 'Cancel' : 'Write a Review'}
                   </button>
                 )}
@@ -229,12 +229,12 @@ export default function ListingDetail() {
                     <div key={review.id} className="cpc-card" style={{ padding: '1.25rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '10px', color: 'var(--navy)' }}>
+                          <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--navy)' }}>
                             {review.profiles?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'}
                           </div>
                           <span style={{ color: 'var(--navy)', fontSize: '.9rem', fontWeight: 700 }}>{review.profiles?.full_name}</span>
                         </div>
-                        <span className="muted" style={{ fontSize: '.78rem' }}>{new Date(review.created_at).toLocaleDateString()}</span>
+                        <span className="muted" style={{ fontSize: '.875rem' }}>{new Date(review.created_at).toLocaleDateString()}</span>
                       </div>
                       <StarRating rating={review.rating} size={16} />
                       {review.review && <p className="muted" style={{ fontSize: '.88rem', lineHeight: 1.6, marginTop: '8px' }}>{review.review}</p>}
@@ -252,12 +252,12 @@ export default function ListingDetail() {
               <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.2rem', marginBottom: '0.25rem' }}>
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
               </div>
-              <p className="muted" style={{ fontSize: '.85rem', marginBottom: '1.5rem' }}>
+              <p className="muted" style={{ fontSize: '.875rem', marginBottom: '1.5rem' }}>
                 {[fileKind(listing.file_name), listing.highlights?.pages > 0 && `${listing.highlights.pages} ${listing.highlights.pages === 1 ? 'page' : 'pages'}`, listing.price === 0 ? 'free to download' : 'pay once, keep it'].filter(Boolean).join(', ')}
               </p>
 
               {isOwnListing ? (
-                <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '8px', padding: '1rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
+                <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '8px', padding: '1rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.875rem', textAlign: 'center' }}>
                   This is your listing.
                   {listing.price > 0 && !sellerReady && (
                     <div style={{ marginTop: '.75rem', fontWeight: 500 }}>
@@ -278,7 +278,7 @@ export default function ListingDetail() {
                     Download Again
                   </button>
                 )}
-                <div style={{ background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.3)', borderRadius: '8px', padding: '1rem', color: '#b91c1c', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
+                <div style={{ background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.3)', borderRadius: '8px', padding: '1rem', color: '#b91c1c', fontWeight: 600, fontSize: '.875rem', textAlign: 'center' }}>
                   This resource isn't available to buy yet.
                 </div>
                 </>
@@ -289,7 +289,7 @@ export default function ListingDetail() {
                       <button className="btn btn-green" style={{ width: '100%', justifyContent: 'center' }} onClick={handleDownload}>
                         Download Again
                       </button>
-                      <p className="muted" style={{ fontSize: '.85rem', fontWeight: 700, margin: '1.25rem 0 .75rem' }}>
+                      <p className="muted" style={{ fontSize: '.875rem', fontWeight: 700, margin: '1.25rem 0 .75rem' }}>
                         Need more copies?
                       </p>
                     </>
@@ -312,7 +312,7 @@ export default function ListingDetail() {
                 />
               )}
 
-              <p className="muted" style={{ fontSize: '.75rem', textAlign: 'center', marginTop: '1rem' }}>
+              <p className="muted" style={{ fontSize: '.875rem', textAlign: 'center', marginTop: '1rem' }}>
                 {listing.price === 0 ? 'No charges.' : ''}
               </p>
             </div>
@@ -327,7 +327,7 @@ export default function ListingDetail() {
 
         {related.length > 0 && (
           <div style={{ marginTop: '3rem', borderTop: '1px solid var(--border-on-cream)', paddingTop: '2.5rem' }}>
-            <div className="section-label" style={{ marginBottom: '1.5rem' }}>More {listing.sport} Resources</div>
+            <h2 className="section-label" style={{ marginBottom: '1.5rem' }}>More {listing.sport} Resources</h2>
             <div className="rgrid">{related.map(r => <ResourceCard key={r.id} listing={r} />)}</div>
           </div>
         )}

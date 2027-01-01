@@ -11,7 +11,7 @@ export default function LookInside({ listing }) {
 
   return (
     <section className="look-inside" aria-label="Preview pages">
-      <div className="section-label">Look Inside</div>
+      <h2 className="section-label">Look Inside</h2>
       <div className="look-inside-row">
         {previews.map((url, i) => (
           <button key={url} type="button" onClick={() => setOpen(i)} aria-label={`Open preview page ${i + 1} of ${previews.length}`}>

@@ -4,13 +4,13 @@ export default function Avatar({ url, name, size = 60, radius = 14 }) {
     return (
       <img
         src={url}
-        alt={name}
+        alt="" // the name is always written beside it
         style={{ width: size, height: size, borderRadius: radius, objectFit: 'cover', flexShrink: 0 }}
       />
     )
   }
   return (
-    <div style={{
+    <div aria-hidden="true" style={{
       width: size, height: size, borderRadius: radius,
       background: 'var(--green)', display: 'flex',
       alignItems: 'center', justifyContent: 'center',

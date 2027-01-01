@@ -33,7 +33,7 @@ function CoachReviews({ reviews }) {
         {reviews.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <StarRating rating={Math.round(avgRating)} size={16} />
-            <span className="muted" style={{ fontSize: '.85rem' }}>{avgRating.toFixed(1)}</span>
+            <span className="muted" style={{ fontSize: '.875rem' }}>{avgRating.toFixed(1)}</span>
           </div>
         )}
       </div>
@@ -42,15 +42,15 @@ function CoachReviews({ reviews }) {
             <div key={review.id} className="cpc-card" style={{ padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '10px', color: 'var(--yellow)' }}>
+                  <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '.875rem', color: 'var(--yellow)' }}>
                     {review.profiles?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '??'}
                   </div>
                   <div>
                     <span style={{ color: 'var(--navy)', fontSize: '.9rem', fontWeight: 700 }}>{review.profiles?.full_name}</span>
-                    {review.listings?.title && <div className="muted" style={{ fontSize: '.75rem' }}>on {review.listings.title}</div>}
+                    {review.listings?.title && <div className="muted" style={{ fontSize: '.875rem' }}>on {review.listings.title}</div>}
                   </div>
                 </div>
-                <span className="muted" style={{ fontSize: '.78rem' }}>{new Date(review.created_at).toLocaleDateString()}</span>
+                <span className="muted" style={{ fontSize: '.875rem' }}>{new Date(review.created_at).toLocaleDateString()}</span>
               </div>
               <StarRating rating={review.rating} size={16} />
               {review.review && <p className="muted" style={{ fontSize: '.88rem', lineHeight: 1.6, marginTop: '8px' }}>{review.review}</p>}

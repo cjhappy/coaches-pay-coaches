@@ -156,18 +156,18 @@ export default function Purchases() {
                     {purchase.license === 'team' && <span className="tag">Team license</span>}
                     {purchase.quantity > 1 && <span className="tag">{purchase.quantity} copies</span>}
                     {!purchase.listings && (
-                      <span className="muted" style={{ fontSize: '10px', border: '1px solid var(--border-on-cream)', padding: '2px 6px', borderRadius: '100px' }}>Removed</span>
+                      <span className="muted" style={{ fontSize: '.75rem', border: '1px solid var(--border-on-cream)', padding: '2px 6px', borderRadius: '100px' }}>Removed</span>
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
                     {getSport(purchase) && <span className="tag">{getSport(purchase)}</span>}
                     {getCategory(purchase) && <span className="tag">{getCategory(purchase)}</span>}
                   </div>
-                  <div className="muted" style={{ fontSize: '.8rem' }}>
+                  <div className="muted" style={{ fontSize: '.875rem' }}>
                     {getFileName(purchase) && `${getFileName(purchase)} · `}Purchased {new Date(purchase.created_at).toLocaleDateString()}{purchase.bundle_title && `, in ${purchase.bundle_title}`}
                   </div>
                   {getUpdate(purchase) && (
-                    <p style={{ color: 'var(--navy)', fontSize: '.85rem', marginTop: '8px', lineHeight: 1.5 }}>
+                    <p style={{ color: 'var(--navy)', fontSize: '.875rem', marginTop: '8px', lineHeight: 1.5 }}>
                       <strong>New version, {new Date(getUpdate(purchase).updated_at).toLocaleDateString()}.</strong> {getUpdate(purchase).note || 'Download it again to get the latest file.'}
                     </p>
                   )}
@@ -179,7 +179,7 @@ export default function Purchases() {
                   </div>
                   <button
                     className="btn btn-green"
-                    style={{ padding: '8px 18px', fontSize: '13px' }}
+                    style={{ padding: '8px 18px', fontSize: '.875rem' }}
                     onClick={() => handleDownload(purchase)}
                     disabled={downloadingId === purchase.id || !getFileUrl(purchase)}
                   >

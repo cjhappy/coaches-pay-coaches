@@ -42,7 +42,7 @@ export default function AdminSite() {
       <label style={{ ...check, marginBottom: '1rem' }}><input type="checkbox" checked={form.banner_on} onChange={e => set('banner_on', e.target.checked)} style={{ marginTop: '4px' }} />Show it at the top of every page</label>
       <label className="form-label" htmlFor="bar-text">Message</label>
       <input id="bar-text" className="form-input" maxLength={90} value={form.banner_text || ''} onChange={e => set('banner_text', e.target.value)} placeholder="New this week: mid-season basketball drills" />
-      <p className="muted" style={{ fontSize: '.78rem', margin: '4px 0 1rem' }}>{(form.banner_text || '').length}/90. Keep it short so it fits on phones.</p>
+      <p className="muted" style={{ fontSize: '.875rem', margin: '4px 0 1rem' }}>{(form.banner_text || '').length}/90. Keep it short so it fits on phones.</p>
       <label className="form-label" htmlFor="bar-link">Link (optional)</label>
       <input id="bar-link" className="form-input" value={form.banner_link || ''} onChange={e => set('banner_link', e.target.value)} placeholder="/marketplace?sport=Basketball" />
       <h2 className="shelf-title" style={{ margin: '2rem 0 1rem' }}>Buyer counts</h2>

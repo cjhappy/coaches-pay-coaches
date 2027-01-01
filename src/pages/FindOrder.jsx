@@ -50,7 +50,7 @@ export default function FindOrder() {
               </button>
             </form>
           )}
-          <p className="muted" style={{ fontSize: '.85rem', marginTop: '1.5rem' }}>
+          <p className="muted" style={{ fontSize: '.875rem', marginTop: '1.5rem' }}>
             Have an account? Your files are in <Link to="/purchases" style={{ color: 'var(--navy)', fontWeight: 700 }}>My Purchases</Link>.
           </p>
         </div>

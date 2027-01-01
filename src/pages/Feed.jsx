@@ -1,310 +1,222 @@
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
 import { feedSeo } from '../lib/seo'
-import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useListings } from '../lib/listings'
+import { whatsNew, when } from '../lib/whatsNew'
+import { coachPath } from '../lib/handle'
+import { founderOf } from '../lib/founders'
+import { authPath } from '../lib/authPath'
 import Avatar from '../components/Avatar'
+import Cover from '../components/Cover'
+import PageTop from '../components/PageTop'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 import ReportButton from '../components/ReportButton'
-import { authPath } from '../lib/authPath'
 
-function PostCard({ post, currentUser, onDelete }) {
-  const navigate = useNavigate()
-  const [liked, setLiked] = useState(post.liked)
-  const [likeCount, setLikeCount] = useState(post.likeCount)
-  const [likeLoading, setLikeLoading] = useState(false)
+const PAGE = 12
+const POST_LIMIT = 1000
+const WRITER = 'full_name, avatar_url, handle, verified'
+const TABS = [['all', 'Everything'], ['listings', 'New resources'], ['request', 'Requests'], ['post', 'Posts']]
+const price = l => l.price === 0 ? 'Free' : '$' + Number(l.price).toFixed(2)
 
-  async function handleLike() {
-    if (!currentUser) { navigate(authPath()); return }
-    setLikeLoading(true)
-    if (liked) {
-      await supabase.from('likes').delete()
-        .eq('user_id', currentUser.id)
-        .eq('post_id', post.id)
-      setLiked(false)
-      setLikeCount(prev => prev - 1)
-    } else {
-      await supabase.from('likes').insert({ user_id: currentUser.id, post_id: post.id })
-      setLiked(true)
-      setLikeCount(prev => prev + 1)
-    }
-    setLikeLoading(false)
-  }
-
-  function timeAgo(date) {
-    const seconds = Math.floor((new Date() - new Date(date)) / 1000)
-    if (seconds < 60) return 'just now'
-    if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago'
-    if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago'
-    return Math.floor(seconds / 86400) + 'd ago'
-  }
-
+function Item({ coach, id, at, does, children, action }) {
   return (
-    <div className="cpc-card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
-      <div style={{ display: 'flex', gap: '12px' }}>
-        <Link to={'/coach/' + post.author_id} tabIndex={-1} aria-hidden="true" style={{ flexShrink: 0 }}>
-          <Avatar url={post.profiles?.avatar_url} name={post.profiles?.full_name} size={44} radius={12} />
-        </Link>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', flexWrap: 'wrap', gap: '4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <Link to={'/coach/' + post.author_id} style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem', textTransform: 'uppercase', color: 'var(--navy)', textDecoration: 'none' }}>
-                {post.profiles?.full_name}
-              </Link>
-              <span className="muted" style={{ fontSize: '.78rem' }}>{timeAgo(post.created_at)}</span>
-            </div>
-            {currentUser?.id === post.author_id && (
-              <button
-                onClick={() => onDelete(post.id)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--muted-on-cream)', cursor: 'pointer', fontSize: '.8rem', padding: '2px 6px' }}
-              >
-                Delete
-              </button>
-            )}
-            {currentUser && currentUser.id !== post.author_id && (
-              <ReportButton
-                contentType="post"
-                contentId={post.id}
-                reportedUserId={post.author_id}
-                contentSnapshot={post.content}
-              />
-            )}
-          </div>
-
-          <p style={{ color: 'var(--navy)', fontSize: '.95rem', lineHeight: 1.7, marginBottom: '1rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-            {post.content}
-          </p>
-
-          {post.image_url && (
-            <img src={post.image_url} alt="" style={{ width: '100%', borderRadius: '10px', marginBottom: '1rem', maxHeight: '400px', objectFit: 'cover' }} loading="lazy" decoding="async" />
-          )}
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-on-cream)' }}>
-            <button
-              onClick={handleLike}
-              disabled={likeLoading}
-              style={{
-                background: 'transparent', border: 'none', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: '6px',
-                color: liked ? '#f43f5e' : 'var(--muted-on-cream)',
-                fontFamily: 'var(--font-sub)', fontWeight: 700,
-                fontSize: '.9rem', transition: 'color .2s', padding: 0
-              }}
-            >
-              <span style={{ fontSize: '1.1rem' }}>{liked ? '❤️' : '🤍'}</span>
-              {likeCount > 0 && <span>{likeCount}</span>}
-              <span>{liked ? 'Liked' : 'Like'}</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/coach/' + post.author_id)}
-              style={{
-                background: 'transparent', border: 'none', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: '6px',
-                color: 'var(--muted-on-cream)', fontFamily: 'var(--font-sub)',
-                fontWeight: 700, fontSize: '.9rem', padding: 0
-              }}
-            >
-              <span style={{ fontSize: '1.1rem' }}>👤</span>
-              <span>View Profile</span>
-            </button>
-          </div>
+    <article className="cpc-card feed-item">
+      <header>
+        <Avatar url={coach?.avatar_url} name={coach?.full_name} size={46} radius={999} />
+        <div>
+          <h3><Link to={coachPath({ id, handle: coach?.handle })}>{coach?.full_name || 'A coach'}</Link> {does}</h3>
+          <time dateTime={at}>{when(at)}</time>
         </div>
-      </div>
-    </div>
+        {action}
+      </header>
+      {children}
+    </article>
   )
 }
 
-function CreatePost({ onPost, profile }) {
-  const [content, setContent] = useState('')
-  const [posting, setPosting] = useState(false)
-  const { user } = useAuth()
+function NewListings({ item }) {
+  const { listings, coach, who } = item
+  const extra = listings.length - 3
+  return (
+    <Item coach={coach} id={who} at={item.at} does={listings.length === 1 ? 'posted a new resource' : `posted ${listings.length} new resources`}>
+      <ul className="feed-listings">
+        {listings.slice(0, 3).map(l => <li key={l.id}><Link to={'/listing/' + l.id}><Cover listing={l} /><span><strong>{l.title}</strong><b>{price(l)}</b></span></Link></li>)}
+      </ul>
+      {extra > 0 && <Link className="text-link" to={coachPath({ id: who, handle: coach?.handle })}>See {extra} more</Link>}
+    </Item>
+  )
+}
 
-  async function handlePost(e) {
+function Request({ item }) {
+  const r = item.request
+  const answers = r.replies?.[0]?.count || 0
+  return (
+    <Item coach={r.author} id={r.user_id} at={item.at} does="is looking for">
+      <p className="feed-ask">{r.title}</p>
+      <p className="feed-small">{r.sport}{answers > 0 && `, ${answers} ${answers === 1 ? 'answer' : 'answers'} so far`}</p>
+      <Link className="btn btn-green" to={'/requests/' + r.id}>{answers ? 'See Answers' : 'I Can Help'}</Link>
+    </Item>
+  )
+}
+
+function Joined({ item }) {
+  const names = item.coaches
+  return (
+    <article className="cpc-card feed-item">
+      <header>
+        <div>
+          <h3>{names.length === 1 ? 'A new coach joined' : `${names.length} new coaches joined`}</h3>
+          <time dateTime={item.at}>{when(item.at)}</time>
+        </div>
+      </header>
+      <ul className="feed-people">{names.slice(0, 6).map(c => <li key={c.id}><Link to={coachPath(c)}><Avatar url={c.avatar_url} name={c.full_name} size={38} radius={999} />{c.full_name}</Link></li>)}</ul>
+    </article>
+  )
+}
+
+function Post({ item, onDelete }) {
+  const { user } = useAuth()
+  const { post } = item
+  const [liked, setLiked] = useState(post.liked)
+  const [likes, setLikes] = useState(post.likes)
+  const [busy, setBusy] = useState(false)
+  const mine = user?.id === post.author_id
+
+  async function like() {
+    setBusy(true)
+    const { error } = liked
+      ? await supabase.from('likes').delete().eq('user_id', user.id).eq('post_id', post.id)
+      : await supabase.from('likes').insert({ user_id: user.id, post_id: post.id })
+    setBusy(false)
+    if (error && error.code !== '23505') return // 23505: already liked in another tab
+    setLiked(!liked)
+    setLikes(n => Math.max(0, n + (liked ? -1 : 1)))
+  }
+  const heart = <svg width="20" height="20" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.7-9.2-9C1.500 7.500 4 4.500 7 4.500c2 0 3.800 1.100 5 3 1.200-1.900 3-3 5-3 3 0 5.500 3 4.200 6.500C19.500 15.300 12 20 12 20z" /></svg>
+  const count = likes > 0 && <span>{likes}<span className="sr-only"> {likes === 1 ? 'like' : 'likes'}</span></span>
+
+  return (
+    <Item coach={post.profiles} id={post.author_id} at={item.at} does=""
+      action={mine ? <button type="button" className="link-button danger" onClick={() => onDelete(post.id)}>Delete</button>
+        : <ReportButton contentType="post" contentId={post.id} reportedUserId={post.author_id} contentSnapshot={post.content} />}>
+      <p className="feed-text">{post.content}</p>
+      {post.image_url && <img className="feed-image" src={post.image_url} alt="" loading="lazy" decoding="async" />}
+      {user ? <button type="button" className="feed-like" aria-pressed={liked} onClick={like} disabled={busy}>{heart}Like{count}</button>
+        : <Link className="feed-like" to={authPath({ next: '/feed' })}>{heart}Like{count}</Link>}
+    </Item>
+  )
+}
+
+function Composer({ onPost }) {
+  const { user, profile } = useAuth()
+  const [text, setText] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [empty, setEmpty] = useState(false)
+
+  async function submit(e) {
     e.preventDefault()
-    if (!content.trim()) return
+    if (!text.trim()) { setEmpty(true); return }
     setPosting(true)
-    const { data } = await supabase.from('posts').insert({
-      author_id: user.id,
-      content: content.trim()
-    }).select('*, profiles(full_name, avatar_url)').single()
-    if (data) onPost(data)
-    setContent('')
+    setFailed(false)
+    const { data, error } = await supabase.from('posts').insert({ author_id: user.id, content: text.trim() }).select(`*, profiles(${WRITER})`).single()
     setPosting(false)
+    if (error) { setFailed(true); return } // what they wrote stays put
+    setText('')
+    onPost({ ...data, likes: 0, liked: false })
   }
 
   return (
-    <div className="cpc-card" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
-      <div style={{ display: 'flex', gap: '12px' }}>
-        <Avatar url={profile?.avatar_url} name={profile?.full_name} size={44} radius={12} />
-        <div style={{ flex: 1 }}>
-          <textarea
-            className="form-input"
-            value={content}
-            onChange={e => setContent(e.target.value)}
-            aria-label="Write a post" placeholder="Share a tip, drill, or update with the community..."
-            rows={3}
-            style={{ resize: 'none', marginBottom: '0.75rem', fontSize: '.95rem' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button
-              className="btn btn-green"
-              onClick={handlePost}
-              disabled={posting || !content.trim()}
-              style={{ padding: '8px 24px', fontSize: '13px' }}
-            >
-              {posting ? 'Posting...' : 'Post'}
-            </button>
-          </div>
-        </div>
+    <form className="cpc-card feed-write" onSubmit={submit}>
+      <label htmlFor="feed-post"><Avatar url={profile?.avatar_url} name={profile?.full_name} size={42} radius={999} />What worked at practice this week?</label>
+      <textarea id="feed-post" className="form-input" rows={3} maxLength={POST_LIMIT} value={text} onChange={e => { setText(e.target.value); setEmpty(false) }} aria-describedby={failed || empty ? 'feed-problem' : undefined} placeholder="Share a tip, a drill or a question" />
+      {(failed || empty) && <p id="feed-problem" role="alert" className="form-problem">{empty ? 'Write something first.' : "That didn't post. Nothing you wrote is lost. Please try again."}</p>}
+      <div>
+        {text.length > POST_LIMIT - 100 && <span>{POST_LIMIT - text.length} letters left</span>}
+        <button className="btn btn-green" disabled={posting}>{posting ? 'Posting...' : 'Post'}</button>
       </div>
-    </div>
+    </form>
   )
 }
 
 export default function Feed() {
-  const { user, profile, signOut } = useAuth()
-  const navigate = useNavigate()
-  const [posts, setPosts] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState('all')
-  const [followingIds, setFollowingIds] = useState([])
-  const [visibleCount, setVisibleCount] = useState(15)
-  const [fetchError, setFetchError] = useState(false)
+  const { user } = useAuth()
+  const { listings } = useListings()
+  const [posts, setPosts] = useState(null)
+  const [requests, setRequests] = useState([])
+  const [coaches, setCoaches] = useState([])
+  const [following, setFollowing] = useState(null) // ids, once asked for
+  const [failed, setFailed] = useState(false)
+  const [tab, setTab] = useState('all')
+  const [onlyMine, setOnlyMine] = useState(false)
+  const [visible, setVisible] = useState(PAGE)
 
-  useEffect(() => { fetchPosts() }, [])
-  useEffect(() => { setVisibleCount(15) }, [filter])
+  useEffect(() => { load() }, [user?.id])
+  useEffect(() => { setVisible(PAGE) }, [tab, onlyMine])
 
-  async function fetchPosts() {
-    setFetchError(false)
-    const { data: postsData, error } = await supabase
-      .from('posts')
-      .select('*, profiles(full_name, avatar_url)')
-      .order('created_at', { ascending: false })
-      .limit(50)
-
-    if (error || !postsData) { setLoading(false); setFetchError(true); return }
-
-    const postIds = postsData.map(p => p.id)
-    const { data: likesData } = await supabase
-      .from('likes')
-      .select('post_id, user_id')
-      .in('post_id', postIds)
-
-    const likeMap = {}
-    likesData?.forEach(l => {
-      if (!likeMap[l.post_id]) likeMap[l.post_id] = { count: 0, likedByMe: false }
-      likeMap[l.post_id].count++
-      if (l.user_id === user?.id) likeMap[l.post_id].likedByMe = true
-    })
-
-    const enriched = postsData.map(p => ({
-      ...p,
-      likeCount: likeMap[p.id]?.count || 0,
-      liked: likeMap[p.id]?.likedByMe || false
-    }))
-
-    setPosts(enriched)
-
-    if (user) {
-      const { data: followingData } = await supabase
-        .from('followers')
-        .select('following_id')
-        .eq('follower_id', user.id)
-      setFollowingIds((followingData || []).map(f => f.following_id))
-    }
-
-    setLoading(false)
+  async function load() {
+    setFailed(false)
+    const [p, r, c, f] = await Promise.all([
+      supabase.from('posts').select(`*, profiles(${WRITER}), likes(user_id)`).order('created_at', { ascending: false }).limit(50),
+      supabase.from('resource_requests').select('id, user_id, title, sport, created_at, author:profiles!resource_requests_user_id_fkey(full_name, avatar_url, handle), replies:request_replies(count)').eq('status', 'open').order('created_at', { ascending: false }).limit(30),
+      supabase.from('profiles').select('id, full_name, avatar_url, handle, created_at').in('role', ['seller', 'both']).order('created_at', { ascending: false }).limit(30),
+      user ? supabase.from('followers').select('following_id').eq('follower_id', user.id) : { data: [] },
+    ])
+    // Posts are the only part that has to work. The rest just adds to it.
+    if (p.error) { console.error('Could not load posts:', p.error.message); setFailed(true); return }
+    for (const other of [r, c, f]) if (other.error) console.error('Part of the feed did not load:', other.error.message)
+    setPosts(p.data.map(({ likes, ...post }) => ({ ...post, likes: likes.length, liked: likes.some(l => l.user_id === user?.id) })))
+    setRequests(r.data || [])
+    setCoaches((c.data || []).filter(coach => !founderOf(coach, [])))
+    setFollowing((f.data || []).map(row => row.following_id))
   }
 
-  async function handleDelete(postId) {
+  async function remove(id) {
     if (!confirm('Delete this post?')) return
-    await supabase.from('posts').delete().eq('id', postId)
-    setPosts(prev => prev.filter(p => p.id !== postId))
+    const { error } = await supabase.from('posts').delete().eq('id', id)
+    if (error) alert("That didn't delete. Please try again.")
+    else setPosts(before => before.filter(p => p.id !== id))
   }
 
-  function handleNewPost(post) {
-    const enriched = { ...post, likeCount: 0, liked: false }
-    setPosts(prev => [enriched, ...prev])
-  }
-
-  async function handleSignOut() {
-    await signOut()
-    navigate('/auth')
-  }
-
-  const filtered = filter === 'following'
-    ? posts.filter(p => followingIds.includes(p.author_id) || p.author_id === user?.id)
-    : posts
+  const items = useMemo(() => posts && whatsNew({ posts, listings: listings || [], requests, coaches }), [posts, listings, requests, coaches])
+  const shown = (items || []).filter(i => (tab === 'all' || i.kind === tab) && (!onlyMine || i.who === user?.id || following?.includes(i.who)))
+  const pieces = { post: Post, listings: NewListings, request: Request, joined: Joined }
 
   return (
     <div className="page-body cream-page">
       <Seo page={feedSeo()} />
       <SiteNav active="feed" />
+      <PageTop title={<>What's <em className="mark-swipe">new</em></>} text="New resources, questions and tips from coaches." />
 
-      <div style={{ maxWidth: '680px', margin: '0 auto', padding: '2rem 5%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div className="section-label" style={{ marginBottom: '4px' }}>Community</div>
-            <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: 'clamp(24px, 4vw, 36px)', textTransform: 'uppercase', lineHeight: 1, color: 'var(--navy)' }}>
-              The <em style={{ color: 'var(--navy)', fontStyle: 'normal', background: 'var(--yellow)', padding: '0 8px' }}>Feed</em>
-            </h1>
+      <div className="feed-body">
+        <div className="browse-filters">
+          <div className="page-pills" role="group" aria-label="Show">
+            {TABS.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}
+            {user && <button type="button" aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)}>Coaches I follow</button>}
           </div>
-
-          {user && (
-            <div style={{ display: 'flex', gap: '4px', background: 'var(--cream-card)', border: '1.5px solid var(--border-on-cream)', borderRadius: '8px', padding: '4px' }}>
-              <button
-                onClick={() => setFilter('all')}
-                style={{ padding: '6px 16px', minHeight: '42px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'all' ? 'var(--navy)' : 'transparent', color: filter === 'all' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setFilter('following')}
-                style={{ padding: '6px 16px', minHeight: '42px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', background: filter === 'following' ? 'var(--navy)' : 'transparent', color: filter === 'following' ? 'var(--yellow)' : 'var(--muted-on-cream)', transition: 'all .2s' }}
-              >
-                Following
-              </button>
-            </div>
-          )}
         </div>
 
-        {user && <CreatePost onPost={handleNewPost} profile={profile} />}
+        {user ? <Composer onPost={post => { setPosts(before => [post, ...(before || [])]); setOnlyMine(false); setTab(t => t === 'post' ? t : 'all') }} />
+          : <div className="ask-strip feed-join"><div><strong>Got a tip that works?</strong><span>Join free and share it with other coaches.</span></div><Link className="btn btn-green" to={authPath({ signup: true, next: '/feed' })}>Join Free</Link></div>}
 
-        {loading ? (
-          <p className="muted" style={{ textAlign: 'center', padding: '2rem' }}>Loading...</p>
-        ) : fetchError ? (
-          <ErrorState message="We couldn't load the feed right now." onRetry={fetchPosts} />
-        ) : filtered.length === 0 ? (
-          <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
-            <p className="muted" style={{ fontSize: '1rem', marginBottom: '1rem' }}>
-              {filter === 'following' ? 'No posts from coaches you follow yet.' : 'No posts yet. Be the first to post!'}
-            </p>
-            {filter === 'following' && (
-              <button className="btn btn-green" onClick={() => navigate('/coaches')}>Discover Coaches</button>
-            )}
-          </div>
-        ) : (
-          <>
-            {filtered.slice(0, visibleCount).map(post => (
-              <PostCard
-                key={post.id}
-                post={post}
-                currentUser={user}
-                onDelete={handleDelete}
-              />
-            ))}
-            {filtered.length > visibleCount && (
-              <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-                <button className="btn btn-ghost-dark" onClick={() => setVisibleCount(c => c + 15)}>
-                  Load More ({filtered.length - visibleCount} more)
-                </button>
-              </div>
-            )}
-          </>
-        )}
+        <h2 className="sr-only">Latest</h2>
+        {failed ? <ErrorState message="We couldn't load the feed right now." onRetry={load} />
+          : !items ? <p className="muted" role="status">Loading...</p>
+          : shown.length === 0 ? (
+            <div className="cpc-card feed-empty">
+              <p>{onlyMine ? "Nothing from coaches you follow yet." : tab === 'request' ? 'Nobody is asking for anything right now.' : 'Nothing here yet.'}</p>
+              <Link className="btn btn-green" to={onlyMine ? '/coaches' : tab === 'request' ? '/requests' : '/marketplace'}>{onlyMine ? 'Find Coaches' : tab === 'request' ? 'Ask for Something' : 'Browse Resources'}</Link>
+            </div>
+          ) : (
+            <>
+              {shown.slice(0, visible).map(item => { const Piece = pieces[item.kind]; return <Piece key={item.key} item={item} onDelete={remove} /> })}
+              {shown.length > visible && <button type="button" className="btn btn-ghost-dark feed-more" onClick={() => setVisible(v => v + PAGE)}>Show More</button>}
+            </>
+          )}
       </div>
     </div>
   )

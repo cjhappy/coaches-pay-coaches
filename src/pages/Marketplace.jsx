@@ -127,6 +127,7 @@ export default function Marketplace() {
           </div>
         ) : (
           <>
+            <h2 className="sr-only">Results</h2>
             <div className="rgrid">
               {listings.map(listing => (
                 <ResourceCard key={listing.id} listing={listing} save />

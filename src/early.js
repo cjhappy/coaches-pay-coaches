@@ -14,6 +14,9 @@ const ask = (table, ...params) => {
   window.__early[key] = { answer, at: Date.now() }
 }
 
+// The text size this person picked last time
+try { const size = localStorage.getItem('cpc_text'); if (size === 'big' || size === 'biggest') document.documentElement.dataset.text = size } catch { /* storage blocked */ }
+
 window.__early = {}
 const path = location.pathname.replace(/\/$/, '')
 const id = /^\/(listing|coach)\/([0-9a-f-]{36})$/.exec(path)
