@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { COACHES_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
 import Avatar from '../components/Avatar'
+import { whileOpen } from '../lib/polling'
 import { useListings, sellerStats } from '../lib/listings'
 import { RatingLine } from '../components/SellerCard'
 import Seo from '../components/Seo'
@@ -28,7 +29,10 @@ export default function Coaches() {
   const [visibleCount, setVisibleCount] = useState(24)
   const [fetchError, setFetchError] = useState(false)
 
-  useEffect(() => { fetchCoaches() }, [])
+  useEffect(() => {
+    fetchCoaches()
+    return whileOpen(fetchCoaches, 60000) // new coaches show up on a page left open
+  }, [])
   useEffect(() => { setVisibleCount(24) }, [search, sport, showFollowing])
 
   async function fetchCoaches() {

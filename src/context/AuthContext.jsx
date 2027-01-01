@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { supabase, rememberLogin, loginStorage } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
+import { listingsChanged } from '../lib/listings'
 
 const AuthContext = createContext({})
 
@@ -38,6 +39,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (profile && profile.id === user?.id) loginStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
   }, [profile, user])
+
+  // These show on your listings too. When one changes (a new photo, a new
+  // address, Stripe connected), the rest of the site picks it up right away.
+  const shown = useRef(null)
+  useEffect(() => {
+    const now = profile && JSON.stringify([profile.id, profile.full_name, profile.avatar_url, profile.handle, profile.verified, profile.role, profile.stripe_charges_enabled])
+    if (now && shown.current && shown.current !== now) listingsChanged()
+    shown.current = now
+  }, [profile])
 
   function showUser(session) {
     const next = session?.user ?? null

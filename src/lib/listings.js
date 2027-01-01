@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import { CATALOG_SELECT, CATALOG_PAGE } from './queries'
 import { peek, remember } from './cache'
+import { whileOpen } from './polling'
+import { refreshBadges } from './badges'
 
 // Every listing a visitor can get, loaded once and shared by the homepage,
 // Browse, the sport pages and "More resources". Filtering and searching
@@ -9,10 +11,13 @@ import { peek, remember } from './cache'
 //
 // This suits hundreds of listings, up to a few thousand. Past that, move the
 // filters and search back to the database.
-const FRESH_MS = 60000
+const FRESH_MS = 30000
+const CHECK_MS = 60000 // how often an open page looks for new listings
 const state = { listings: undefined, failed: false, at: 0 }
 const watchers = new Set()
 let request = null
+let again = false // something changed while a request was on its way
+let stop = null
 
 // Paid listings only show publicly once their seller can take payments.
 // Free listings always show.
@@ -38,7 +43,9 @@ async function load() {
 export function refreshListings({ force = false } = {}) {
   if (request) return request
   if (!force && state.listings && Date.now() - state.at < FRESH_MS) return Promise.resolve()
-  request = load().then(listings => {
+  request = load().then(fresh => {
+    // Nothing new keeps the same list, so the page has nothing to redraw
+    const listings = JSON.stringify(fresh) === JSON.stringify(state.listings) ? state.listings : fresh
     Object.assign(state, { listings, failed: false, at: Date.now() })
     remember('listings', listings, { keep: true })
   }).catch(err => {
@@ -47,12 +54,17 @@ export function refreshListings({ force = false } = {}) {
   }).finally(() => {
     request = null
     watchers.forEach(tell => tell())
+    if (again) { again = false; refreshListings({ force: true }) }
   })
   return request
 }
 
-// After a listing is added, changed or removed
-export const listingsChanged = () => { state.at = 0 }
+// Call this after saving any change to a listing or a coach, so every page
+// has it by the time it's opened
+export function listingsChanged() {
+  if (request) again = true
+  else refreshListings({ force: true })
+}
 
 export const findListing = id => (state.listings || peek('listings'))?.find(l => l.id === id)
 
@@ -64,7 +76,11 @@ export function useListings() {
     const watcher = () => tell(n => n + 1)
     watchers.add(watcher)
     refreshListings()
-    return () => { watchers.delete(watcher) }
+    stop ??= whileOpen(() => { refreshListings({ force: true }); refreshBadges() }, CHECK_MS)
+    return () => {
+      watchers.delete(watcher)
+      if (!watchers.size) { stop?.(); stop = null }
+    }
   }, [])
   return { listings: state.listings, failed: state.failed && !state.listings, retry: () => { state.failed = false; tell(n => n + 1); refreshListings({ force: true }) } }
 }

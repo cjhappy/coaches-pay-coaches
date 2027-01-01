@@ -35,3 +35,14 @@ export function makePoll({ every, empty, load }) {
   }
   return { use, set, check }
 }
+
+// Runs `check` every so often while the page is open and on screen, and right
+// away when someone comes back to it. Returns a way to stop.
+export function whileOpen(check, every) {
+  let checkedAt = Date.now()
+  const run = () => { if (!document.hidden) { checkedAt = Date.now(); check() } }
+  const back = () => { if (Date.now() - checkedAt > 10000) run() }
+  const timer = setInterval(run, every)
+  document.addEventListener('visibilitychange', back)
+  return () => { clearInterval(timer); document.removeEventListener('visibilitychange', back) }
+}

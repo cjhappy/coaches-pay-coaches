@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
+import { listingsChanged } from '../lib/listings'
 import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import SiteNav from '../components/SiteNav'
@@ -94,8 +95,10 @@ export default function Admin() {
 
   async function deleteListing(id) {
     if (!confirm('Delete this listing? This cannot be undone.')) return
-    await supabase.from('listings').delete().eq('id', id)
+    const { error } = await supabase.from('listings').delete().eq('id', id)
+    if (error) { alert('Delete failed: ' + error.message); return }
     setListings(prev => prev.filter(l => l.id !== id))
+    listingsChanged()
   }
 
   async function callAdminFunction(name, body) {
@@ -125,6 +128,7 @@ export default function Admin() {
       await callAdminFunction('admin-delete-user', { userId: id })
       setUsers(prev => prev.filter(u => u.id !== id))
       setListings(prev => prev.filter(l => l.seller_id !== id))
+      listingsChanged()
     } catch (err) {
       alert(err.message)
     }
@@ -136,8 +140,10 @@ export default function Admin() {
   }
 
   async function toggleVerified(userId, currentValue) {
-    await supabase.from('profiles').update({ verified: !currentValue }).eq('id', userId)
+    const { error } = await supabase.from('profiles').update({ verified: !currentValue }).eq('id', userId)
+    if (error) { alert('That did not save: ' + error.message); return }
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, verified: !currentValue } : u))
+    listingsChanged()
   }
 
   const [disconnectingId, setDisconnectingId] = useState(null)
@@ -162,6 +168,7 @@ export default function Admin() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Disconnect failed')
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, stripe_account_id: null, stripe_charges_enabled: false, stripe_payouts_enabled: false } : u))
+      listingsChanged()
     } catch (err) {
       alert('Failed to disconnect Stripe: ' + err.message)
     }
@@ -183,7 +190,10 @@ export default function Admin() {
     }
     await supabase.from('reports').update({ status: 'resolved' }).eq('id', report.id)
     setReports(prev => prev.map(r => r.id === report.id ? { ...r, status: 'resolved' } : r))
-    if (report.content_type === 'listing') setListings(prev => prev.filter(l => l.id !== report.content_id))
+    if (report.content_type === 'listing') {
+      setListings(prev => prev.filter(l => l.id !== report.content_id))
+      listingsChanged()
+    }
   }
 
   async function handleSignOut() {

@@ -6,7 +6,7 @@ import { track } from '../lib/track'
 import { addRecent } from '../lib/visitor'
 import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { openFile, requestFile } from '../lib/download'
-import { useListings, findListing } from '../lib/listings'
+import { useListings, findListing, listingsChanged } from '../lib/listings'
 import { LISTING_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
 import StarRating from '../components/StarRating'
@@ -255,7 +255,7 @@ export default function ListingDetail() {
               </div>
 
               {showReviewForm && (
-                <ReviewForm listing={listing} onSubmit={() => { setShowReviewForm(false); setHasReviewed(true); fetchListing() }} />
+                <ReviewForm listing={listing} onSubmit={() => { setShowReviewForm(false); setHasReviewed(true); fetchListing(); listingsChanged() }} />
               )}
 
               {!settled ? null : reviews.length === 0 ? (

@@ -219,7 +219,6 @@ export default function SellerDashboard() {
   }
 
   async function fetchListings() {
-    listingsChanged()
     const { data, error } = await supabase
       .from('listings')
       .select('*')
@@ -244,11 +243,13 @@ export default function SellerDashboard() {
     const { error } = await supabase.from('listings').delete().eq('id', id)
     if (error) { alert('Delete failed: ' + error.message); return }
     setListings(prev => prev.filter(l => l.id !== id))
+    listingsChanged()
   }
 
   function handleSaved({ created, update }) {
     setShowForm(false)
     fetchListings()
+    listingsChanged()
     // Only offer to share something people can already open
     if (created && (created.price === 0 || canSell)) setSharing({ listing: created, justPublished: true })
     if (update?.failed) setNotice('Your new file is saved, but we could not tell past buyers.')
