@@ -26,7 +26,7 @@ export default function HomeCoaches() {
   return (
     <section className="home-section home-coaches">
       <h2 className="section-title">Coaching is a <em className="mark-swipe">community</em></h2>
-      <p>Coaches spend countless hours building practice plans and drills, and most of it never leaves a notebook. These coaches are sharing theirs.</p>
+      <p>Coaches spend countless hours building practice plans and drills, and most of it never leaves a notebook. These coaches are sharing theirs, so new coaches don't have to start from zero.</p>
       <ul>
         {shown.map(c => (
           <li key={c.id}>

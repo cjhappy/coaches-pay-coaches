@@ -51,7 +51,7 @@ async function findPage(path) {
   }
   if (path === '/marketplace') {
     const listings = await sellable()
-    return { ...browseSeo(listings), body: `<h1>Browse Resources</h1><p>Coaching materials from real coaches across every sport.</p>${sportLinks(listings)}${cards(listings)}` }
+    return { ...browseSeo(listings), body: `<h1>Browse Resources</h1><p>New to coaching? Find a practice plan, drill or playbook made by a real coach.</p>${sportLinks(listings)}${cards(listings)}` }
   }
   if (path === '/coaches') {
     const coaches = await ask('profiles?role=in.(seller,both)&select=id,handle,full_name,bio&order=created_at.desc&limit=200')
@@ -111,7 +111,7 @@ function sportPage(all, sportSlug, categorySlug) {
 const sellable = async () => (await ask(`listings?select=${LISTING}&order=created_at.desc&limit=1000`)).filter(forSale)
 
 const homeBody = listings => `<h1>Coaches Pay Coaches</h1><p>Learn. Share. Earn.</p>
-<p>Upload your practice plans, drills, and other coaching content or browse what other coaches have shared. From first time parent coaches to seasoned pros. Every sport. Every level.</p>
+<p>Coaching a youth team? Walk in with a plan. No experience needed. Get practice plans, drills and playbooks made by real coaches, or share yours and get paid.</p>
 ${listings.length ? `<h2>Browse by Sport</h2>${sportLinks(listings)}` : ''}
 <h2>Why We Started</h2><p>Coaches spend countless hours building practice plans, drawing up drills, and developing systems that shape young athletes and most of it never leaves a notebook.</p>
 <p>We built Coaches Pay Coaches so that knowledge doesn't stay stuck in one program. Share what you've built, learn from what other coaches have figured out and get paid when someone finds your work useful.</p>

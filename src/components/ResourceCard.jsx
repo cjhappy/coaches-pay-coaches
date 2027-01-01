@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { VERIFIED_MEANS } from './CoachBadge'
 import { teamTitle } from '../lib/founders'
+import { forYouth } from '../lib/youth'
 import Avatar from './Avatar'
 import Cover from './Cover'
 import SaveButton from './SaveButton'
@@ -19,6 +20,7 @@ export default function ResourceCard({ listing: l, save = false, label }) {
         <p className="rcard-kind">{l.sport}<span> · {l.category}</span></p>
         <h3><Link to={'/listing/' + l.id}>{l.title}</Link></h3>
         {l.reviewCount > 0 && <p className="rcard-stars"><span aria-hidden="true">★</span> {l.avgRating.toFixed(1)} <small>({l.reviewCount}<span className="sr-only"> {l.reviewCount === 1 ? 'review' : 'reviews'}</span>)</small></p>}
+        {forYouth(l) && <p className="rcard-youth">For youth teams</p>}
         <BuyerCount listing={l} />
         <div className="rcard-foot">
           {coach?.full_name

@@ -20,7 +20,7 @@ const EMAILS = {
         p("**First, turn on your account.** We sent you another email with a link to tap. Can't find it? Look in spam."),
         heading('Then do these three things'),
         steps([
-          ['Post something.', 'Use a plan you already have. It takes five short steps.'],
+          ['Post something.', 'Use a plan you already have. Simple ones help new youth coaches the most.'],
           ['Connect your bank.', 'Then buyers can see your paid listings, and you can get paid.'],
           ['Tell coaches.', 'Send your link to three coaches you know.'],
         ]),

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useListings } from '../lib/listings'
 import { useBestSellers, featuredOrder } from '../lib/ranking'
 import { getSport, saveSport } from '../lib/visitor'
+import YouthAsk from './YouthAsk'
 import ResourceCard from './ResourceCard'
 
 const COUNT = 8
@@ -42,6 +43,7 @@ export default function FeaturedResources({ sports }) {
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
         <button className="btn btn-ghost-dark" onClick={() => navigate(picked ? '/marketplace?sport=' + encodeURIComponent(picked) : '/marketplace')}>{picked ? `See All ${picked}` : 'See All Resources'}</button>
       </div>
+      <YouthAsk sport={picked} />
     </section>
   )
 }

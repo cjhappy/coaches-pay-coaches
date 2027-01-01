@@ -2,7 +2,7 @@
 // the rest of the site is still downloading, and the pages pick up its
 // answers, so both have to use these exact words.
 export const CATALOG_PAGE = 500
-export const CATALOG_SELECT = 'id,title,description,sport,category,price,team_price,thumbnail_url,file_name,seller_id,created_at,profiles(full_name,avatar_url,verified,handle,stripe_charges_enabled),reviews(rating)'
+export const CATALOG_SELECT = 'id,title,description,sport,category,price,team_price,thumbnail_url,file_name,highlights,seller_id,created_at,profiles(full_name,avatar_url,verified,handle,stripe_charges_enabled),reviews(rating)'
 export const LISTING_SELECT = '*,profiles(full_name,handle,stripe_charges_enabled,avatar_url,verified),reviews(*,profiles!reviews_buyer_id_fkey(full_name,avatar_url))'
 
 // Profile fields the browser is allowed to load. Email is left out on

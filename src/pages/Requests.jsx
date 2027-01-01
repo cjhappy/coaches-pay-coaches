@@ -187,10 +187,10 @@ function RequestCard({ request: r, startOpen, myListings, onChange }) {
 // Ideas to tap, so nobody has to face a blank form. These are examples and say
 // so; they never pose as requests from real coaches.
 const IDEAS = [
-  ['Zone offense for a 10U team', 'Basketball'],
+  ['My first practice with 7-year-olds', 'Basketball'],
   ['My first football practice plan', 'Football'],
-  ['Warm-up for a small gym', 'Volleyball'],
-  ['4-week beginner strength program', 'Multi-Sport'],
+  ['Easy drills for a 10U team', 'Basketball'],
+  ['Fun warm-up for beginners', 'Multi-Sport'],
 ]
 function Starters({ first, onPick }) {
   return (
@@ -259,7 +259,7 @@ export default function Requests() {
       <Seo page={requestsSeo(id ? requests?.[0] : null)} />
       <SiteNav active="requests" />
 
-      <PageTop title={id ? <>A coach <em className="mark-swipe">needs help</em></> : <>Coach <em className="mark-swipe">requests</em></>} text={id ? 'Know something that fits? Reply below.' : 'Say what you need for your team. Any coach can answer, and it\'s free.'}>
+      <PageTop title={id ? <>A coach <em className="mark-swipe">needs help</em></> : <>Coach <em className="mark-swipe">requests</em></>} text={id ? 'Know something that fits? Reply below.' : 'New to coaching? Say what your team needs. Any coach can answer, and it\'s free.'}>
         {!id && !(wantsForm && user) && <button type="button" className="btn btn-green" onClick={() => startForm()}>Ask for Something</button>}
       </PageTop>
 

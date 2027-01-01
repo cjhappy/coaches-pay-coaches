@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
+import { forYouth } from './youth'
 import { peek, remember } from './cache'
 
 // Best sellers' ids, best first. undefined until known, [] if it can't load.
@@ -30,5 +31,6 @@ export function featuredOrder(listings, best = []) {
   }
   const rest = []
   for (let turn = 0; rest.length < listings.length - top.length; turn++) for (const line of lines.values()) if (line[turn]) rest.push(line[turn])
-  return [...top, ...rest]
+  // Then the ones for youth teams come first, since that's who we're here for
+  return [...top, ...rest].sort((a, b) => forYouth(b) - forYouth(a))
 }

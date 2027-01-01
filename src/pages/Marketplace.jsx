@@ -12,6 +12,8 @@ import { useBestSellers, featuredOrder } from '../lib/ranking'
 import ErrorState from '../components/ErrorState'
 import RecentlyViewed from '../components/RecentlyViewed'
 import BundleShelf from '../components/BundleShelf'
+import { forYouth } from '../lib/youth'
+import YouthAsk from '../components/YouthAsk'
 import { getSport } from '../lib/visitor'
 import { SPORTS as ALL_SPORTS, CATEGORIES as ALL_CATEGORIES } from '../lib/catalog'
 
@@ -35,6 +37,7 @@ export default function Marketplace() {
   const sportParam = searchParams.get('sport')
   const [sport, setSport] = useState(SPORTS.includes(sportParam) ? sportParam : 'All')
   const [category, setCategory] = useState('All')
+  const [youth, setYouth] = useState(searchParams.get('for') === 'youth')
   const searchParam = searchParams.get('search') || ''
   const [search, setSearch] = useState(searchParam)
   const [sort, setSort] = useState('featured')
@@ -57,7 +60,7 @@ export default function Marketplace() {
   }, [user])
 
   // Any filter or sort change starts from the top again
-  useEffect(() => { setVisible(PAGE_SIZE) }, [sport, category, search, sort, showFollowing])
+  useEffect(() => { setVisible(PAGE_SIZE) }, [sport, category, search, sort, showFollowing, youth])
 
   const term = search.trim().toLowerCase().replace(/\s+/g, ' ')
   const loading = !all || (showFollowing && followingIds === null)
@@ -65,6 +68,7 @@ export default function Marketplace() {
   const results = loading ? [] : ordered.filter(l =>
     (sport === 'All' || l.sport === sport) &&
     (category === 'All' || l.category === category) &&
+    (!youth || forYouth(l)) &&
     (!term || l.title?.toLowerCase().includes(term) || l.description?.toLowerCase().includes(term)) &&
     (!showFollowing || followingIds.includes(l.seller_id))
   )
@@ -76,14 +80,15 @@ export default function Marketplace() {
       <Seo page={browseSeo(all)} />
       <SiteNav active="marketplace" />
 
-      <PageTop title={<>Browse <em className="mark-swipe">resources</em></>} text="Practice plans, drills and playbooks made by real coaches." search={search} onSearch={setSearch} label="Search resources" placeholder="Try zone defense or warm-up" />
+      <PageTop title={<>Browse <em className="mark-swipe">resources</em></>} text="New to coaching? Find a practice plan, drill or playbook made by a real coach." search={search} onSearch={setSearch} label="Search resources" placeholder="Try youth basketball or warm-up" />
 
       <div className="browse-body">
 
-        {!search && category === 'All' && <BundleShelf title="Bundles" sport={sport === 'All' ? null : sport} style={{ marginBottom: '2rem' }} />}
+        {!search && !youth && category === 'All' && <BundleShelf title="Bundles" sport={sport === 'All' ? null : sport} style={{ marginBottom: '2rem' }} />}
 
         <div className="browse-filters">
-          <div className="page-pills" role="group" aria-label="Sport">
+          <div className="page-pills" role="group" aria-label="Show">
+            <button type="button" className="youth-pill" aria-pressed={youth} onClick={() => setYouth(!youth)}>Youth teams</button>
             {sportOptions.map(s => <button key={s} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : s}</button>)}
             {user && <button type="button" aria-pressed={showFollowing} onClick={() => setShowFollowing(!showFollowing)}>Coaches I follow</button>}
           </div>
@@ -143,7 +148,9 @@ export default function Marketplace() {
           </>
         )}
 
-        {!search && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginTop: '3rem' }} />}
+        {youth && !loading && !fetchError && results.length > 0 && <YouthAsk sport={sport === 'All' ? '' : sport} />}
+
+        {!search && !youth && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginTop: '3rem' }} />}
       </div>
     </div>
   )

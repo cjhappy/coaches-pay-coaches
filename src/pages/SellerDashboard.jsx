@@ -413,6 +413,9 @@ export default function SellerDashboard() {
                       <span className="tag">{listing.sport}</span>
                       <span className="tag">{listing.category}</span>
                     </div>
+                    {!listing.highlights?.ages?.length && (
+                      <button type="button" className="link-button" style={{ textAlign: 'left' }} onClick={() => openForm(listing)}>Add ages so youth coaches can find it</button>
+                    )}
                     {listing.price > 0 && !canSell && (
                       <p style={{ color: '#8a5a09', fontSize: '.875rem', fontWeight: 700, marginBottom: '8px' }}>⚠ Hidden until you connect your bank</p>
                     )}

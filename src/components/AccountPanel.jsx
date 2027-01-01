@@ -14,32 +14,37 @@ const ICONS = {
 }
 const Icon = ({ name }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
 
-// What's behind your photo: who you are, the places you go most, then the
-// rest. The same on a computer and in the phone menu.
+// What's behind your photo: who you are and every place that's yours, in one
+// small block. The same on a computer and in the phone menu.
 export default function AccountPanel({ profile, unread, onClose, onSignOut }) {
   const { pathname } = useLocation()
   const sells = profile?.role === 'seller' || profile?.role === 'both'
-  const row = (icon, label, to, extra) => (
-    <Link className={'panel-row' + (icon === 'admin' ? ' panel-admin' : '')} to={to} onClick={onClose} aria-current={pathname === to ? 'page' : undefined}>
-      <Icon name={icon} /><span>{label}</span>{extra}
-    </Link>
-  )
+  const places = [
+    ['dashboard', 'Dashboard', '/dashboard'],
+    profile && ['seller', sells ? 'My Store' : 'Start Selling', '/seller'],
+    ['purchases', 'My Library', '/purchases'],
+    ['messages', 'Messages', '/messages'],
+    ['saved', 'Saved', '/saved'],
+    ['settings', 'Settings', '/settings'],
+  ].filter(Boolean)
   return (
     <>
       <Link className="panel-who" to={profile ? (sells ? coachPath(profile) : '/settings') : '/dashboard'} onClick={onClose}>
         <Avatar url={profile?.avatar_url} name={profile?.full_name} size={54} radius={999} />
         <span><strong>{profile?.full_name || 'Your account'}</strong><span>{sells ? 'See my page' : 'Edit my account'}</span></span>
       </Link>
-      <div className="panel-main">
-        {profile && <Link to="/seller" onClick={onClose} aria-current={pathname === '/seller' ? 'page' : undefined}><Icon name="seller" />{sells ? 'My Store' : 'Start Selling'}</Link>}
-        <Link to="/purchases" onClick={onClose} aria-current={pathname === '/purchases' ? 'page' : undefined}><Icon name="purchases" />My Library</Link>
+      <div className="panel-tiles">
+        {places.map(([icon, label, to]) => (
+          <Link key={to} to={to} onClick={onClose} aria-current={pathname === to ? 'page' : undefined}>
+            <Icon name={icon} />{label}
+            {icon === 'messages' && unread > 0 && <b>{unread > 9 ? '9+' : unread}<span className="sr-only"> new</span></b>}
+          </Link>
+        ))}
       </div>
-      {row('messages', 'Messages', '/messages', unread > 0 && <b className="panel-count">{unread > 9 ? '9+' : unread} new</b>)}
-      {row('saved', 'Saved', '/saved')}
-      {row('dashboard', 'Dashboard', '/dashboard')}
-      {row('settings', 'Account Settings', '/settings')}
-      {profile?.is_admin && row('admin', 'Admin', '/admin')}
-      <button type="button" className="panel-row panel-out" onClick={onSignOut}><Icon name="out" /><span>Sign Out</span></button>
+      <div className="panel-end">
+        {profile?.is_admin && <Link to="/admin" onClick={onClose} aria-current={pathname === '/admin' ? 'page' : undefined}><Icon name="admin" />Admin</Link>}
+        <button type="button" onClick={onSignOut}><Icon name="out" />Sign Out</button>
+      </div>
     </>
   )
 }

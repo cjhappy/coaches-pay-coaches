@@ -389,6 +389,7 @@ export default function ListingForm({ listing, listings = [], onSave, onCancel }
       {show(2) && (
         <section>
           {!isNew && <h3>About it</h3>}
+          <p className="post-hint youth-hint">Lots of coaches here are new and coach young kids. Tap every age this works for, so they can find it.</p>
           <Pills label="Who is it for?" options={AGES} value={facts.ages} onChange={v => setFact('ages', v)} />
           <Pills label="What's inside?" options={INSIDE} value={facts.inside} onChange={v => setFact('inside', v)} />
           <label className="post-label" htmlFor="listing-description">Describe it in your own words</label>

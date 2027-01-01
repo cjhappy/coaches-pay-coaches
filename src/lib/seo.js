@@ -40,18 +40,18 @@ const itemList = listings => ({
 
 export const homeSeo = () => ({
   path: '/',
-  title: `${NAME} | Practice Plans, Drills & Playbooks`,
-  description: 'Coaches Pay Coaches is a marketplace where coaches buy and sell practice plans, drills, playbooks and more. Built by coaches, for coaches.',
+  title: `${NAME} | Practice Plans for Youth Coaches`,
+  description: 'New to coaching? Get practice plans, drills and playbooks for your youth team, made by real coaches. Or share yours and get paid.',
   data: graph(
-    { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, url: SITE + '/', logo: SITE + '/icon-512.png', description: 'A marketplace where coaches buy and sell practice plans, drills, playbooks and other coaching resources.' },
+    { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, url: SITE + '/', logo: SITE + '/icon-512.png', description: 'A marketplace where youth coaches get practice plans, drills and playbooks made by other coaches.' },
     { '@type': 'WebSite', '@id': SITE + '/#site', name: NAME, alternateName: ['CoachesPayCoaches', 'coachespaycoaches.org'], url: SITE + '/', publisher: { '@id': SITE + '/#org' } },
   ),
 })
 
 export const browseSeo = (listings = []) => ({
   path: '/marketplace',
-  title: branded('Practice Plans, Drills & Playbooks for Coaches'),
-  description: 'Browse practice plans, drills, playbooks, season plans and more, made by real coaches in every sport. Free and paid downloads.',
+  title: branded('Youth Practice Plans, Drills & Playbooks'),
+  description: 'Browse practice plans, drills and playbooks for youth and school teams, made by real coaches. Free and paid downloads.',
   data: listings.length ? graph({ '@type': 'CollectionPage', name: 'Browse coaching resources', url: SITE + '/marketplace', mainEntity: itemList(listings) }) : null,
 })
 

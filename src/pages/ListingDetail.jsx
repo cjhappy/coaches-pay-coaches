@@ -17,6 +17,7 @@ import { listingSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
 import ReportButton from '../components/ReportButton'
 import SellerCard from '../components/SellerCard'
+import { forYouth } from '../lib/youth'
 import Avatar from '../components/Avatar'
 import Cover from '../components/Cover'
 import ResourceCard from '../components/ResourceCard'
@@ -160,6 +161,7 @@ export default function ListingDetail() {
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <ListingBadges listing={listing} />
+              {forYouth(listing) && <Link className="tag" to="/marketplace?for=youth">For youth teams</Link>}
               {listing.sport && <Link className="tag" to={sportPath(listing.sport)}>{listing.sport}</Link>}
               {listing.sport && listing.category && <Link className="tag" to={sportPath(listing.sport, listing.category)}>{listing.category}</Link>}
             </div>
