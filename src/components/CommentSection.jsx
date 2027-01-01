@@ -105,6 +105,7 @@ export default function CommentSection({ listing }) {
 
       <form onSubmit={handleSubmit} style={{ marginBottom: '1.5rem' }}>
         <textarea
+          aria-label="Write a comment"
           className="form-input"
           value={text}
           onChange={e => setText(e.target.value.slice(0, COMMENT_LIMIT))}

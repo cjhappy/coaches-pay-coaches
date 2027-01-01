@@ -72,7 +72,7 @@ export default function CheckoutSuccess() {
               </p>
             </>
           )}
-          <button className="btn btn-ghost-dark" onClick={() => navigate('/marketplace')}>Browse the Marketplace →</button>
+          <button className="btn btn-ghost-dark" onClick={() => navigate('/marketplace')}>Browse the Marketplace</button>
         </div>
       </div>
     </div>

@@ -188,7 +188,7 @@ export default function Messages() {
           flexShrink: 0
         }}>
           <div style={{ padding: '1.25rem', borderBottom: '1px solid var(--border)' }}>
-            <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase' }}>Messages</div>
+            <h1 style={{ fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase' }}>Messages</h1>
             <MessageEmailSwitch />
           </div>
 

@@ -2,7 +2,7 @@ import Seo from '../components/Seo'
 import { feedSeo } from '../lib/seo'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Avatar from '../components/Avatar'
 import SiteNav from '../components/SiteNav'
@@ -44,18 +44,15 @@ function PostCard({ post, currentUser, onDelete }) {
   return (
     <div className="cpc-card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
       <div style={{ display: 'flex', gap: '12px' }}>
-        <div onClick={() => navigate('/coach/' + post.author_id)} style={{ cursor: 'pointer', flexShrink: 0 }}>
+        <Link to={'/coach/' + post.author_id} tabIndex={-1} aria-hidden="true" style={{ flexShrink: 0 }}>
           <Avatar url={post.profiles?.avatar_url} name={post.profiles?.full_name} size={44} radius={12} />
-        </div>
+        </Link>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', flexWrap: 'wrap', gap: '4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span
-                onClick={() => navigate('/coach/' + post.author_id)}
-                style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--navy)' }}
-              >
+              <Link to={'/coach/' + post.author_id} style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem', textTransform: 'uppercase', color: 'var(--navy)', textDecoration: 'none' }}>
                 {post.profiles?.full_name}
-              </span>
+              </Link>
               <span className="muted" style={{ fontSize: '.78rem' }}>{timeAgo(post.created_at)}</span>
             </div>
             {currentUser?.id === post.author_id && (
@@ -81,7 +78,7 @@ function PostCard({ post, currentUser, onDelete }) {
           </p>
 
           {post.image_url && (
-            <img src={post.image_url} alt="post" style={{ width: '100%', borderRadius: '10px', marginBottom: '1rem', maxHeight: '400px', objectFit: 'cover' }} loading="lazy" decoding="async" />
+            <img src={post.image_url} alt="" style={{ width: '100%', borderRadius: '10px', marginBottom: '1rem', maxHeight: '400px', objectFit: 'cover' }} loading="lazy" decoding="async" />
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-on-cream)' }}>
@@ -147,7 +144,7 @@ function CreatePost({ onPost, profile }) {
             className="form-input"
             value={content}
             onChange={e => setContent(e.target.value)}
-            placeholder="Share a tip, drill, or update with the community..."
+            aria-label="Write a post" placeholder="Share a tip, drill, or update with the community..."
             rows={3}
             style={{ resize: 'none', marginBottom: '0.75rem', fontSize: '.95rem' }}
           />

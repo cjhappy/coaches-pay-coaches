@@ -30,9 +30,9 @@ export default function ResetPassword() {
       <div className="auth-card">
         <img src="/cpc-logo-tagline.svg" alt="Coaches Pay Coaches" className="auth-logo-img" />
         {!user ? (
-          <p className="auth-sub">This reset link has expired or was already used. <Link to="/auth" style={{ color: 'var(--yellow)', fontWeight: 700 }}>Go to Log In</Link> and choose "Forgot password?" to get a new one.</p>
+          <h1 className="auth-sub">This reset link has expired or was already used. <Link to="/auth" style={{ color: 'var(--yellow)', fontWeight: 700 }}>Go to Log In</Link> and choose "Forgot password?" to get a new one.</h1>
         ) : <>
-        <p className="auth-sub">Choose a new password.</p>
+        <h1 className="auth-sub">Choose a new password.</h1>
         <form onSubmit={handleSubmit}>
           <label>New Password
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} />
@@ -43,7 +43,7 @@ export default function ResetPassword() {
           {error && <p className="auth-error">{error}</p>}
           {message && <p className="auth-message">{message}</p>}
           <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? 'Updating...' : 'Update Password →'}
+            {loading ? 'Updating...' : 'Update Password'}
           </button>
         </form>
         </>}

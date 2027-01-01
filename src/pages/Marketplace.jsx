@@ -88,7 +88,7 @@ export default function Marketplace() {
           <input
             className="form-input"
             style={{ paddingLeft: '2.5rem', background: 'var(--navy-light)', borderColor: 'var(--border)', color: 'var(--white)' }}
-            placeholder="Search resources..."
+            aria-label="Search resources" placeholder="Search resources..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -105,19 +105,19 @@ export default function Marketplace() {
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label className="form-label">Sport</label>
-            <select className="form-input" value={sport} onChange={e => setSport(e.target.value)}>
+            <select aria-label="Sport" className="form-input" value={sport} onChange={e => setSport(e.target.value)}>
               {sportOptions.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label className="form-label">Category</label>
-            <select className="form-input" value={category} onChange={e => setCategory(e.target.value)}>
+            <select aria-label="Category" className="form-input" value={category} onChange={e => setCategory(e.target.value)}>
               {categoryOptions.map(c => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label className="form-label">Sort By</label>
-            <select className="form-input" value={sort} onChange={e => setSort(e.target.value)}>
+            <select aria-label="Sort by" className="form-input" value={sort} onChange={e => setSort(e.target.value)}>
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
               <option value="price-low">Price: Low to High</option>
@@ -146,7 +146,7 @@ export default function Marketplace() {
         </div>
 
         {/* Sport pills */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
+        <div className="page-pills" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
           {sportOptions.map(s => (
             <button
               key={s}
@@ -177,7 +177,7 @@ export default function Marketplace() {
                   No listings from coaches you follow yet.
                 </p>
                 <button className="btn btn-green" onClick={() => navigate('/coaches')}>
-                  Discover Coaches →
+                  Discover Coaches
                 </button>
               </>
             ) : (

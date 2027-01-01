@@ -67,7 +67,7 @@ export default function Home() {
         <div className="hero-search hero-sub-el"><NavSearch onSearch={term => navigate('/marketplace?search=' + encodeURIComponent(term))} /></div>
 
         <div className="hero-btns-el" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
-          <Link className="btn btn-green" to="/marketplace">Browse What Coaches Share →</Link>
+          <Link className="btn btn-green" to="/marketplace">Browse What Coaches Share</Link>
           <button className="btn btn-ghost" onClick={startSelling}>Share Your Content</button>
         </div>
 
@@ -94,7 +94,7 @@ export default function Home() {
       <RecentlyViewed style={{ padding: '70px 5% 0' }} />
 
       {/* WHY WE STARTED */}
-      <section style={{ padding: '90px 5%', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
+      <section className="home-section" style={{ padding: '90px 5%', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
         <div className="section-label section-label-on-cream">Why We Started</div>
         <h2 className="section-title">Coaching is a <em className="mark-swipe">community</em></h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', color: 'var(--muted-on-cream)', fontSize: '1.05rem', lineHeight: 1.8 }}>
@@ -109,12 +109,12 @@ export default function Home() {
           </p>
         </div>
         <button className="btn btn-green" style={{ marginTop: '2rem' }} onClick={() => navigate(user ? '/marketplace' : authPath({ signup: true }))}>
-          Join the Community →
+          Join the Community
         </button>
       </section>
 
       {/* HOW IT WORKS */}
-      <section style={{ padding: '90px 5%', background: 'var(--navy)', color: 'var(--cream)' }}>
+      <section className="home-section" style={{ padding: '90px 5%', background: 'var(--navy)', color: 'var(--cream)' }}>
         <div style={{ marginBottom: '52px' }}>
           <div className="section-label">How It Works</div>
           <h2 className="section-title" style={{ color: 'var(--white)' }}>Four steps. <em className="mark-box">Start today.</em></h2>
@@ -138,7 +138,7 @@ export default function Home() {
 
       {/* SPORTS */}
       {activeSports.length > 0 && (
-      <div style={{ background: 'var(--cream)', padding: '90px 5%' }}>
+      <div className="home-section" style={{ background: 'var(--cream)', padding: '90px 5%' }}>
         <div className="section-label section-label-on-cream">Browse by Sport</div>
         <h2 className="section-title">Every sport. <em className="mark-swipe">Every level.</em></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '10px', marginTop: '48px' }}>
@@ -149,16 +149,16 @@ export default function Home() {
           ))}
         </div>
         <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-          <Link className="btn btn-ghost-dark" to="/marketplace">View All Sports →</Link>
+          <Link className="btn btn-ghost-dark" to="/marketplace">View All Sports</Link>
         </div>
       </div>
       )}
 
       {/* WHO IT'S FOR */}
-      <section style={{ padding: '90px 5%', background: 'var(--white)' }}>
+      <section className="home-section" style={{ padding: '90px 5%', background: 'var(--white)' }}>
         <div className="section-label section-label-on-cream">Who It's For</div>
         <h2 className="section-title">Built for everyone <em className="mark-swipe">in the game</em></h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px', marginTop: '48px' }}>
+        <div className="who-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px', marginTop: '48px' }}>
           {[
             { title: 'Youth & Club Coaches', desc: 'Find age-appropriate drills, practice plans, and competitive systems to develop your athletes.' },
             { title: 'High School Coaches', desc: 'Access full season plans, film breakdown tools, and recruiting guidance for your program.' },
@@ -178,7 +178,7 @@ export default function Home() {
       </section>
 
       {/* BECOME A SELLER CTA */}
-      <section style={{ background: 'var(--navy)', padding: '90px 5%' }}>
+      <section className="home-section" style={{ background: 'var(--navy)', padding: '90px 5%' }}>
         <div className="seller-cta">
           <div>
             <h2 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(32px, 5vw, 56px)', textTransform: 'uppercase', color: 'var(--white)', marginBottom: '22px', lineHeight: 1.2 }}>
@@ -188,7 +188,7 @@ export default function Home() {
               Every coach, trainer, and sports professional has something worth passing on. Create your profile, upload what you've built, and help other coaches do their jobs better.
             </p>
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-              <button className="btn btn-green" onClick={startSelling}>Become a Seller →</button>
+              <button className="btn btn-green" onClick={startSelling}>Become a Seller</button>
               <Link className="btn btn-ghost" to="/marketplace">Browse Resources</Link>
             </div>
           </div>

@@ -95,7 +95,7 @@ export default function Coaches() {
           <input
             className="form-input"
             style={{ paddingLeft: '2.5rem', background: 'var(--navy-light)', borderColor: 'var(--border)', color: 'var(--white)' }}
-            placeholder="Search coaches by name or specialty..."
+            aria-label="Search coaches" placeholder="Search coaches by name or specialty..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -126,7 +126,7 @@ export default function Coaches() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
+        <div className="page-pills" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
           {SPORTS.filter(s => s === 'All' || s === sport || coaches.some(c => c.sports.includes(s))).map(s => (
             <button
               key={s}
@@ -175,15 +175,7 @@ export default function Coaches() {
                         <Link to={coachPath(coach)} style={{ color: 'inherit', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>{coach.full_name}</Link>
                       </div>
                       {coach.verified && (
-                        <span style={{
-                          display: 'inline-flex', alignItems: 'center',
-                          background: 'var(--yellow)', border: '1px solid var(--navy)',
-                          color: 'var(--navy)', fontSize: '9px', fontWeight: 700,
-                          padding: '2px 7px', borderRadius: '100px', letterSpacing: '.06em',
-                          textTransform: 'uppercase', whiteSpace: 'nowrap', flexShrink: 0
-                        }}>
-                          ✓ Verified
-                        </span>
+                        <span className="verified">✓ Verified</span>
                       )}
                     </div>
                     <RatingLine stats={sellerStats(all, coach.id)} style={{ marginBottom: '5px' }} />

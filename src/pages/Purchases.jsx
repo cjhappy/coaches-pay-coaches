@@ -135,7 +135,7 @@ export default function Purchases() {
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
             <DrawnTile mark="play" />
             <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't purchased anything yet.</p>
-            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace →</button>
+            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace</button>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -183,7 +183,7 @@ export default function Purchases() {
                     onClick={() => handleDownload(purchase)}
                     disabled={downloadingId === purchase.id || !getFileUrl(purchase)}
                   >
-                    {downloadingId === purchase.id ? 'Generating...' : 'Download →'}
+                    {downloadingId === purchase.id ? 'Generating...' : 'Download'}
                   </button>
                 </div>
 

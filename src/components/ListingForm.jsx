@@ -325,7 +325,7 @@ export default function ListingForm({ listing, onSave, onCancel }) {
 
         <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
           <button type="submit" className="btn btn-green" disabled={loading || preview?.busy || priceInvalid || teamPriceInvalid}>
-            {preview?.busy ? 'Making Preview...' : loading ? 'Saving...' : listing ? 'Save Changes →' : 'Publish Listing →'}
+            {preview?.busy ? 'Making Preview...' : loading ? 'Saving...' : listing ? 'Save Changes' : 'Publish Listing'}
           </button>
           <button type="button" className="btn btn-ghost-dark" onClick={onCancel}>Cancel</button>
         </div>

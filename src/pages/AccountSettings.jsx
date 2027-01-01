@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { Helmet } from 'react-helmet-async'
 import SiteNav from '../components/SiteNav'
 import EmailPreferences from '../components/EmailPreferences'
+import AvatarUploader from '../components/AvatarUploader'
 import HandleEditor from '../components/HandleEditor'
 
 const ROLES = { buyer: 'Buyer account', seller: 'Seller account', both: 'Buyer and seller account' }
@@ -114,6 +115,7 @@ export default function AccountSettings() {
 
       <div className="dash-body settings-grid">
         <div>
+          <section className="cpc-card"><AvatarUploader /></section>
           <HandleEditor />
           <section className="cpc-card">
             <h2>Login</h2>

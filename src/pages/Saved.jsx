@@ -62,9 +62,8 @@ export default function Saved() {
           <ErrorState message="We couldn't load your saved listings right now." onRetry={fetchSaved} />
         ) : saved.length === 0 ? (
           <div className="cpc-card" style={{ padding: '3rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔖</div>
-            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>You haven't saved anything yet.</p>
-            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace →</button>
+            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>Nothing saved yet. Tap the bookmark on any resource to keep it here.</p>
+            <button className="btn btn-green" onClick={() => navigate('/marketplace')}>Browse the Marketplace</button>
           </div>
         ) : (
           <div className="dash-grid">

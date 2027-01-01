@@ -14,6 +14,7 @@ import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
 import Seo from '../components/Seo'
 import { listingSeo } from '../lib/seo'
+import CopyForInstagram from '../components/CopyForInstagram'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ReportButton from '../components/ReportButton'
@@ -57,11 +58,9 @@ function ShareCard({ url, title, onMakeGraphic }) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
         <a href={twitterUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.75rem 1rem', background: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', textDecoration: 'none', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>
-          X - Share on X
+          Share on X
         </a>
-        <button onClick={() => { navigator.clipboard.writeText(url); alert('Link copied! Paste it in your Instagram bio, story, or DM.') }} style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.75rem 1rem', background: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', letterSpacing: '.05em', width: '100%', textAlign: 'left' }}>
-          Copy Link for Instagram
-        </button>
+        <CopyForInstagram url={url} />
         <CopyLinkButton url={url} />
         {onMakeGraphic && <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={onMakeGraphic}>Make a Share Graphic</button>}
       </div>
@@ -190,7 +189,7 @@ export default function ListingDetail() {
         </button>
 
         <div className="listing-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem', alignItems: 'start' }}>
-          <div>
+          <div className="listing-about">
             {listing.thumbnail_url ? (
               <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '260px', objectFit: 'cover', borderRadius: '12px', marginBottom: '1.5rem' }} />
             ) : (
@@ -240,6 +239,8 @@ export default function ListingDetail() {
               {listing.description}
             </p>
 
+          </div>
+          <div className="listing-talk">
             <BundleShelf title="Get it in a bundle" sellerId={listing.seller_id} listingId={listing.id} style={{ marginTop: '2.5rem' }} />
 
             <div style={{ marginTop: '2.5rem' }}>
@@ -284,7 +285,7 @@ export default function ListingDetail() {
             <CommentSection listing={listing} />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="listing-side" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div ref={buyBox} className="cpc-card listing-buy-box" style={{ padding: '1.75rem' }}>
               <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '2.2rem', marginBottom: '0.25rem' }}>
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}

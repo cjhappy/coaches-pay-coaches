@@ -51,9 +51,9 @@ export default function FeaturedResources({ sports }) {
           ))}
         </div>
       )}
-      <div className="resource-grid">{shown.map(l => <ResourceCard key={l.id} listing={l} />)}</div>
+      <div className="resource-grid swipe-row">{shown.map(l => <ResourceCard key={l.id} listing={l} />)}</div>
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-        <button className="btn btn-ghost-dark" onClick={() => navigate(picked ? '/marketplace?sport=' + encodeURIComponent(picked) : '/marketplace')}>{picked ? `See All ${picked} →` : 'See All Resources →'}</button>
+        <button className="btn btn-ghost-dark" onClick={() => navigate(picked ? '/marketplace?sport=' + encodeURIComponent(picked) : '/marketplace')}>{picked ? `See All ${picked}` : 'See All Resources'}</button>
       </div>
     </section>
   )

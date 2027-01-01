@@ -101,7 +101,7 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
         className="form-input"
         value={tagline}
         onChange={e => setTagline(e.target.value.slice(0, TAGLINE_LIMIT))}
-        placeholder="e.g. Youth basketball skills coach, 10 years"
+        aria-label="Tagline" placeholder="e.g. Youth basketball skills coach, 10 years"
         maxLength={TAGLINE_LIMIT}
         style={{ marginBottom: '.4rem' }}
       />
@@ -145,9 +145,9 @@ export default function StorefrontEditor({ profile, listings, setProfile }) {
 
       <label className="form-label">Social &amp; Website Links</label>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem', marginBottom: '1rem' }}>
-        <input className="form-input" value={instagramUrl} onChange={e => setInstagramUrl(e.target.value)} placeholder="Instagram URL" />
-        <input className="form-input" value={twitterUrl} onChange={e => setTwitterUrl(e.target.value)} placeholder="X / Twitter URL" />
-        <input className="form-input" value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} placeholder="Website URL" />
+        <input className="form-input" value={instagramUrl} onChange={e => setInstagramUrl(e.target.value)} aria-label="Instagram" placeholder="Instagram URL" />
+        <input className="form-input" value={twitterUrl} onChange={e => setTwitterUrl(e.target.value)} aria-label="X or Twitter" placeholder="X / Twitter URL" />
+        <input className="form-input" value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} aria-label="Website" placeholder="Website URL" />
       </div>
 
       {listings.length > 0 && (

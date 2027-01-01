@@ -10,7 +10,6 @@ export default function ReviewForm({ listing, onSubmit }) {
   const [review, setReview] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [hover, setHover] = useState(0)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -43,24 +42,7 @@ export default function ReviewForm({ listing, onSubmit }) {
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '1rem' }}>
           <label className="form-label">Your Rating</label>
-          <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
-            {[1, 2, 3, 4, 5].map(star => (
-              <span
-                key={star}
-                onClick={() => setRating(star)}
-                onMouseEnter={() => setHover(star)}
-                onMouseLeave={() => setHover(0)}
-                style={{
-                  fontSize: '28px',
-                  color: star <= (hover || rating) ? '#c8860a' : 'var(--border-on-cream)',
-                  cursor: 'pointer',
-                  transition: 'color .15s'
-                }}
-              >
-                ★
-              </span>
-            ))}
-          </div>
+          <StarRating interactive rating={rating} size={30} onRate={setRating} />
         </div>
 
         <div style={{ marginBottom: '1rem' }}>

@@ -114,14 +114,14 @@ function Form() {
       <Helmet><title>Log In or Sign Up | Coaches Pay Coaches</title><meta name="robots" content="noindex" /></Helmet>
       <div className="auth-card">
         <img src="/cpc-logo-tagline.svg" alt="Coaches Pay Coaches — Learn. Share. Earn." className="auth-logo-img" />
-        <p className="auth-sub">
-          {forgotPassword ? 'Reset your password.' : mode === 'login' ? 'Welcome back, Coach.' : 'Join the community.'}
-        </p>
+        <h1 className="auth-sub">
+          {forgotPassword ? 'Reset your password.' : mode === 'login' ? 'Welcome back, Coach.' : 'Create your free account.'}
+        </h1>
 
         {!forgotPassword && (
           <div className="auth-toggle">
-            <button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')} type="button">Log In</button>
-            <button className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')} type="button">Sign Up</button>
+            <button aria-pressed={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')} type="button">Log In</button>
+            <button aria-pressed={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')} type="button">Sign Up</button>
           </div>
         )}
 
@@ -129,26 +129,28 @@ function Form() {
           {mode === 'signup' && !forgotPassword && (
             <>
               <label>Full Name
-                <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your name" maxLength={80} required />
+                <input type="text" autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your name" maxLength={80} required />
               </label>
 
-              <label style={{ marginBottom: '.5rem' }}>I want to... (select all that apply)</label>
-              <div className="role-picker">
+              <p className="auth-label" id="role-question">I want to (pick one or both)</p>
+              <div className="role-picker" role="group" aria-labelledby="role-question">
                 <button
                   type="button"
                   className={"role-btn " + (roles.buyer ? 'selected' : '')}
+                  aria-pressed={roles.buyer}
                   onClick={() => toggleRole('buyer')}
                 >
-                  🛒 Buy
-                  <span>Browse & purchase materials</span>
+                  Buy
+                  <span>Get plans from other coaches</span>
                 </button>
                 <button
                   type="button"
                   className={"role-btn " + (roles.seller ? 'selected' : '')}
+                  aria-pressed={roles.seller}
                   onClick={() => toggleRole('seller')}
                 >
-                  📦 Sell
-                  <span>List & sell my materials</span>
+                  Sell
+                  <span>Get paid for mine</span>
                 </button>
               </div>
               {roles.seller && (
@@ -161,12 +163,12 @@ function Form() {
           )}
 
           <label>Email
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="coach@example.com" required />
+            <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="coach@example.com" required />
           </label>
 
           {!forgotPassword && (
             <label>Password
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} />
+              <input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'At least 6 characters' : ''} required minLength={6} />
             </label>
           )}
 
@@ -182,11 +184,11 @@ function Form() {
             </div>
           )}
 
-          {error && <p className="auth-error">{error}</p>}
-          {message && <p className="auth-message">{message}</p>}
+          {error && <p role="alert" className="auth-error">{error}</p>}
+          {message && <p role="status" className="auth-message">{message}</p>}
 
           <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? 'Loading...' : forgotPassword ? 'Send Reset Link →' : mode === 'login' ? 'Log In →' : 'Create Account →'}
+            {loading ? 'Loading...' : forgotPassword ? 'Send Reset Link' : mode === 'login' ? 'Log In' : 'Create Account'}
           </button>
 
           {forgotPassword && (

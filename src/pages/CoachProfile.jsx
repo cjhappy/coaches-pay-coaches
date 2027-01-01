@@ -9,6 +9,7 @@ import Avatar from '../components/Avatar'
 import Seo from '../components/Seo'
 import { coachSeo, forSale } from '../lib/seo'
 import MessageButton from '../components/MessageButton'
+import CopyForInstagram from '../components/CopyForInstagram'
 import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
@@ -45,11 +46,9 @@ function ShareCard({ url, name }) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
         <a href={twitterUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.65rem 1rem', background: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', textDecoration: 'none', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.8rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>
-          X — Share on X
+          Share on X
         </a>
-        <button onClick={() => { navigator.clipboard.writeText(url); alert('Link copied! Paste it in your Instagram bio, story, or DM.') }} style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.65rem 1rem', background: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.8rem', textTransform: 'uppercase', letterSpacing: '.05em', width: '100%', textAlign: 'left' }}>
-          Copy for Instagram
-        </button>
+        <CopyForInstagram url={url} />
         <CopyLinkButton url={url} />
       </div>
     </div>
@@ -261,9 +260,7 @@ export default function CoachProfile({ coachId, first }) {
                 {coach.full_name}
               </h1>
               {coach.verified && (
-                <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '10px', fontWeight: 800, padding: '3px 9px', borderRadius: '100px', letterSpacing: '.06em', textTransform: 'uppercase' }}>
-                  ✓ Verified
-                </span>
+                <span className="verified">✓ Verified</span>
               )}
             </div>
 
@@ -350,7 +347,7 @@ export default function CoachProfile({ coachId, first }) {
             Resources by {coach.full_name?.split(' ')[0]}
           </div>
           {sports.length > 1 && (
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="page-pills" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <button
                 onClick={() => setSportFilter('all')}
                 className="tag"
