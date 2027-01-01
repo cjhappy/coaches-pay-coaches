@@ -12,7 +12,7 @@ export default function RefundPolicy() {
 
       <div className="dash-header">
         <h1>Refund <em>Policy</em></h1>
-        <p>Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+        <p>Last updated: January 2027</p>
       </div>
 
       <div className="dash-body" style={{ maxWidth: '720px' }}>

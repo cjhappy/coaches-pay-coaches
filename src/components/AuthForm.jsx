@@ -19,6 +19,7 @@ function Form() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [news, setNews] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -98,7 +99,7 @@ function Form() {
     }
 
     if (mode === 'signup') {
-      const { data, error } = await signUp({ email, password, fullName, role: getRole() })
+      const { data, error } = await signUp({ email, password, fullName, role: getRole(), news })
       if (error) setError(error.message)
       else {
         setMessage(`Almost done. We sent an email to ${email}. Open it and tap the button to turn on your account. Then we'll help you set up.`)
@@ -201,6 +202,13 @@ function Form() {
                 Forgot password?
               </button>
             </div>
+          )}
+
+          {mode === 'signup' && !forgotPassword && (
+            <label className="auth-news">
+              <input type="checkbox" checked={news} onChange={e => setNews(e.target.checked)} />
+              <span>Email me new plans and CPC news. You can stop any time.</span>
+            </label>
           )}
 
           {accountGone && !error && !message && <p role="status" className="auth-message">That account was deleted, so we logged you out. You can make a new one any time.</p>}

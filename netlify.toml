@@ -4,6 +4,10 @@
 [functions."weekly-recap"]
   schedule = "0 14-17 * * 1"
 
+# Every day at 11am Eastern in winter
+[functions."follow-ups"]
+  schedule = "0 16 * * *"
+
 [[edge_functions]]
   path = "/"
   function = "social-meta"

@@ -8,6 +8,8 @@ import SiteNav from '../components/SiteNav'
 import { ListingPlaceholder } from '../components/BrandMarks'
 import ErrorState from '../components/ErrorState'
 import AdminTraffic from '../components/AdminTraffic'
+import AdminGrowth from '../components/AdminGrowth'
+import AdminEmails from '../components/AdminEmails'
 import AdminSite from '../components/AdminSite'
 
 export default function Admin() {
@@ -347,6 +349,8 @@ export default function Admin() {
           <button onClick={() => setActiveTab('listings')} style={tabStyle('listings')}>Listings ({filteredListings.length})</button>
           <button onClick={() => setActiveTab('sales')} style={tabStyle('sales')}>Sales ({totalSales})</button>
           <button onClick={() => setActiveTab('traffic')} style={tabStyle('traffic')}>Traffic</button>
+          <button onClick={() => setActiveTab('growth')} style={tabStyle('growth')}>Growth</button>
+          <button onClick={() => setActiveTab('emails')} style={tabStyle('emails')}>Emails</button>
           <button onClick={() => setActiveTab('site')} style={tabStyle('site')}>Site</button>
           <button onClick={() => setActiveTab('moderation')} style={{ ...tabStyle('moderation'), position: 'relative' }}>
             Moderation ({pendingReports.length})
@@ -357,6 +361,8 @@ export default function Admin() {
         </div>
 
         {activeTab === 'traffic' && <AdminTraffic />}
+        {activeTab === 'growth' && <AdminGrowth />}
+        {activeTab === 'emails' && <AdminEmails />}
         {activeTab === 'site' && <AdminSite />}
 
         {/* Users Tab */}

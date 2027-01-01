@@ -12,7 +12,7 @@ export default function Privacy() {
 
       <div className="dash-header">
         <h1>Privacy <em>Policy</em></h1>
-        <p>Last updated: December 2026</p>
+        <p>Last updated: January 2027</p>
       </div>
 
       <div style={{ maxWidth: '760px', margin: '0 auto', padding: '2.5rem 5% 3rem' }}>
@@ -24,7 +24,7 @@ export default function Privacy() {
           },
           {
             title: '2. How We Use Your Information',
-            body: 'We use the information we collect to operate and improve the Platform, process transactions, send transactional emails (such as purchase confirmations and sale notifications), respond to your requests and support needs, and comply with legal obligations. We do not sell your personal information to third parties.'
+            body: 'We use the information we collect to operate and improve the Platform, process transactions, send transactional emails (such as purchase confirmations and sale notifications), respond to your requests and support needs, and comply with legal obligations. If you ask for news emails, we also use your email address to send you new plans, tips and news. Those are off unless you turn them on, and every one has a link to stop them. We do not sell your personal information to third parties.'
           },
           {
             title: '3. Information Sharing',
@@ -32,7 +32,7 @@ export default function Privacy() {
           },
           {
             title: '4. Cookies and Tracking',
-            body: 'We use cookies and similar technologies to keep you logged in and remember your preferences. We also count visits to the Platform using a random visit number saved in your browser, the listings you open, and the website that sent you here. We store these counts ourselves, without your name, email, or IP address. We do not use third-party advertising cookies or tracking pixels. You can control cookies through your browser settings, but disabling them may affect your ability to use the Platform.'
+            body: 'We use cookies and similar technologies to keep you logged in and remember your preferences. We also count visits to the Platform using a random visit number saved in your browser, the listings you open, and the website that sent you here. We store these counts ourselves, without your name, email, or IP address. If you create an account or join our email list, we save where you came from (for example, "instagram") with it, so we know which posts and links help coaches find us. We do not use third-party advertising cookies or tracking pixels. You can control cookies through your browser settings, but disabling them may affect your ability to use the Platform.'
           },
           {
             title: '5. Data Security',

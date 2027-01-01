@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { FAQ, FEE_EXAMPLES } from '../lib/faq'
 import { aboutSeo } from '../lib/seo'
 import Seo from '../components/Seo'
+import JoinList from '../components/JoinList'
 import SiteNav from '../components/SiteNav'
 
 export default function About() {
@@ -49,6 +50,7 @@ export default function About() {
               {items.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             </div>
           ))}
+          <JoinList />
           <p className="about-more">Still stuck? <a className="text-link" href="mailto:cjhappy@coachespaycoaches.org,cgiordano@coachespaycoaches.org">Email us</a>, or open the <a className="text-link" href="/onboarding-guide.pdf" target="_blank" rel="noopener">Getting Started Guide</a>.</p>
         </section>
       </div>

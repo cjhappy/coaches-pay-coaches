@@ -1,3 +1,4 @@
+import { savedSource } from '../lib/source'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { supabase, rememberLogin, loginStorage } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
@@ -109,11 +110,11 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }
 
-  async function signUp({ email, password, fullName, role }) {
+  async function signUp({ email, password, fullName, role, news }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role } }
+      options: { data: { full_name: fullName, role, source: savedSource(), ...(news && { news: 'yes' }) } }
     })
     return { data, error }
   }

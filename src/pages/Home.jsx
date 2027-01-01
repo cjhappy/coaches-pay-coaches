@@ -8,6 +8,7 @@ import RecentlyViewed from '../components/RecentlyViewed'
 import TextSize from '../components/TextSize'
 import { useListings } from '../lib/listings'
 import HomeFounding from '../components/HomeFounding'
+import JoinList from '../components/JoinList'
 import HomeCoaches from '../components/HomeCoaches'
 import FeaturedResources from '../components/FeaturedResources'
 import { sportPath } from '../lib/catalog'
@@ -84,6 +85,8 @@ export default function Home() {
 
       {/* BECOME A SELLER */}
       <HomeFounding onStart={startSelling} />
+
+      {!user && <section className="home-section home-list"><JoinList /></section>}
 
       {/* FOOTER */}
       <footer style={{ background: 'var(--navy)', padding: '3rem 5% 1.5rem' }}>

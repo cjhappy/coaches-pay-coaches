@@ -5,6 +5,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const quantity = d => d.quantity > 1 ? `${d.listingTitle} (${d.quantity} copies)` : d.listingTitle
 const HELP = { text: 'Stuck? Just reply to this email.' }
 const NO_REPLY = { text: "Replies to this email don't reach the coach. Please reply on the site." }
+const news = d => [{ text: 'You asked for news from CPC.', label: 'Stop these emails', url: d.unsubscribeUrl }, { text: `Coaches Pay Coaches, ${d.address}` }]
 const stop = url => ({ text: "Don't want these?", label: 'Turn off these emails', url })
 
 // Each takes the details and returns { subject, html, text }. `help` is true
@@ -153,6 +154,79 @@ const EMAILS = {
       }),
     }
   },
+
+  // Someone without an account asked for news. Nothing else is sent until they tap this.
+  list_confirm: d => ({
+    help: true,
+    subject: 'Tap to confirm your email',
+    ...design({
+      picture: 'confirm', headline: 'Confirm your email', preview: 'One tap and you get new plans and CPC news.',
+      body: [
+        p('You asked for new plans and news from Coaches Pay Coaches. Tap the button so we know this address is yours.'),
+        button('Yes, Send Me News', d.confirmUrl),
+        small("Didn't ask for this? Ignore it, and you won't hear from us again."),
+      ],
+      footer: [HELP],
+    }),
+  }),
+
+  // Follow-ups, only for people who asked for news
+  find_plan: d => ({
+    help: true, stop: d.unsubscribeUrl,
+    subject: 'Need something for your next practice?',
+    ...design({
+      picture: 'plan', headline: 'Find your first plan', preview: 'Three quick ways to find one that fits your team.',
+      body: [
+        p(`Hi ${firstName(d.name)}, here are three quick ways to find a plan that fits your team.`),
+        steps([
+          ['Pick your sport.', 'Then tap how old your athletes are.'],
+          ['Read what you get.', 'Every listing says what is in it. Some are free.'],
+          ['Ask.', "Can't find it? Post a request, and any coach can answer."],
+        ]),
+        button('See the Plans', SITE + '/marketplace?' + new URLSearchParams({ ...(d.sport && { sport: d.sport }), utm_source: 'email-first-plan' })),
+        linkLine('Or ', 'ask for a plan', SITE + '/requests?new=1&utm_source=email-first-plan', '.'),
+      ],
+      footer: [HELP, ...news(d)],
+    }),
+  }),
+
+  first_post: d => {
+    const open = d.spots_left > 0
+    return {
+      help: true, stop: d.unsubscribeUrl,
+      subject: open ? `${count(d.spots_left, 'spot', 'spots')} left to be an Original Coach` : 'Post one plan you already have',
+      ...design({
+        picture: open ? 'original' : 'notes', headline: open ? 'Be an Original Coach' : 'Notes work too', preview: 'Post one plan you already have.',
+        body: [
+          p(`Hi ${firstName(d.name)}, somewhere a parent just got handed a whistle and has practice on Tuesday. The plan you already run is what they need.`),
+          open && p(`**The first 50 coaches to post become Original Coaches.** You keep the badge for good. ${count(d.spots_left, 'spot is', 'spots are')} left.`),
+          p('Pick one plan, upload it, and set a price or make it free. Photos of a handwritten one work too.'),
+          button('Post My First Plan', SITE + '/seller?new=1&utm_source=email-first-post'),
+          open && linkLine('', "See who's already in", SITE + '/original?utm_source=email-first-post'),
+        ],
+        footer: [HELP, ...news(d)],
+      }),
+    }
+  },
+
+  use_notes: d => ({
+    help: true, stop: d.unsubscribeUrl,
+    subject: 'Your handwritten plan counts',
+    ...design({
+      picture: 'notes', headline: 'Notes work too', preview: 'Take a few photos and we make the file.',
+      body: [
+        p(`Hi ${firstName(d.name)}, you don't need anything fancy to post on CPC.`),
+        steps([
+          ['Grab a practice plan you wrote by hand.', 'Any one that worked.'],
+          ['Take photos of it.', 'Our form turns them into one PDF.'],
+          ['Post it.', 'Free or paid, it helps a coach who has nothing.'],
+        ]),
+        button('Post My Notes', SITE + '/seller?new=1&utm_source=email-notes'),
+        small('Stuck on something? Reply and tell us where. CJ and Chris read these.'),
+      ],
+      footer: [HELP, ...news(d)],
+    }),
+  }),
 
   // The next two also go to CJ and Chris
   order_alert: d => ({
