@@ -10,6 +10,7 @@ import { AGES } from '../lib/highlights'
 import { COACH_ROLES, starterBio } from '../lib/aboutCoach'
 import { markSetupSeen, rememberPlace, savedPlace } from '../lib/arrival'
 import { saveSport } from '../lib/visitor'
+import { useFounding } from '../lib/founding'
 import { coachPath } from '../lib/handle'
 import SiteNav from '../components/SiteNav'
 import AvatarUploader from '../components/AvatarUploader'
@@ -29,6 +30,7 @@ export default function Welcome() {
   const sells = profile?.role === 'seller' || profile?.role === 'both'
   const buys = profile?.role !== 'seller'
   const steps = sells ? ['team', 'page', 'ready'] : ['team', 'ready']
+  const { left } = useFounding()
   const [step, setStep] = useState(0)
   const [sport, setSport] = useState(profile?.main_sport || '')
   const [ages, setAges] = useState(profile?.team_ages || [])
@@ -153,6 +155,7 @@ export default function Welcome() {
                 <p>Use a plan you already have. A PDF works, or take photos of the paper and we'll make the file.</p>
                 <ul>
                   <li>It's five short steps, and you can stop and come back.</li>
+                  {left > 0 && <li>You'd be one of the first 100 coaches to post, so you get the <strong>Founding Coach</strong> badge.</li>}
                   <li>Make it free, or set a price.</li>
                   <li>If you set a price, we'll help you connect your bank after. That's how you get paid.</li>
                 </ul>

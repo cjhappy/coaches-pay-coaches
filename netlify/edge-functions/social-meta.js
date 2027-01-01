@@ -9,8 +9,9 @@
 // Keep the words here the same as the page itself. Showing search engines
 // something different from what people see is against Google's rules.
 import { factsOf } from '../../src/lib/highlights.js'
+import { FAQ } from '../../src/lib/faq.js'
 import {
-  SITE, DEFAULT_IMAGE, homeSeo, browseSeo, coachesSeo, requestsSeo, feedSeo, sportSeo, listingSeo, coachSeo, bundleSeo,
+  SITE, DEFAULT_IMAGE, homeSeo, browseSeo, coachesSeo, foundingSeo, aboutSeo, requestsSeo, feedSeo, sportSeo, listingSeo, coachSeo, bundleSeo,
   forSale, priceLabel, coachPage, kindOf, slugify, sportPath, sportLabel,
 } from '../../src/lib/seo.js'
 
@@ -57,6 +58,11 @@ async function findPage(path) {
     const coaches = await ask('profiles?role=in.(seller,both)&select=id,handle,full_name,bio&order=created_at.desc&limit=200')
     return { ...coachesSeo(), body: `<h1>Meet the Coaches</h1><ul>${coaches.map(c => `<li>${link(coachPage(c), c.full_name)}${c.bio ? `<p>${esc(c.bio)}</p>` : ''}</li>`).join('')}</ul>` }
   }
+  if (path === '/founding') {
+    const coaches = await ask('profiles?founding_number=not.is.null&select=id,handle,full_name,founding_number&order=founding_number')
+    return { ...foundingSeo(), body: `<h1>Founding Coaches</h1><p>Be one of the first 100 coaches to post on Coaches Pay Coaches, and you're a Founding Coach for good.</p><h2>Who's in</h2><ul>${coaches.map(c => `<li>No. ${c.founding_number} ${link(coachPage(c), c.full_name)}</li>`).join('')}</ul>` }
+  }
+  if (path === '/about') return { ...aboutSeo(), body: `<h1>About us</h1><p>A place for youth coaches to get plans that work, from coaches who've run them.</p><h2>What selling costs</h2><p>It's free to join and free to post. When something sells, we keep 12% plus $0.99.</p>${FAQ.map(g => `<h2>${esc(g.group)}</h2>${g.items.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`).join('')}` }
   if (path === '/feed') return { ...feedSeo(), body: '<h1>Coaching Community Feed</h1>' }
   if (path === '/requests') return { ...requestsSeo(), body: "<h1>Resource Requests</h1><p>Coaches post what they need. Other coaches answer with a resource that fits.</p>" }
   if (first === 'resources') return sportPage(await sellable(), second, third)

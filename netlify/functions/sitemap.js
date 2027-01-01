@@ -22,6 +22,8 @@ exports.handler = async () => {
     { loc: '/', changefreq: 'weekly', priority: '1.0' },
     { loc: '/marketplace', changefreq: 'daily', priority: '0.9' },
     { loc: '/coaches', changefreq: 'daily', priority: '0.8' },
+    { loc: '/founding', changefreq: 'daily', priority: '0.7' },
+    { loc: '/about', changefreq: 'monthly', priority: '0.6' },
     { loc: '/requests', changefreq: 'daily', priority: '0.7' },
     { loc: '/feed', changefreq: 'daily', priority: '0.7' },
     { loc: '/terms', changefreq: 'yearly', priority: '0.3' },

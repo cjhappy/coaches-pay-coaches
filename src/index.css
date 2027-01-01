@@ -1556,3 +1556,61 @@ input[type="radio"], input[type="checkbox"]:not(.switch) { width: 24px; height: 
   .setup-do .post-buttons, .setup-plans .post-buttons { flex-direction: column; }
 }
 .cream-page .post-form .setup-photo h2 { margin-bottom: .5rem; font-size: 1.15rem; }
+
+/* ---- FOUNDING COACHES ---- */
+.verified.founding, .cpc-card .verified.founding, .seller-card .verified.founding { background: var(--navy); border-color: var(--navy); color: var(--yellow); font-size: .8rem; }
+.coach-hero .verified.founding { border-color: var(--yellow); color: var(--yellow); }
+.home-founding { padding: 80px 5%; background: var(--navy); border-top: 1px solid rgba(210,209,196,.25); }
+.home-founding h2 { margin-bottom: 22px; color: var(--white); font: 400 clamp(32px, 5vw, 56px)/1.2 var(--font-header); text-transform: uppercase; }
+.home-founding p { max-width: 540px; margin-bottom: 1.1rem; color: var(--off); font-size: 1.05rem; line-height: 1.65; }
+.home-founding p strong { color: var(--white); }
+.home-founding .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2rem; }
+.page-top .spots-left { display: inline-block; margin: 0 0 1.2rem; padding: .3rem 1rem; border: 1.5px solid var(--yellow); border-radius: 100px; color: var(--white); font-weight: 600; }
+.spots-left strong { color: var(--yellow); font-size: 1.15em; }
+.founding-go .btn, .founding-mine .btn { min-height: 54px; padding: 0 1.75rem; justify-content: center; font-size: 1rem; }
+.founding-mine { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.5rem; }
+.page-top .founding-mine p { margin: 0; color: var(--white); font-size: 1.15rem; }
+.founding-body { max-width: 1400px; }
+.founding-two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; margin-bottom: 3.25rem; }
+.founding-gets, .founding-steps { display: grid; gap: 1.15rem; margin: 1.4rem 0 0; padding: 0; list-style: none; font-size: 1.05rem; line-height: 1.5; }
+.founding-gets li, .founding-steps li { position: relative; min-height: 34px; padding-left: 54px; }
+.founding-gets strong, .founding-steps strong { display: block; font: 800 1.25rem/1.25 var(--font-sub); }
+.founding-gets li::before { content: ''; position: absolute; left: 3px; top: 0; width: 32px; height: 32px; background: url(/marks/star.svg) center / contain no-repeat; }
+.founding-steps { counter-reset: step; }
+.founding-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: -1px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--yellow); font: 400 1.05rem/1 var(--font-header); }
+.founding-fee { margin-top: 1.4rem; line-height: 1.55; }
+.founding-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 1rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+.founding-list a { display: flex; align-items: center; gap: 1rem; height: 100%; min-height: 106px; padding: 1rem; border: 1.5px solid var(--navy); border-radius: 12px; background: var(--white); color: var(--navy); text-decoration: none; }
+.founding-list a:hover strong { text-decoration: underline; }
+.founding-list a > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.founding-list small { font: 700 .95rem/1.2 var(--font-sub); }
+.founding-list strong { font: 800 1.2rem/1.2 var(--font-sub); }
+.founding-list .founding-open { border-style: dashed; background: transparent; }
+.founding-open b { flex: none; width: 72px; height: 72px; display: grid; place-items: center; border: 1.5px dashed var(--navy); border-radius: 50%; font: 400 1.9rem/1 var(--font-body); }
+.founder-news { margin-bottom: 1.5rem; padding: 1.4rem 1.5rem; background: var(--white); }
+.founder-news h2 { font: 900 1.5rem/1.2 var(--font-sub); }
+.founder-news p { margin-top: .35rem; line-height: 1.55; }
+
+/* ---- ABOUT ---- */
+.about-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: start; max-width: 1240px; }
+.about-body section > p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.65; }
+.about-body .post-buttons { flex-wrap: wrap; }
+.about-body .post-buttons .btn-green { flex: 0 1 auto; }
+.about-fee { padding: 1.5rem; }
+.about-fee h2 { font: 900 1.4rem/1.2 var(--font-sub); }
+.about-fee table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 1.08rem; }
+.about-fee :is(th, td) { padding: .6rem 0; border-bottom: 1.5px solid var(--border-on-cream); text-align: left; }
+.about-fee :is(th, td):last-child { text-align: right; }
+.about-fee td:last-child { font-weight: 800; }
+.about-faq { grid-column: 1 / -1; max-width: 800px; }
+.about-faq h3 { margin: 1.75rem 0 .5rem; font: 800 1.25rem/1.2 var(--font-sub); }
+.about-faq details { border-top: 1.5px solid var(--navy); }
+.about-faq div details:last-child { border-bottom: 1.5px solid var(--navy); }
+.about-faq summary { display: flex; justify-content: space-between; gap: 1rem; padding: .95rem 0; font-size: 1.08rem; font-weight: 700; line-height: 1.4; cursor: pointer; list-style: none; }
+.about-faq summary::-webkit-details-marker { display: none; }
+.about-faq summary::after { content: '+'; flex: none; width: 1.2rem; text-align: center; font-size: 1.4rem; line-height: 1; }
+.about-faq details[open] summary::after { content: '–'; }
+.about-faq details p { padding: 0 2rem 1.15rem 0; font-size: 1.05rem; line-height: 1.6; }
+:is(#fees, #questions) { scroll-margin-top: 110px; }
+@media (max-width: 860px) { .founding-two, .about-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .founding-go .btn, .founding-mine .btn, .about-body .post-buttons .btn { width: 100%; } .about-body .post-buttons { flex-direction: column; } }

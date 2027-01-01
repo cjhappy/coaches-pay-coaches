@@ -24,6 +24,8 @@ const loaders = {
   BundleDetail: () => import('../pages/BundleDetail'),
   Requests: () => import('../pages/Requests'),
   Saved: () => import('../pages/Saved'),
+  Founding: () => import('../pages/Founding'),
+  About: () => import('../pages/About'),
   Welcome: () => import('../pages/Welcome'),
 }
 

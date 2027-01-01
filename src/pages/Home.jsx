@@ -7,6 +7,7 @@ import NewSinceLastVisit from '../components/NewSinceLastVisit'
 import RecentlyViewed from '../components/RecentlyViewed'
 import TextSize from '../components/TextSize'
 import { useListings } from '../lib/listings'
+import HomeFounding from '../components/HomeFounding'
 import HomeCoaches from '../components/HomeCoaches'
 import FeaturedResources from '../components/FeaturedResources'
 import { sportPath } from '../lib/catalog'
@@ -81,24 +82,8 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* BECOME A SELLER CTA */}
-      <section className="home-section" style={{ background: 'var(--navy)', padding: '80px 5%', borderTop: '1px solid rgba(210,209,196,.25)' }}>
-        <div className="seller-cta">
-          <div>
-            <h2 style={{ fontFamily: 'var(--font-header)', fontWeight: 400, fontSize: 'clamp(32px, 5vw, 56px)', textTransform: 'uppercase', color: 'var(--white)', marginBottom: '22px', lineHeight: 1.2 }}>
-              Share your <em className="mark-underline">knowledge</em>
-            </h2>
-            <p style={{ color: 'var(--off)', fontSize: '1rem', maxWidth: '520px', marginBottom: '32px', lineHeight: 1.7, opacity: .85 }}>
-              Somewhere a parent just got handed a whistle and has practice on Tuesday. The plan you've run for years is exactly what they need. Post it, help them out, and get paid.
-            </p>
-            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-              <button className="btn btn-green" onClick={startSelling}>Start Selling</button>
-              <Link className="btn btn-ghost" to="/marketplace">Browse Resources</Link>
-            </div>
-          </div>
-          <img src="/cpc-checklist-tagline.svg" alt="" loading="lazy" />
-        </div>
-      </section>
+      {/* BECOME A SELLER */}
+      <HomeFounding onStart={startSelling} />
 
       {/* FOOTER */}
       <footer style={{ background: 'var(--navy)', padding: '3rem 5% 1.5rem' }}>
@@ -129,6 +114,8 @@ export default function Home() {
             <h2>Sellers</h2>
             <ul>
               <li><button type="button" onClick={startSelling}>Start Selling</button></li>
+              <li><Link to={'/founding'}>Founding Coaches</Link></li>
+              <li><Link to={'/about#fees'}>What It Costs</Link></li>
               <li><Link to={'/seller'}>My Store</Link></li>
             </ul>
           </div>
@@ -136,6 +123,8 @@ export default function Home() {
           <div className="footer-col">
             <h2>Company</h2>
             <ul>
+              <li><Link to={'/about'}>About Us</Link></li>
+              <li><Link to={'/about#questions'}>Questions</Link></li>
               <li><Link to={'/terms'}>Terms of Service</Link></li>
               <li><Link to={'/privacy'}>Privacy Policy</Link></li>
               <li><Link to={'/refunds'}>Refund Policy</Link></li>

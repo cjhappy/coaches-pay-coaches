@@ -18,7 +18,7 @@ import LoadingScreen from './components/LoadingScreen'
 // when it's needed, or ahead of time once things are quiet (lib/pages.js).
 const {
   Dashboard, SellerDashboard, Marketplace, ListingDetail, Purchases, CheckoutSuccess, FindOrder, CoachProfile, HandlePage,
-  Coaches, ResetPassword, Admin, Terms, Privacy, Messages, Feed, RefundPolicy, AccountSettings, SportPage, BundleDetail, Requests, Saved, Welcome,
+  Coaches, ResetPassword, Admin, Terms, Privacy, Messages, Feed, RefundPolicy, AccountSettings, SportPage, BundleDetail, Requests, Saved, Welcome, Founding, About,
 } = Pages
 
 // Only the first page after the email counts. Going Home later is just Home.
@@ -62,6 +62,8 @@ function App() {
           <Route path="/auth" element={user ? <AfterLogin /> : <AuthForm />} />
           <Route path="/welcome" element={<ProtectedRoute freshProfile><Welcome /></ProtectedRoute>} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/founding" element={<Founding />} />
+          <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/refunds" element={<RefundPolicy />} />

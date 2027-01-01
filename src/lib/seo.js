@@ -2,6 +2,7 @@
 // (components/Seo.jsx) and the server (netlify/edge-functions/social-meta.js)
 // both use this file, so they always say the same thing.
 import { sportLabel, sportPath, slugify } from './catalog.js'
+import { FAQ } from './faq.js'
 
 export const SITE = 'https://coachespaycoaches.org'
 export const DEFAULT_IMAGE = SITE + '/og-image.png'
@@ -59,6 +60,19 @@ export const coachesSeo = () => ({
   path: '/coaches',
   title: branded('Meet the Coaches Sharing Their Playbooks'),
   description: 'Meet the coaches behind the practice plans, drills and playbooks on Coaches Pay Coaches. See what they made and follow their work.',
+})
+
+export const foundingSeo = () => ({
+  path: '/founding',
+  title: branded('Founding Coaches'),
+  description: 'The first 100 coaches to post a practice plan, drill or playbook become Founding Coaches for good. See who is in and take a spot.',
+})
+
+export const aboutSeo = () => ({
+  path: '/about',
+  title: branded('About Us, Fees and Common Questions'),
+  description: 'What Coaches Pay Coaches is, who runs it, what selling costs (12% plus $0.99, free to post), and answers for new youth coaches.',
+  data: graph({ '@type': 'FAQPage', url: SITE + '/about', mainEntity: FAQ.flatMap(g => g.items).map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }),
 })
 
 export const requestsSeo = request => ({

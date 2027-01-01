@@ -91,6 +91,7 @@ export default function SellerDashboard() {
   const [editListing, setEditListing] = useState(null)
   const [sharing, setSharing] = useState(null) // { listing, justPublished }
   const [notice, setNotice] = useState(null)
+  const [newFounder, setNewFounder] = useState(null) // the number their first listing just earned them
   const [needsStripe, setNeedsStripe] = useState(null) // a paid listing just saved without Stripe
   const [stripeLoading, setStripeLoading] = useState(false)
   const [disconnectLoading, setDisconnectLoading] = useState(false)
@@ -225,6 +226,7 @@ export default function SellerDashboard() {
     setNotice(null)
     if (created) window.scrollTo(0, 0)
     else setTimeout(() => document.getElementById('store-tabs')?.scrollIntoView(), 0)
+    if (created && !profile?.founding_number) refreshProfile().then(p => setNewFounder(p?.founding_number || null))
     if (created && created.price > 0 && !canSell) setNeedsStripe(created)
     fetchListings()
     listingsChanged()
@@ -311,6 +313,13 @@ export default function SellerDashboard() {
       )}
 
       {!showForm && <div className="dash-body">
+
+        {newFounder && (
+          <div className="cpc-card founder-news" role="status">
+            <h2>You're Founding Coach No. {newFounder}</h2>
+            <p>You're one of the first 100 coaches to post here. The badge is on your page for good. <Link className="text-link" to="/founding">See who else is in</Link></p>
+          </div>
+        )}
 
         {needsStripe && (
           <div className="cpc-card one-step-left" role="status">
