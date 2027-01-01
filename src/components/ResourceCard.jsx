@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { VERIFIED_MEANS } from './CoachBadge'
+import { teamTitle } from '../lib/founders'
 import Avatar from './Avatar'
 import Cover from './Cover'
 import SaveButton from './SaveButton'
@@ -20,7 +22,7 @@ export default function ResourceCard({ listing: l, save = false, label }) {
         <BuyerCount listing={l} />
         <div className="rcard-foot">
           {coach?.full_name
-            ? <Link className="rcard-coach" to={coachPath({ id: l.seller_id, handle: coach.handle })}><Avatar url={coach.avatar_url} name={coach.full_name} size={26} radius={7} /><span>{coach.full_name}{coach.verified && <span title="Verified"> ✓</span>}</span></Link>
+            ? <Link className="rcard-coach" to={coachPath({ id: l.seller_id, handle: coach.handle })}><Avatar url={coach.avatar_url} name={coach.full_name} size={26} radius={7} /><span>{coach.full_name}{coach.verified && !teamTitle({ id: l.seller_id }) && <span title={'Verified: ' + VERIFIED_MEANS}> ✓</span>}</span></Link>
             : <span />}
           <strong>{l.price === 0 ? 'Free' : '$' + Number(l.price).toFixed(2)}</strong>
         </div>

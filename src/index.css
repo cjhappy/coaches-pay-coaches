@@ -1478,3 +1478,10 @@ input[type="radio"], input[type="checkbox"]:not(.switch) { width: 24px; height: 
   html[data-text="biggest"] .listing-side { overflow: hidden; }
   html[data-text="biggest"] .listing-buy-box { padding: 1rem !important; }
 }
+
+/* ---- WHAT THE BADGES MEAN ---- */
+.cpc-card .verified.team, .seller-card .verified.team, .home-coaches .verified.team { background: var(--navy); color: var(--yellow); font-size: .8rem; }
+.badge-note { margin-bottom: 1rem; color: var(--navy); font-size: .95rem; line-height: 1.5; }
+.seller-card + .badge-note { margin: -.9rem 0 1.75rem; }
+.badge-note.on-navy { margin: .9rem 0 0; color: var(--off); }
+.coach-photo > div:first-child { background: var(--navy-mid) !important; color: var(--yellow) !important; border-color: var(--cream) !important; }

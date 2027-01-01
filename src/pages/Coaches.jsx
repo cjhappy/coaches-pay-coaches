@@ -12,6 +12,7 @@ import { RatingLine } from '../components/SellerCard'
 import Seo from '../components/Seo'
 import { coachesSeo } from '../lib/seo'
 import PageTop from '../components/PageTop'
+import CoachBadge from '../components/CoachBadge'
 import { founderOf } from '../lib/founders'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
@@ -28,7 +29,7 @@ function CoachCard({ coach, all }) {
         <Avatar url={coach.avatar_url} name={coach.full_name} size={68} radius={999} />
         <div>
           <h2><Link to={coachPath(coach)}>{coach.full_name}</Link></h2>
-          <p>{coach.verified && <span className="verified">✓ Verified</span>}<RatingLine stats={sellerStats(all, coach.id)} /></p>
+          <p><CoachBadge coach={coach} /><RatingLine stats={sellerStats(all, coach.id)} /></p>
           <small>{coach.sports.slice(0, 3).join(', ')}</small>
         </div>
       </div>
@@ -133,6 +134,7 @@ export default function Coaches() {
           </div>
         ) : (
           <div>
+            {active.some(c => c.verified) && <p className="badge-note"><strong>✓ Verified</strong> means we've talked with the coach ourselves.</p>}
             {active.length > 0 && <div className="coach-grid">{active.slice(0, visibleCount).map(coach => <CoachCard key={coach.id} coach={coach} all={all} />)}</div>}
             {joined.length > 0 && (
               <section className="just-joined">

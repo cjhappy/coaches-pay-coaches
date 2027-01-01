@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { teamTitle } from '../lib/founders'
 import Avatar from './Avatar'
 import { RatingLine } from './SellerCard'
 import { useListings, sellerStats } from '../lib/listings'
@@ -32,6 +33,7 @@ export default function HomeCoaches() {
             <Link to={coachPath(c)}>
               <span className="home-coach-photo"><Avatar url={c.avatar_url} name={c.full_name} size={128} radius={999} /><img src="/marks/ring.svg" alt="" /></span>
               <strong>{c.full_name}</strong>
+              {teamTitle(c) && <span className="verified team">{teamTitle(c)}</span>}
               <span>{topSports(c)}</span>
               <RatingLine stats={sellerStats(listings, c.id)} />
               <small>{c.count} {c.count === 1 ? 'resource' : 'resources'}</small>

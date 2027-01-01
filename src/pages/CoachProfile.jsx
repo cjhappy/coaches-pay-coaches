@@ -12,6 +12,7 @@ import MessageButton from '../components/MessageButton'
 import SiteNav from '../components/SiteNav'
 import ResourceCard from '../components/ResourceCard'
 import ShareButton from '../components/ShareButton'
+import CoachBadge, { BadgeNote } from '../components/CoachBadge'
 import { founderOf } from '../lib/founders'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
@@ -207,11 +208,12 @@ export default function CoachProfile({ coachId, first }) {
           <div className="coach-name">
             <h1 className={coach.full_name?.split(/[\s-]+/).some(w => w.length > 9) ? 'long' : undefined}>{coach.full_name}</h1>
             <p className="coach-trust">
-              {founder ? <span className="verified">{founder.title}</span> : coach.verified && <span className="verified">✓ Verified</span>}
+              <CoachBadge coach={coach} />
               {reviews.length > 0 && <a href="#reviews"><b aria-hidden="true">★</b> {avgRating.toFixed(1)} ({reviews.length} review{reviews.length === 1 ? '' : 's'})</a>}
             </p>
           </div>
         </div>
+        <BadgeNote coach={coach} className="badge-note on-navy" />
 
         {(coach.tagline || coach.bio) && (
           <div className="coach-about">
