@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { rememberPlace } from '../lib/arrival'
 
 // A new key when the address changes, so "Log In" and "Sign Up" links also
 // work for someone who is already on this page
@@ -21,7 +22,7 @@ function Form() {
   const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState(null)
+  const [message, setMessage] = useState(new URLSearchParams(window.location.search).get('link') === 'old' ? 'That link was already used or is too old. Your account may already be on, so try logging in. If it isn\'t, we\'ll send you a new link.' : null)
   const [unconfirmed, setUnconfirmed] = useState(null) // an address still waiting to be confirmed
   const [resending, setResending] = useState(false)
   const [forgotPassword, setForgotPassword] = useState(false)
@@ -100,7 +101,8 @@ function Form() {
       const { data, error } = await signUp({ email, password, fullName, role: getRole() })
       if (error) setError(error.message)
       else {
-        setMessage(`Almost done. We sent an email to ${email}. Open it and tap the button to turn on your account.`)
+        setMessage(`Almost done. We sent an email to ${email}. Open it and tap the button to turn on your account. Then we'll help you set up.`)
+        rememberPlace(new URLSearchParams(window.location.search).get('next'))
         setUnconfirmed(email)
         attributeReferral(data?.user?.id)
         sendWelcomeEmail(data?.user?.id)

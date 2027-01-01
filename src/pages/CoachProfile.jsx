@@ -213,6 +213,7 @@ export default function CoachProfile({ coachId, first }) {
             </p>
           </div>
         </div>
+        {(coach.coach_role || coach.town) && <p className="coach-job">{[coach.coach_role !== 'Other' && coach.coach_role, coach.town].filter(Boolean).join(', ')}</p>}
         <BadgeNote coach={coach} className="badge-note on-navy" />
 
         {(coach.tagline || coach.bio) && (

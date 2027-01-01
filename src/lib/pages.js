@@ -24,6 +24,7 @@ const loaders = {
   BundleDetail: () => import('../pages/BundleDetail'),
   Requests: () => import('../pages/Requests'),
   Saved: () => import('../pages/Saved'),
+  Welcome: () => import('../pages/Welcome'),
 }
 
 // After the site is updated, a tab that was already open asks for files that

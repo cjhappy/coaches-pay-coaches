@@ -12,6 +12,7 @@ export default function SellerCompleteness({ profile, listings, onConnectStripe,
 
   return (
     <SetupCard title="Store setup" steps={[
+      { label: 'Say what you coach', done: !!profile?.main_sport, cta: 'Set Up', go: () => navigate('/welcome') },
       { label: 'Post your first resource', done: listings?.length > 0, cta: 'New Listing', go: list },
       ...(sellsPaid ? [{ label: 'Connect your bank so you can get paid', done: !!profile?.stripe_charges_enabled && !!profile?.stripe_payouts_enabled, cta: profile?.stripe_account_id ? 'Finish Setup' : 'Connect My Bank', go: onConnectStripe || (() => navigate('/seller')) }] : []),
       { label: 'Add a profile photo', done: !!profile?.avatar_url, cta: 'Add Photo', go: page },

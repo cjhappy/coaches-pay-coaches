@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { Helmet } from 'react-helmet-async'
+import { Link } from 'react-router-dom'
+import { agesPhrase } from '../lib/aboutCoach'
 import SiteNav from '../components/SiteNav'
 import EmailPreferences from '../components/EmailPreferences'
 import AvatarUploader from '../components/AvatarUploader'
@@ -116,6 +118,11 @@ export default function AccountSettings() {
       <div className="dash-body settings-grid">
         <div>
           <section className="cpc-card" style={{ marginBottom: '1.5rem' }}><AvatarUploader /></section>
+          <section className="cpc-card" style={{ marginBottom: '1.5rem' }}>
+            <h2>Your Team</h2>
+            <p style={{ margin: '0 0 1rem', lineHeight: 1.5 }}>{profile?.main_sport ? [profile.main_sport, agesPhrase(profile.team_ages || [])].filter(Boolean).join(', ') : 'Tell us what you coach, and we can show you plans that fit.'}</p>
+            <Link className="btn btn-ghost-dark" to="/welcome">{profile?.main_sport ? 'Change' : 'Set Up'}</Link>
+          </section>
           <HandleEditor />
           <section className="cpc-card">
             <h2>Login</h2>

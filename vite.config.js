@@ -8,7 +8,7 @@ const CODE_FOR = {
   coach: ['CoachProfile'], resources: ['SportPage'], bundle: ['BundleDetail'], seller: ['SellerDashboard'],
   dashboard: ['Dashboard'], purchases: ['Purchases'], messages: ['Messages'], settings: ['AccountSettings'],
   'checkout-success': ['CheckoutSuccess'], 'find-order': ['FindOrder'], terms: ['Terms'], privacy: ['Privacy'],
-  refunds: ['Refunds'], saved: ['Saved'], admin: ['Admin'], 'reset-password': ['ResetPassword'], auth: [],
+  refunds: ['Refunds'], saved: ['Saved'], admin: ['Admin'], 'reset-password': ['ResetPassword'], auth: [], welcome: ['Welcome'],
 };
 
 // Puts a small script at the top of the page that starts the page's code and

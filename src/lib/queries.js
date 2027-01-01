@@ -8,6 +8,6 @@ export const LISTING_SELECT = '*,profiles(full_name,handle,stripe_charges_enable
 // Profile fields the browser is allowed to load. Email is left out on
 // purpose: the database refuses to send it, so select('*') on profiles
 // fails. A new profile column must be added here and granted in Supabase.
-export const PROFILE_COLUMNS = 'id,full_name,handle,role,bio,avatar_url,created_at,is_admin,verified,tagline,website_url,instagram_url,twitter_url,banner_url,banner_color,featured_listing_ids,referral_code,stripe_account_id,stripe_charges_enabled,stripe_payouts_enabled'
+export const PROFILE_COLUMNS = 'id,full_name,handle,role,bio,avatar_url,created_at,is_admin,verified,tagline,website_url,instagram_url,twitter_url,banner_url,banner_color,main_sport,team_ages,coach_role,town,featured_listing_ids,referral_code,stripe_account_id,stripe_charges_enabled,stripe_payouts_enabled'
 export const COACH_SELECT = PROFILE_COLUMNS + ',listings(*),followers!followers_following_id_fkey(count),following:followers!followers_follower_id_fkey(count),reviews!reviews_seller_id_fkey(*,profiles!reviews_buyer_id_fkey(full_name),listings(title))'
 export const COACHES_SELECT = PROFILE_COLUMNS + ',listings(id,sport,price),followers!followers_following_id_fkey(count)'

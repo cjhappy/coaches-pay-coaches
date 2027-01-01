@@ -1530,3 +1530,29 @@ input[type="radio"], input[type="checkbox"]:not(.switch) { width: 24px; height: 
 }
 .cpc-nav:not(:has(.nav-tool)) .nav-account { gap: 22px; }
 .cpc-nav:not(:has(.nav-tool)) .nav-cta { margin-right: 0; }
+
+/* ---- SETTING UP A NEW ACCOUNT ---- */
+.setup-gap { height: 1.5rem; }
+.setup-why { margin: -.75rem 0 1.25rem; }
+.setup-photo { margin-bottom: 1.5rem; padding: 1rem; background: var(--cream-card); border-radius: 10px; }
+.cream-page .post-form textarea.form-input { padding-top: 12px; line-height: 1.5; }
+.setup-ready { display: grid; gap: 2rem; max-width: 1080px; margin: 0 auto; }
+.cream-page .setup-ready > .cpc-card { padding: 1.75rem; }
+.cream-page .setup-ready > .cpc-card:hover { transform: none; box-shadow: none; }
+.setup-back { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; font-size: 1.1rem; }
+.setup-do { background: var(--white); }
+.setup-do h2 { font: 900 1.9rem/1.15 var(--font-sub); outline: none; }
+.setup-do p { margin: .6rem 0 1rem; font-size: 1.1rem; line-height: 1.55; }
+.setup-do ul { margin: 0; padding-left: 1.3rem; line-height: 1.8; }
+.setup-do .post-buttons, .setup-plans .post-buttons { flex-wrap: wrap; }
+.setup-do .btn-green, .setup-plans .btn-green { flex: 0 1 auto; }
+.setup-plans h2 { outline: none; margin-bottom: 1rem; }
+.setup-plans > .muted { margin-bottom: 1rem; }
+.setup-sell, .setup-end { margin-top: 1.25rem; }
+.setup-end { margin: 0; text-align: center; }
+.coach-job { margin: .9rem 0 0; font-weight: 600; }
+@media (max-width: 640px) {
+  .cream-page .setup-ready > .cpc-card { padding: 1.25rem; }
+  .setup-do .post-buttons, .setup-plans .post-buttons { flex-direction: column; }
+}
+.cream-page .post-form .setup-photo h2 { margin-bottom: .5rem; font-size: 1.15rem; }

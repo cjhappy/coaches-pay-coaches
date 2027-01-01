@@ -6,6 +6,7 @@ import { compressImage } from '../lib/imageCompress'
 import { SPORTS, CATEGORIES } from '../lib/catalog'
 import { AGES, LEVELS, INSIDE } from '../lib/highlights'
 import { titleFromFile, guessCategory, starterDescription, readPrice, plainError } from '../lib/listingHelp'
+import Pills from './Pills'
 import PreviewPicker from './PreviewPicker'
 import { ListingPlaceholder } from './BrandMarks'
 
@@ -29,16 +30,6 @@ async function announceUpdate(listingId, note) {
   } catch {
     return { failed: true }
   }
-}
-
-// Several can be picked
-function Pills({ label, options, value, onChange }) {
-  return (
-    <fieldset className="pick-pills">
-      <legend className="post-label">{label}</legend>
-      {options.map(o => <button key={o} type="button" aria-pressed={value.includes(o)} onClick={() => onChange(value.includes(o) ? value.filter(v => v !== o) : options.filter(x => x === o || value.includes(x)))}>{o}</button>)}
-    </fieldset>
-  )
 }
 
 // What's been typed for a new listing, kept on this device until it's posted
@@ -66,8 +57,9 @@ export default function ListingForm({ listing, listings = [], onSave, onCancel }
   const [description, setDescription] = useState(first.description || '')
   const [price, setPrice] = useState(first.price == null ? '' : String(first.price))
   const [teamPrice, setTeamPrice] = useState(first.team_price == null ? '' : String(first.team_price))
-  // Most coaches stick to one sport, so start from the last one they used
-  const [sport, setSport] = useState(first.sport || (isNew && listings[0]?.sport) || '')
+  // Most coaches stick to one sport, so start from the last one they used,
+  // or the one they told us when they joined
+  const [sport, setSport] = useState(first.sport || (isNew && (listings[0]?.sport || profile?.main_sport)) || '')
   const [category, setCategory] = useState(first.category || '')
   const [file, setFile] = useState(null)
   const [photos, setPhotos] = useState([]) // when the file is made from photos
@@ -77,7 +69,7 @@ export default function ListingForm({ listing, listings = [], onSave, onCancel }
   const [error, setError] = useState(null) // { field, text }
   const [tellBuyers, setTellBuyers] = useState(true)
   const [updateNote, setUpdateNote] = useState('')
-  const [facts, setFacts] = useState({ ...EMPTY_FACTS, ...(listing?.highlights || draft?.facts) })
+  const [facts, setFacts] = useState({ ...EMPTY_FACTS, ...(isNew && !listings.length && { ages: profile?.team_ages || [] }), ...(listing?.highlights || draft?.facts) })
   const setFact = (key, value) => setFacts(f => ({ ...f, [key]: value }))
   const [preview, setPreview] = useState(null) // null until something changes
   const heading = useRef(null)
@@ -86,7 +78,7 @@ export default function ListingForm({ listing, listings = [], onSave, onCancel }
   const uploaded = useRef(new Map()) // files that already went up, so trying again is quick
   const guessed = useRef({})
 
-  const typed = !!(title || description || price || category || facts.ages.length || facts.inside.length)
+  const typed = !!(title || description || price || category || facts.inside.length || (facts.ages.length && facts.ages.join() !== profile?.team_ages?.join()))
   useEffect(() => {
     if (isNew && typed) writeDraft(user.id, { title, description, price, team_price: teamPrice, sport, category, facts })
   }, [title, description, price, teamPrice, sport, category, facts])

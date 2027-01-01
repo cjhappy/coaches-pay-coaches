@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import './arrival' // reads the address before the login code below clears it
 import { makeQuickFetch } from './quickFetch'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL

@@ -22,6 +22,7 @@ export default function BuyerCompleteness({ profile }) {
 
   return (
     <SetupCard title="Getting started" steps={[
+      { label: 'Say what you coach', done: !!profile?.main_sport, go: () => navigate('/welcome'), cta: 'Set Up' },
       { label: 'Get your first resource', done: purchaseCount > 0, go: () => navigate('/marketplace'), cta: 'Browse' },
       { label: 'Follow a coach you like', done: followCount > 0, go: () => navigate('/coaches'), cta: 'Find Coaches' },
       { label: 'Add a profile photo', done: !!profile?.avatar_url, go: () => navigate('/settings'), cta: 'Add Photo' },

@@ -10,6 +10,7 @@ import Analytics from './components/Analytics'
 import PageChange from './components/PageChange'
 import { Pages, warmUp } from './lib/pages'
 import { getNext } from './lib/authPath'
+import { justConfirmed, linkFailed, needsSetup } from './lib/arrival'
 import AnnouncementBar from './components/AnnouncementBar'
 import LoadingScreen from './components/LoadingScreen'
 
@@ -17,8 +18,25 @@ import LoadingScreen from './components/LoadingScreen'
 // when it's needed, or ahead of time once things are quiet (lib/pages.js).
 const {
   Dashboard, SellerDashboard, Marketplace, ListingDetail, Purchases, CheckoutSuccess, FindOrder, CoachProfile, HandlePage,
-  Coaches, ResetPassword, Admin, Terms, Privacy, Messages, Feed, RefundPolicy, AccountSettings, SportPage, BundleDetail, Requests, Saved,
+  Coaches, ResetPassword, Admin, Terms, Privacy, Messages, Feed, RefundPolicy, AccountSettings, SportPage, BundleDetail, Requests, Saved, Welcome,
 } = Pages
+
+// Only the first page after the email counts. Going Home later is just Home.
+let arriving = true
+function Arrive({ to }) {
+  useEffect(() => { arriving = false }, [])
+  return <Navigate to={to} replace />
+}
+
+// Logging in goes back to the page they came from. Someone new, who turned on
+// their account on another phone or computer, gets help setting up instead.
+function AfterLogin() {
+  const { profile, profileFresh } = useAuth()
+  const next = getNext(null)
+  if (next) return <Navigate to={next} replace />
+  if (!profile && !profileFresh) return <LoadingScreen />
+  return <Navigate to={needsSetup(profile) ? '/welcome' : '/dashboard'} replace />
+}
 
 function AppFooter() {
   const location = useLocation()
@@ -40,8 +58,9 @@ function App() {
       <main id="main" tabIndex={-1}>
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/auth" element={user ? <Navigate to={getNext()} replace /> : <AuthForm />} />
+          <Route path="/" element={arriving && user && justConfirmed ? <Arrive to="/welcome" /> : arriving && linkFailed ? <Arrive to={user ? '/dashboard' : '/auth?link=old'} /> : <Home />} />
+          <Route path="/auth" element={user ? <AfterLogin /> : <AuthForm />} />
+          <Route path="/welcome" element={<ProtectedRoute freshProfile><Welcome /></ProtectedRoute>} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
