@@ -11,7 +11,7 @@ export default function HomeFounding({ onStart }) {
         <div>
           <h2>{full ? <>Share your <em className="mark-underline">knowledge</em></> : <>Be a <em className="mark-underline">founding</em> coach</>}</h2>
           <p>Somewhere a parent just got handed a whistle and has practice on Tuesday. The plan you've run for years is exactly what they need. Post it, help them out, and get paid.</p>
-          {!full && <p><strong>The first 100 coaches to post get the Founding Coach badge for good.</strong>{left > 0 && <> {left} {left === 1 ? 'spot' : 'spots'} left.</>}</p>}
+          {!full && <p><strong>The first 50 coaches to post get the Founding Coach badge for good.</strong>{left > 0 && <> {left} {left === 1 ? 'spot' : 'spots'} left.</>}</p>}
           <div className="hero-btns">
             <button type="button" className="btn btn-green" onClick={onStart}>Start Selling</button>
             <Link className="btn btn-ghost" to={full ? '/marketplace' : '/founding'}>{full ? 'Browse Resources' : 'See Who\'s In'}</Link>

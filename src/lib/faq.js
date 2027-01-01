@@ -21,7 +21,7 @@ export const FAQ = [
   ] },
   { group: 'Trust', items: [
     ['What does Verified mean?', 'We\'ve talked with that coach ourselves.'],
-    ['What is a Founding Coach?', 'One of the first 100 coaches to post something here. They keep the badge for good.'],
+    ['What is a Founding Coach?', 'One of the first 50 coaches to post something here. They keep the badge for good.'],
     ['How do I reach a real person?', 'Email cjhappy@coachespaycoaches.org or cgiordano@coachespaycoaches.org. CJ and Chris read those themselves.'],
   ] },
 ]

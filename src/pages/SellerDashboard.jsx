@@ -317,7 +317,7 @@ export default function SellerDashboard() {
         {newFounder && (
           <div className="cpc-card founder-news" role="status">
             <h2>You're Founding Coach No. {newFounder}</h2>
-            <p>You're one of the first 100 coaches to post here. The badge is on your page for good. <Link className="text-link" to="/founding">See who else is in</Link></p>
+            <p>You're one of the first 50 coaches to post here. The badge is on your page for good. <Link className="text-link" to="/founding">See who else is in</Link></p>
           </div>
         )}
 

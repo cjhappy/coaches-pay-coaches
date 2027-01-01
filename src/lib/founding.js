@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { peek, remember } from './cache'
 
-// The first 100 coaches to post a listing. The database hands out the numbers
+// The first 50 coaches to post a listing. The database hands out the numbers
 // (give_founding_number), so nobody can pick their own.
-export const FOUNDING_SPOTS = 100
+export const FOUNDING_SPOTS = 50
 export const isFounding = coach => coach?.founding_number > 0
 
 const KEY = 'founding'

@@ -65,7 +65,7 @@ export const coachesSeo = () => ({
 export const foundingSeo = () => ({
   path: '/founding',
   title: branded('Founding Coaches'),
-  description: 'The first 100 coaches to post a practice plan, drill or playbook become Founding Coaches for good. See who is in and take a spot.',
+  description: 'The first 50 coaches to post a practice plan, drill or playbook become Founding Coaches for good. See who is in and take a spot.',
 })
 
 export const aboutSeo = () => ({

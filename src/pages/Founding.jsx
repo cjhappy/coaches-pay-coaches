@@ -10,7 +10,7 @@ import SiteNav from '../components/SiteNav'
 import Avatar from '../components/Avatar'
 import ShareButton from '../components/ShareButton'
 
-// Who the first 100 coaches are, what they get, and how to become one
+// Who the first 50 coaches are, what they get, and how to become one
 export default function Founding() {
   const { user, profile } = useAuth()
   const { coaches, left, full, failed } = useFounding()
@@ -24,7 +24,7 @@ export default function Founding() {
       <SiteNav active="founding" />
       <header className="page-top founding-top">
         <h1>Founding <span className="mark-swipe">coaches</span></h1>
-        <p>{full ? 'The first 100 coaches to post on Coaches Pay Coaches. All 100 spots are taken.' : 'Be one of the first 100 coaches to post on Coaches Pay Coaches, and you\'re a Founding Coach for good.'}</p>
+        <p>{full ? 'The first 50 coaches to post on Coaches Pay Coaches. All 50 spots are taken.' : 'Be one of the first 50 coaches to post on Coaches Pay Coaches, and you\'re a Founding Coach for good.'}</p>
         {left > 0 && <p className="spots-left"><strong>{left}</strong> of {FOUNDING_SPOTS} spots left</p>}
         {mine ? (
           <div className="founding-mine">
