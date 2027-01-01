@@ -57,7 +57,7 @@ export default function SportPage() {
         {failed ? <ErrorState message="We couldn't load these resources right now." onRetry={retry} />
           : !listings ? <p className="muted">Loading...</p>
           : shown.length > 0 ? (
-            <div className="resource-grid" style={{ marginTop: 0 }}>
+            <div className="rgrid" style={{ marginTop: 0 }}>
               {shown.map(l => <ResourceCard key={l.id} listing={l} />)}
             </div>
           ) : (

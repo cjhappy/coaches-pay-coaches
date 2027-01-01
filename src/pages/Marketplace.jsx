@@ -1,21 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useListings } from '../lib/listings'
-import { coachPath } from '../lib/handle'
 import Seo from '../components/Seo'
 import { browseSeo } from '../lib/seo'
 import SiteNav from '../components/SiteNav'
-import { ListingPlaceholder } from '../components/BrandMarks'
+import PageTop from '../components/PageTop'
+import ResourceCard from '../components/ResourceCard'
+import { useBestSellers, featuredOrder } from '../lib/ranking'
 import ErrorState from '../components/ErrorState'
-import SaveButton from '../components/SaveButton'
 import RecentlyViewed from '../components/RecentlyViewed'
 import BundleShelf from '../components/BundleShelf'
-import { ListingBadges, BuyerCount } from '../components/ListingBadges'
 import { getSport } from '../lib/visitor'
 import { SPORTS as ALL_SPORTS, CATEGORIES as ALL_CATEGORIES } from '../lib/catalog'
-import Avatar from '../components/Avatar'
 
 const SPORTS = ['All', ...ALL_SPORTS]
 const CATEGORIES = ['All', ...ALL_CATEGORIES]
@@ -23,7 +21,6 @@ const PAGE_SIZE = 24
 const byDate = (a, b) => new Date(b.created_at) - new Date(a.created_at)
 const ORDER = {
   newest: byDate,
-  oldest: (a, b) => byDate(b, a),
   'price-low': (a, b) => a.price - b.price || byDate(a, b),
   'price-high': (a, b) => b.price - a.price || byDate(a, b),
 }
@@ -32,6 +29,7 @@ export default function Marketplace() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { listings: all, failed: fetchError, retry } = useListings()
+  const best = useBestSellers()
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [searchParams] = useSearchParams()
   const sportParam = searchParams.get('sport')
@@ -39,7 +37,7 @@ export default function Marketplace() {
   const [category, setCategory] = useState('All')
   const searchParam = searchParams.get('search') || ''
   const [search, setSearch] = useState(searchParam)
-  const [sort, setSort] = useState('newest')
+  const [sort, setSort] = useState('featured')
   const [showFollowing, setShowFollowing] = useState(false)
   const [followingIds, setFollowingIds] = useState(user ? null : []) // null = not loaded yet
 
@@ -63,12 +61,13 @@ export default function Marketplace() {
 
   const term = search.trim().toLowerCase().replace(/\s+/g, ' ')
   const loading = !all || (showFollowing && followingIds === null)
-  const results = loading ? [] : all.filter(l =>
+  const ordered = useMemo(() => all && (sort === 'featured' ? featuredOrder(all, best) : [...all].sort(ORDER[sort])), [all, best, sort])
+  const results = loading ? [] : ordered.filter(l =>
     (sport === 'All' || l.sport === sport) &&
     (category === 'All' || l.category === category) &&
     (!term || l.title?.toLowerCase().includes(term) || l.description?.toLowerCase().includes(term)) &&
     (!showFollowing || followingIds.includes(l.seller_id))
-  ).sort(ORDER[sort])
+  )
   const listings = results.slice(0, visible)
   const totalCount = results.length
 
@@ -77,91 +76,30 @@ export default function Marketplace() {
       <Seo page={browseSeo(all)} />
       <SiteNav active="marketplace" />
 
-      <div style={{ background: 'var(--navy)', padding: '3rem 5% 2.5rem' }}>
-        <div className="section-label" style={{ color: 'var(--yellow)' }}>Marketplace</div>
-        <h1 className="section-title" style={{ color: 'var(--white)' }}>Browse <em>Resources</em></h1>
-        <p style={{ color: 'var(--off)', opacity: .85, maxWidth: '520px', lineHeight: 1.7, marginBottom: '1.5rem' }}>
-          Coaching materials from real coaches across every sport.
-        </p>
-        <div style={{ position: 'relative', maxWidth: '480px' }}>
-          <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}>🔍</span>
-          <input
-            className="form-input"
-            style={{ paddingLeft: '2.5rem', background: 'var(--navy-light)', borderColor: 'var(--border)', color: 'var(--white)' }}
-            aria-label="Search resources" placeholder="Search resources..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
+      <PageTop title={<>Browse <em className="mark-swipe">resources</em></>} text="Practice plans, drills and playbooks made by real coaches." search={search} onSearch={setSearch} label="Search resources" placeholder="Try zone defense or warm-up" />
 
-      <div style={{ padding: '2rem 5%' }}>
-
-        {!search && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginBottom: '2rem' }} />}
+      <div className="browse-body">
 
         {!search && category === 'All' && <BundleShelf title="Bundles" sport={sport === 'All' ? null : sport} style={{ marginBottom: '2rem' }} />}
 
-        {/* Filter bar */}
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
-          <div style={{ flex: 1, minWidth: '140px' }}>
-            <label className="form-label">Sport</label>
-            <select aria-label="Sport" className="form-input" value={sport} onChange={e => setSport(e.target.value)}>
-              {sportOptions.map(s => <option key={s}>{s}</option>)}
-            </select>
+        <div className="browse-filters">
+          <div className="page-pills" role="group" aria-label="Sport">
+            {sportOptions.map(s => <button key={s} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : s}</button>)}
+            {user && <button type="button" aria-pressed={showFollowing} onClick={() => setShowFollowing(!showFollowing)}>Coaches I follow</button>}
           </div>
-          <div style={{ flex: 1, minWidth: '140px' }}>
-            <label className="form-label">Category</label>
+          <div className="browse-picks">
             <select aria-label="Category" className="form-input" value={category} onChange={e => setCategory(e.target.value)}>
-              {categoryOptions.map(c => <option key={c}>{c}</option>)}
+              {categoryOptions.map(c => <option key={c} value={c}>{c === 'All' ? 'All types' : c}</option>)}
             </select>
-          </div>
-          <div style={{ flex: 1, minWidth: '140px' }}>
-            <label className="form-label">Sort By</label>
             <select aria-label="Sort by" className="form-input" value={sort} onChange={e => setSort(e.target.value)}>
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
+              <option value="featured">Featured first</option>
+              <option value="newest">Newest first</option>
+              <option value="price-low">Lowest price</option>
+              <option value="price-high">Highest price</option>
             </select>
           </div>
-          {user && (
-            <button
-              onClick={() => setShowFollowing(!showFollowing)}
-              style={{
-                padding: '10px 18px', borderRadius: '8px', border: '1.5px solid',
-                borderColor: showFollowing ? 'var(--navy)' : 'var(--border-on-cream)',
-                background: showFollowing ? 'var(--yellow)' : 'transparent',
-                color: 'var(--navy)',
-                fontSize: '.85rem', fontWeight: 600, cursor: 'pointer',
-                fontFamily: 'var(--font-sub)', textTransform: 'uppercase',
-                letterSpacing: '.05em', transition: 'all .2s', whiteSpace: 'nowrap'
-              }}
-            >
-              {showFollowing ? '✓ Following' : 'Following'}
-            </button>
-          )}
-          <div className="muted" style={{ fontSize: '.85rem', paddingBottom: '0.1rem' }}>
-            {loading || fetchError ? '' : `${totalCount} result${totalCount !== 1 ? 's' : ''}`}
-          </div>
         </div>
-
-        {/* Sport pills */}
-        <div className="page-pills" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
-          {sportOptions.map(s => (
-            <button
-              key={s}
-              onClick={() => setSport(s)}
-              style={{
-                padding: '6px 14px', borderRadius: '100px', border: '1.5px solid',
-                borderColor: sport === s ? 'var(--navy)' : 'var(--border-on-cream)',
-                background: sport === s ? 'var(--yellow)' : 'transparent',
-                color: 'var(--navy)',
-                fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all .2s',
-                fontFamily: 'var(--font-sub)', textTransform: 'uppercase', letterSpacing: '.05em'
-              }}
-            >{s}</button>
-          ))}
-        </div>
+        {!loading && !fetchError && results.length > 0 && <p className="browse-count" role="status">{totalCount} {totalCount === 1 ? 'resource' : 'resources'}</p>}
 
         {/* Results */}
         {fetchError ? (
@@ -189,9 +127,9 @@ export default function Marketplace() {
           </div>
         ) : (
           <>
-            <div className="dash-grid">
+            <div className="rgrid">
               {listings.map(listing => (
-                <ListingCard key={listing.id} listing={listing} />
+                <ResourceCard key={listing.id} listing={listing} save />
               ))}
             </div>
             {listings.length < totalCount && (
@@ -203,66 +141,8 @@ export default function Marketplace() {
             )}
           </>
         )}
-      </div>
-    </div>
-  )
-}
 
-function ListingCard({ listing }) {
-  return (
-    <div className="cpc-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-      <ListingBadges listing={listing} style={{ position: 'absolute', top: '1.75rem', left: '1.75rem' }} />
-      <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 2 }}>
-        <SaveButton listingId={listing.id} size="small" />
-      </div>
-      {listing.thumbnail_url ? (
-        <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
-      ) : (
-        <ListingPlaceholder height={140} style={{ marginBottom: '1rem' }} />
-      )}
-      <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
-          <span className="tag">{listing.sport}</span>
-          <span className="tag">{listing.category}</span>
-        </div>
-        <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.2, color: 'var(--navy)' }}>
-          <Link to={'/listing/' + listing.id} style={{ color: 'inherit', textDecoration: 'none' }}>{listing.title}</Link>
-        </div>
-        <BuyerCount listing={listing} style={{ marginBottom: '6px' }} />
-        <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-          {listing.description}
-        </p>
-        {listing.reviewCount > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-            <div style={{ display: 'flex', gap: '1px' }}>
-              {[1,2,3,4,5].map(star => (
-                <span key={star} style={{ fontSize: '13px', color: star <= Math.round(listing.avgRating) ? '#c8860a' : 'var(--border-on-cream)' }}>★</span>
-              ))}
-            </div>
-            <span className="muted" style={{ fontSize: '.75rem' }}>
-              {listing.avgRating.toFixed(1)} ({listing.reviewCount})
-            </span>
-          </div>
-        )}
-        {listing.profiles?.full_name && (
-          <Link
-            to={coachPath({ id: listing.seller_id, handle: listing.profiles.handle })}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', width: 'fit-content', textDecoration: 'none' }}
-          >
-            <Avatar url={listing.profiles.avatar_url} name={listing.profiles.full_name} size={24} radius={6} />
-            <span style={{ color: 'var(--navy)', fontSize: '.8rem', fontWeight: 700, textDecoration: 'underline' }}>
-              {listing.profiles.full_name}
-            </span>
-          </Link>
-        )}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-on-cream)' }}>
-        <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>
-          {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
-        </div>
-        <Link className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} to={'/listing/' + listing.id} aria-label={'View ' + listing.title}>
-          View
-        </Link>
+        {!search && sport === 'All' && category === 'All' && <RecentlyViewed style={{ marginTop: '3rem' }} />}
       </div>
     </div>
   )

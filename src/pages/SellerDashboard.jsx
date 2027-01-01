@@ -6,6 +6,7 @@ import { coachPath } from '../lib/handle'
 import { supabase } from '../lib/supabase'
 import { PROFILE_COLUMNS } from '../lib/profileColumns'
 import ListingForm from '../components/ListingForm'
+import AddPreviews from '../components/AddPreviews'
 import AvatarUploader from '../components/AvatarUploader'
 import SellerCompleteness from '../components/SellerCompleteness'
 import StorefrontEditor from '../components/StorefrontEditor'
@@ -375,7 +376,7 @@ export default function SellerDashboard() {
           </div>
         )}
 
-        {!loading && !needsStripe && <SellerCompleteness profile={profile} listings={listings} onConnectStripe={handleConnectStripe} onPage={() => openTab('page')} onNewListing={() => openForm()} />}
+        {!loading && !needsStripe && (stripeConnected || !hiddenCount) && <SellerCompleteness profile={profile} listings={listings} onConnectStripe={handleConnectStripe} onPage={() => openTab('page')} onNewListing={() => openForm()} />}
 
         <dl className="store-stats">
           <div><dt>You've earned</dt><dd>${totalEarnings.toFixed(2)}</dd></div>
@@ -396,6 +397,7 @@ export default function SellerDashboard() {
               <h2 className="card-title" id="your-listings">Your listings</h2>
               <button className="btn btn-green" onClick={() => openForm()}>+ New Listing</button>
             </div>
+            {!loading && <AddPreviews listings={listings} onDone={done => { setListings(prev => prev.map(l => done[l.id] ? { ...l, ...done[l.id] } : l)); if (Object.keys(done).length) listingsChanged() }} />}
             {notice && <p role="status" className="request-note" style={{ marginBottom: '1.25rem', fontWeight: 600 }}>{notice}</p>}
             {loading ? (
               <p className="muted">Loading...</p>
@@ -419,7 +421,6 @@ export default function SellerDashboard() {
                     <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem' }}>
                       {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
                     </div>
-                    {/\.pdf$/i.test(listing.file_name) && !listing.previews?.length && <p className="muted" style={{ fontSize: '.8rem', marginBottom: '8px' }}>No preview yet. Tap Edit to add one.</p>}
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => openForm(listing)}>Edit</button>
                       {(listing.price === 0 || canSell) && <button className="btn btn-ghost-dark" style={{ flex: 1, padding: '8px', fontSize: '13px', justifyContent: 'center' }} onClick={() => setSharing({ listing })}>Share</button>}

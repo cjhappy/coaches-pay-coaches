@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { COACHES_SELECT } from '../lib/queries'
 import { peek, remember } from '../lib/cache'
@@ -10,15 +10,36 @@ import { useListings, sellerStats } from '../lib/listings'
 import { RatingLine } from '../components/SellerCard'
 import Seo from '../components/Seo'
 import { coachesSeo } from '../lib/seo'
+import PageTop from '../components/PageTop'
+import { founderOf } from '../lib/founders'
 import SiteNav from '../components/SiteNav'
 import ErrorState from '../components/ErrorState'
 import { coachPath } from '../lib/handle'
 
 const SPORTS = ['All', 'Basketball', 'Soccer', 'Football', 'Baseball', 'Softball', 'Hockey', 'Volleyball', 'Lacrosse', 'Tennis', 'Track & Field', 'Swimming', 'Wrestling', 'Golf', 'Gymnastics', 'Cheerleading', 'Dance', 'Cross Country', 'Rugby', 'Field Hockey', 'Water Polo', 'Bowling', 'Cycling', 'Rowing', 'Fencing', 'Skiing', 'Snowboarding', 'Martial Arts', 'Boxing', 'Multi-Sport', 'Other']
 
+function CoachCard({ coach, all }) {
+  const count = coach.listings.length
+  const covers = (all || []).filter(l => l.seller_id === coach.id && l.thumbnail_url).slice(0, 3)
+  return (
+    <article className="cpc-card coach-card">
+      <div className="coach-card-top">
+        <Avatar url={coach.avatar_url} name={coach.full_name} size={68} radius={999} />
+        <div>
+          <h2><Link to={coachPath(coach)}>{coach.full_name}</Link></h2>
+          <p>{coach.verified && <span className="verified">✓ Verified</span>}<RatingLine stats={sellerStats(all, coach.id)} /></p>
+          <small>{coach.sports.slice(0, 3).join(', ')}</small>
+        </div>
+      </div>
+      {(coach.tagline || coach.bio) && <p className="coach-card-bio">{coach.tagline || coach.bio}</p>}
+      {covers.length > 0 && <div className="coach-card-covers" aria-hidden="true">{covers.map(l => <img key={l.id} src={l.thumbnail_url} alt="" loading="lazy" decoding="async" />)}</div>}
+      <span className="coach-card-more">See {count === 1 ? 'their resource' : `all ${count} resources`}</span>
+    </article>
+  )
+}
+
 export default function Coaches() {
-  const { user, profile, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
   const { listings: all } = useListings()
   const [coaches, setCoaches] = useState(() => peek('coaches') || [])
   const [loading, setLoading] = useState(() => !peek('coaches'))
@@ -73,10 +94,9 @@ export default function Coaches() {
   )
   if (sport !== 'All') filtered = filtered.filter(c => c.sports.includes(sport))
 
-  async function handleSignOut() {
-    await signOut()
-    navigate('/auth')
-  }
+  // Coaches with something to open get a full card. The rest are listed below.
+  const active = filtered.filter(c => c.listings.length > 0)
+  const joined = filtered.filter(c => !c.listings.length && !founderOf(c, c.listings))
 
   return (
     <div className="page-body cream-page">
@@ -84,63 +104,15 @@ export default function Coaches() {
 
       <SiteNav active="coaches" />
 
-      <div style={{ background: 'var(--navy)', padding: '3rem 5% 2rem' }}>
-        <div className="section-label">Community</div>
-        <h1 className="section-title" style={{ color: 'var(--white)' }}>Meet the <em>Coaches</em></h1>
-        <p style={{ color: 'var(--off)', opacity: .85, maxWidth: '520px', lineHeight: 1.7, marginBottom: '1.5rem' }}>
-          Real coaches. Real experience. Every sport. Browse profiles, explore their stores, and find resources that elevate your program.
-        </p>
-        <div style={{ position: 'relative', maxWidth: '480px' }}>
-          <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}>🔍</span>
-          <input
-            className="form-input"
-            style={{ paddingLeft: '2.5rem', background: 'var(--navy-light)', borderColor: 'var(--border)', color: 'var(--white)' }}
-            aria-label="Search coaches" placeholder="Search coaches by name or specialty..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
+      <PageTop title={<>Meet the <em className="mark-swipe">coaches</em></>} text="Real coaches sharing what works for their teams." search={search} onSearch={setSearch} label="Search coaches" placeholder="Search by name" />
 
       <div style={{ padding: '2rem 5%' }}>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-          {user && (
-            <button
-              onClick={() => setShowFollowing(!showFollowing)}
-              style={{
-                padding: '8px 18px', borderRadius: '100px', border: '1px solid',
-                borderColor: showFollowing ? 'var(--navy)' : 'var(--border-on-cream)',
-                background: showFollowing ? 'var(--yellow)' : 'transparent',
-                color: 'var(--navy)',
-                fontSize: '.85rem', fontWeight: 600, cursor: 'pointer',
-                fontFamily: 'var(--font-sub)', textTransform: 'uppercase',
-                letterSpacing: '.05em', transition: 'all .2s'
-              }}
-            >
-              {showFollowing ? '✓ Following' : 'Following'}
-            </button>
-          )}
-          <div className="muted" style={{ fontSize: '.85rem' }}>
-            {loading || fetchError ? '' : `${filtered.length} coach${filtered.length !== 1 ? 'es' : ''}`}
+        <div className="browse-filters">
+          <div className="page-pills" role="group" aria-label="Sport">
+            {SPORTS.filter(s => s === 'All' || s === sport || coaches.some(c => c.sports.includes(s))).map(s => <button key={s} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>{s === 'All' ? 'All sports' : s}</button>)}
+            {user && <button type="button" aria-pressed={showFollowing} onClick={() => setShowFollowing(!showFollowing)}>Coaches I follow</button>}
           </div>
-        </div>
-
-        <div className="page-pills" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
-          {SPORTS.filter(s => s === 'All' || s === sport || coaches.some(c => c.sports.includes(s))).map(s => (
-            <button
-              key={s}
-              onClick={() => setSport(s)}
-              style={{
-                padding: '6px 14px', borderRadius: '100px', border: '1px solid',
-                borderColor: sport === s ? 'var(--navy)' : 'var(--border-on-cream)',
-                background: sport === s ? 'var(--yellow)' : 'transparent',
-                color: 'var(--navy)',
-                fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all .2s',
-                fontFamily: 'var(--font-sub)', textTransform: 'uppercase', letterSpacing: '.05em'
-              }}
-            >{s}</button>
-          ))}
         </div>
 
         {loading ? (
@@ -159,66 +131,25 @@ export default function Coaches() {
             )}
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
-            {filtered.slice(0, visibleCount).map(coach => (
-              <div
-                key={coach.id}
-                className="cpc-card"
-                style={{ padding: '1.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '1rem' }}
-                onClick={() => navigate(coachPath(coach))}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Avatar url={coach.avatar_url} name={coach.full_name} size={60} radius={14} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem', textTransform: 'uppercase', color: 'var(--navy)' }}>
-                        <Link to={coachPath(coach)} style={{ color: 'inherit', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>{coach.full_name}</Link>
-                      </div>
-                      {coach.verified && (
-                        <span className="verified">✓ Verified</span>
-                      )}
-                    </div>
-                    <RatingLine stats={sellerStats(all, coach.id)} style={{ marginBottom: '5px' }} />
-                    <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                      {coach.sports.slice(0, 3).map(s => <span key={s} className="tag" style={{ fontSize: '.7rem' }}>{s}</span>)}
-                    </div>
-                  </div>
+          <div>
+            {active.length > 0 && <div className="coach-grid">{active.slice(0, visibleCount).map(coach => <CoachCard key={coach.id} coach={coach} all={all} />)}</div>}
+            {joined.length > 0 && (
+              <section className="just-joined">
+                <h2 className="shelf-title">{active.length ? 'Just joined' : 'Coaches'}</h2>
+                <div>
+                  {joined.map(coach => (
+                    <Link key={coach.id} to={coachPath(coach)}><Avatar url={coach.avatar_url} name={coach.full_name} size={44} radius={12} /><span><strong>{coach.full_name}</strong>{coach.verified && <small>✓ Verified</small>}</span></Link>
+                  ))}
                 </div>
-
-                {coach.bio && (
-                  <p className="muted" style={{ fontSize: '.88rem', lineHeight: 1.65, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                    {coach.bio}
-                  </p>
-                )}
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1rem', borderTop: '1px solid var(--border-on-cream)' }}>
-                  <div style={{ display: 'flex', gap: '1.25rem' }}>
-                    <div>
-                      <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', lineHeight: 1 }}>{coach.listings.length}</div>
-                      <div className="muted" style={{ fontSize: '.7rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>Resources</div>
-                    </div>
-                    <div>
-                      <div style={{ color: 'var(--navy)', fontFamily: 'var(--font-sub)', fontWeight: 900, fontSize: '1.2rem', lineHeight: 1 }}>{coach.followerCount}</div>
-                      <div className="muted" style={{ fontSize: '.7rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>Followers</div>
-                    </div>
-                  </div>
-                  <button
-                    className="btn btn-green"
-                    style={{ padding: '8px 18px', fontSize: '13px' }}
-                    onClick={e => { e.stopPropagation(); navigate(coachPath(coach)) }}
-                  >
-                    View
-                  </button>
-                </div>
-              </div>
-            ))}
+              </section>
+            )}
           </div>
         )}
 
-        {filtered.length > visibleCount && (
+        {active.length > visibleCount && (
           <div style={{ textAlign: 'center', marginTop: '2rem' }}>
             <button className="btn btn-ghost-dark" onClick={() => setVisibleCount(c => c + 24)}>
-              Load More ({filtered.length - visibleCount} more)
+              Load More ({active.length - visibleCount} more)
             </button>
           </div>
         )}

@@ -132,7 +132,7 @@ export default function BuyPanel({ listing, bundle, initialError }) {
       </label>
 
       <button type="button" className="btn btn-green" style={{ justifyContent: 'center', opacity: consent ? 1 : .45 }} onClick={buy} disabled={buying}>
-        {buying ? 'Redirecting...' : `${copies > 1 ? `Purchase ${copies} copies` : 'Purchase'} · ${money(each * copies)}`}
+        {buying ? 'Opening checkout...' : `${copies > 1 ? `Buy ${copies} copies` : 'Buy Now'} · ${money(each * copies)}`}
       </button>
       {code && <p className="muted" style={{ textAlign: 'center', fontSize: '.82rem' }}>You save {money((fullPrice - each) * copies)}</p>}
       {error && <p role="alert" className="auth-error">{error}</p>}

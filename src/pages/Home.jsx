@@ -29,18 +29,13 @@ export default function Home() {
       <SiteNav active="home" />
 
       <style>{`
-        @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
-        .hero-eyebrow { animation: fadeUp .6s ease both; }
-        .hero-h1 { animation: fadeUp .6s ease .1s both; }
-        .hero-sub-el { animation: fadeUp .6s ease .2s both; }
-        .hero-btns-el { animation: fadeUp .6s ease .3s both; }
-        .hero-pills-el { animation: fadeUp .6s ease .4s both; }
 
         .sport-pill { display:inline-flex; align-items:center; gap:7px; background: rgba(253,251,84,0.08); border: 1.5px solid rgba(253,251,84,0.35); color: var(--cream); font-family: var(--font-sub); font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 7px 16px; border-radius: 100px; transition: all .2s; text-decoration: none; }
         .sport-pill:hover { border-color: var(--yellow); background: rgba(253,251,84,0.14); }
 
+        @media (max-width: 640px) { .hero-pills-el { display: none !important; } }
         .sport-card { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 22px 14px; text-align: center; cursor: pointer; transition: all .2s; color: var(--navy); }
         .sport-card:hover { background: var(--yellow); transform: translateY(-4px); box-shadow: 4px 4px 0 var(--navy); }
         .who-card { background: var(--white); border: 2px solid var(--navy); border-radius: 12px; padding: 28px 22px; transition: all .2s; }
@@ -48,30 +43,30 @@ export default function Home() {
       `}</style>
 
       {/* HERO — navy, full-color logo treatment per brand guide */}
-      <section style={{ background: 'var(--navy)', minHeight: 'calc(100vh - 72px - var(--bar))', marginTop: 'calc(72px + var(--bar))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '70px 5% 60px', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: 'var(--navy)', marginTop: 'calc(72px + var(--bar))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'clamp(34px, 7vh, 76px) 5% clamp(34px, 6vh, 64px)', position: 'relative', overflow: 'hidden' }}>
 
-        <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: '32px', position: 'relative', zIndex: 2 }}>
+        <div className="hero-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(253,251,84,0.1)', border: '1.5px solid var(--yellow)', color: 'var(--yellow)', fontFamily: 'var(--font-sub)', fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', padding: '7px 18px', borderRadius: '100px', marginBottom: 'clamp(14px, 3vh, 30px)', position: 'relative', zIndex: 2 }}>
           Now open to coaches in every sport
         </div>
 
         <h1 className="hero-h1" style={{ position: 'relative', zIndex: 2, marginBottom: '10px' }}>
-          <img src="/cpc-logo-primary.svg" alt="Coaches Pay Coaches" style={{ width: 'min(880px, 95vw)', height: 'auto' }} />
+          <img src="/cpc-logo-primary.svg" alt="Coaches Pay Coaches" style={{ width: 'min(700px, 95vw)', height: 'auto' }} />
         </h1>
 
         <img className="hero-sub-el" src="/cpc-tagline-play.svg" alt="Learn. Share. Earn." style={{ width: 'min(440px, 82vw)', height: 'auto', margin: '10px 0 18px', position: 'relative', zIndex: 2 }} />
 
-        <p className="hero-sub-el" style={{ fontSize: 'clamp(15px,1.8vw,18px)', color: 'var(--off)', maxWidth: '580px', margin: '0 auto 36px', lineHeight: 1.7, position: 'relative', zIndex: 2 }}>
-          Upload your practice plans, drills, and other coaching content or browse what other coaches have shared. From first time parent coaches to seasoned pros. Every sport. Every level.
+        <p className="hero-sub-el" style={{ fontSize: 'clamp(15px,1.8vw,18px)', color: 'var(--off)', maxWidth: '580px', margin: '0 auto 24px', lineHeight: 1.6, position: 'relative', zIndex: 2 }}>
+          Get practice plans, drills and playbooks from coaches who use them. Or share yours and get paid.
         </p>
 
         <div className="hero-search hero-sub-el"><NavSearch onSearch={term => navigate('/marketplace?search=' + encodeURIComponent(term))} /></div>
 
         <div className="hero-btns-el" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
-          <Link className="btn btn-green" to="/marketplace">Browse What Coaches Share</Link>
-          <button className="btn btn-ghost" onClick={startSelling}>Share Your Content</button>
+          <Link className="btn btn-green" to="/marketplace">Find a Plan</Link>
+          <button className="btn btn-ghost" onClick={startSelling}>Sell Yours</button>
         </div>
 
-        <div className="hero-pills-el" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '40px', minHeight: '34px', position: 'relative', zIndex: 2 }}>
+        <div className="hero-pills-el" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '26px', minHeight: '34px', position: 'relative', zIndex: 2 }}>
           {activeSports.slice(0, 6).map(s => (
             <Link key={s} className="sport-pill" to={sportPath(s)}>{s}</Link>
           ))}

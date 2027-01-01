@@ -12,7 +12,7 @@ export default function NewSinceLastVisit() {
   return (
     <section className="cream-page" style={{ padding: '70px 5% 0' }}>
       <h2 className="shelf-title">New since your last visit</h2>
-      <div className="resource-grid" style={{ marginTop: '20px' }}>{listings.map(l => <ResourceCard key={l.id} listing={l} />)}</div>
+      <div className="rgrid" style={{ marginTop: '20px' }}>{listings.map(l => <ResourceCard key={l.id} listing={l} />)}</div>
     </section>
   )
 }

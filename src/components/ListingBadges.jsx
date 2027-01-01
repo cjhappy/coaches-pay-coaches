@@ -6,7 +6,7 @@ export function ListingBadges({ listing, style }) {
   return (
     <div className="listing-badges" style={style}>
       {bestSeller && <span className="listing-badge best"><img src="/marks/star.svg" alt="" />Best Seller</span>}
-      {isNew && <span className="listing-badge new">New</span>}
+      {isNew && !bestSeller && <span className="listing-badge new">New</span>}
     </div>
   )
 }

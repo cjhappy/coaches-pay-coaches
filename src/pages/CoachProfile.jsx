@@ -10,29 +10,15 @@ import Seo from '../components/Seo'
 import { coachSeo, forSale } from '../lib/seo'
 import MessageButton from '../components/MessageButton'
 import SiteNav from '../components/SiteNav'
-import { ListingPlaceholder } from '../components/BrandMarks'
+import ResourceCard from '../components/ResourceCard'
+import ShareButton from '../components/ShareButton'
+import { founderOf } from '../lib/founders'
 import ErrorState from '../components/ErrorState'
 import EmptyState from '../components/EmptyState'
 import BundleShelf from '../components/BundleShelf'
 import { notify } from '../lib/notify'
 import { authPath } from '../lib/authPath'
 import { coachPath, coachUrl, handleLabel, webLink } from '../lib/handle'
-
-// Opens the phone's own share menu. On a computer it copies the link.
-function ShareButton({ url, name, own }) {
-  const [copied, setCopied] = useState(false)
-  async function share() {
-    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: name + ' on Coaches Pay Coaches', url }); return } catch (err) { if (err.name === 'AbortError') return }
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    } catch { window.prompt('Copy this link:', url) }
-  }
-  return <button type="button" className="btn btn-ghost" onClick={share}><span aria-live="polite">{copied ? 'Link Copied' : own ? 'Share My Page' : 'Share'}</span></button>
-}
 
 // Lifted out of the component so the header stats (follower count, avg
 // rating) and the reviews section below can share one fetch instead of
@@ -186,6 +172,7 @@ export default function CoachProfile({ coachId, first }) {
   const shareUrl = coachUrl(coach)
   const socials = [['Instagram', coach.instagram_url], ['X / Twitter', coach.twitter_url], ['Website', coach.website_url]].map(([label, text]) => [label, webLink(text)]).filter(([, href]) => href)
   const isOwnProfile = user?.id === coach.id
+  const founder = founderOf(coach, listings)
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
   const featuredIds = coach.featured_listing_ids || []
   const sortedListings = featuredIds.length > 0
@@ -220,7 +207,7 @@ export default function CoachProfile({ coachId, first }) {
           <div className="coach-name">
             <h1 className={coach.full_name?.split(/[\s-]+/).some(w => w.length > 9) ? 'long' : undefined}>{coach.full_name}</h1>
             <p className="coach-trust">
-              {coach.verified && <span className="verified">✓ Verified</span>}
+              {founder ? <span className="verified">{founder.title}</span> : coach.verified && <span className="verified">✓ Verified</span>}
               {reviews.length > 0 && <a href="#reviews"><b aria-hidden="true">★</b> {avgRating.toFixed(1)} ({reviews.length} review{reviews.length === 1 ? '' : 's'})</a>}
             </p>
           </div>
@@ -234,7 +221,7 @@ export default function CoachProfile({ coachId, first }) {
         )}
 
         <dl className="coach-stats">
-          {[[listings.length, 'Resource'], [followerCount, 'Follower'], [followingCount, 'Following']].map(([n, word]) => (
+          {[...(founder ? [] : [[listings.length, 'Resource']]), [followerCount, 'Follower'], [followingCount, 'Following']].map(([n, word]) => (
             <div key={word}><dt>{word === 'Following' || n === 1 ? word : word + 's'}</dt><dd>{n}</dd></div>
           ))}
         </dl>
@@ -248,7 +235,7 @@ export default function CoachProfile({ coachId, first }) {
             </button>
           )}
           {!isOwnProfile && <MessageButton sellerId={coach.id} listingId={null} listingTitle={null} />}
-          <ShareButton url={shareUrl} name={coach.full_name} own={isOwnProfile} />
+          <ShareButton url={shareUrl} title={coach.full_name} label={isOwnProfile ? 'Share My Page' : 'Share'} />
         </div>
 
         {(coach.handle || socials.length > 0) && (
@@ -259,7 +246,18 @@ export default function CoachProfile({ coachId, first }) {
         )}
       </header>
 
-      <div className="dash-body">
+      {founder ? (
+        <section className="founder-note">
+          <h2 className="coach-heading">Why we <em className="mark-swipe">built this</em></h2>
+          <p>Coaches spend countless hours building practice plans and drawing up drills, and most of it never leaves a notebook.</p>
+          <p>We built Coaches Pay Coaches so that knowledge doesn't stay stuck in one program. Share what works for your team, and get paid when another coach uses it.</p>
+          <div className="post-buttons">
+            <Link className="btn btn-green" to="/marketplace">Find a Plan</Link>
+            <Link className="btn btn-ghost-dark" to="/coaches">Meet the Coaches</Link>
+          </div>
+          <p className="muted">Questions or ideas? Email <a className="text-link" href="mailto:cjhappy@coachespaycoaches.org">cjhappy@coachespaycoaches.org</a>.</p>
+        </section>
+      ) : <div className="dash-body">
         <BundleShelf title="Bundles" sellerId={coach.id} limit={20} style={{ marginBottom: '2.5rem' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
           <h2 className="coach-heading">Resources by <em className="mark-swipe">{coach.full_name?.split(' ')[0]}</em></h2>
@@ -290,38 +288,11 @@ export default function CoachProfile({ coachId, first }) {
             ? <EmptyState message="Your page is ready. Now give coaches something to open." cta="Post Your First Resource" onAction={() => navigate('/seller?new=1')} />
             : <EmptyState message={`${coach.full_name?.split(' ')[0]} hasn't posted anything yet. Follow to hear when they do.`} />
         ) : (
-          <div className="dash-grid">
-            {visibleListings.map(listing => (
-              <div key={listing.id} className="cpc-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-                {featuredIds.includes(listing.id) && (
-                  <span style={{ position: 'absolute', top: '1rem', left: '1rem', zIndex: 2, background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '9px', fontWeight: 800, padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>
-                    ★ FEATURED
-                  </span>
-                )}
-                {listing.thumbnail_url ? (
-                  <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
-                ) : (
-                  <ListingPlaceholder height={140} style={{ marginBottom: '1rem' }} />
-                )}
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
-                    <span className="tag">{listing.sport}</span>
-                    <span className="tag">{listing.category}</span>
-                  </div>
-                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1.05rem', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.2, color: 'var(--navy)' }}>{listing.title}</div>
-                  <p className="muted" style={{ fontSize: '.85rem', lineHeight: 1.6, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{listing.description}</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1rem', borderTop: '1px solid var(--border-on-cream)' }}>
-                  <div style={{ color: 'var(--navy)', background: 'var(--yellow)', padding: '2px 10px', borderRadius: '5px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1.1rem' }}>
-                    {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
-                  </div>
-                  <Link className="btn btn-green" style={{ padding: '8px 18px', fontSize: '13px' }} to={'/listing/' + listing.id} aria-label={'View ' + listing.title}>View</Link>
-                </div>
-              </div>
-            ))}
+          <div className="rgrid">
+            {visibleListings.map(l => <ResourceCard key={l.id} listing={l} save label={featuredIds.includes(l.id) ? '★ Featured' : undefined} />)}
           </div>
         )}
-      </div>
+      </div>}
 
       {reviews.length > 0 && <CoachReviews reviews={reviews} />}
     </div>

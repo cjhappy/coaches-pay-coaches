@@ -14,11 +14,14 @@ import ReviewForm from '../components/ReviewForm'
 import MessageButton from '../components/MessageButton'
 import Seo from '../components/Seo'
 import { listingSeo } from '../lib/seo'
-import CopyForInstagram from '../components/CopyForInstagram'
 import SiteNav from '../components/SiteNav'
-import { ListingPlaceholder } from '../components/BrandMarks'
 import ReportButton from '../components/ReportButton'
 import SellerCard from '../components/SellerCard'
+import Cover from '../components/Cover'
+import ResourceCard from '../components/ResourceCard'
+import ShareButton from '../components/ShareButton'
+import BuyerPromise from '../components/BuyerPromise'
+import { fileKind } from '../lib/highlights'
 import LookInside from '../components/LookInside'
 import Highlights from '../components/Highlights'
 import BuyBar from '../components/BuyBar'
@@ -30,43 +33,6 @@ import BundleShelf from '../components/BundleShelf'
 import ShareGraphic from '../components/ShareGraphic'
 import { sportPath } from '../lib/catalog'
 import ErrorState from '../components/ErrorState'
-
-function CopyLinkButton({ url }) {
-  const [copied, setCopied] = useState(false)
-  function handleCopy() {
-    navigator.clipboard.writeText(url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-  return (
-    <button
-      onClick={handleCopy}
-      style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.75rem 1rem', background: 'var(--navy)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--off)', cursor: 'pointer', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', letterSpacing: '.05em', width: '100%', textAlign: 'left' }}
-    >
-      {copied ? 'Copied!' : 'Copy Link'}
-    </button>
-  )
-}
-
-function ShareCard({ url, title, onMakeGraphic }) {
-  const shareText = 'Check out ' + title + ' on Coaches Pay Coaches'
-  const twitterUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(url) + '&hashtags=coaching,youthsports'
-  return (
-    <div className="cpc-card" style={{ padding: '1.25rem' }}>
-      <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted-on-cream)', marginBottom: '1rem' }}>
-        Share This Resource
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-        <a href={twitterUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.75rem', padding: '.75rem 1rem', background: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', textDecoration: 'none', fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.85rem', textTransform: 'uppercase', letterSpacing: '.05em' }}>
-          Share on X
-        </a>
-        <CopyForInstagram url={url} />
-        <CopyLinkButton url={url} />
-        {onMakeGraphic && <button type="button" className="btn btn-green" style={{ justifyContent: 'center' }} onClick={onMakeGraphic}>Make a Share Graphic</button>}
-      </div>
-    </div>
-  )
-}
 
 function ErrorBox({ message }) {
   if (!message) return null
@@ -172,7 +138,7 @@ export default function ListingDetail() {
   )
 
   const sellerReady = !!listing.profiles?.stripe_charges_enabled
-  const related = (all || []).filter(l => l.sport === listing.sport && l.id !== listing.id).slice(0, 3)
+  const related = (all || []).filter(l => l.sport === listing.sport && l.id !== listing.id).slice(0, 4)
   const isOwnListing = user?.id === listing.seller_id
   const shareUrl = 'https://coachespaycoaches.org/listing/' + listing.id
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0
@@ -190,11 +156,7 @@ export default function ListingDetail() {
 
         <div className="listing-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem', alignItems: 'start' }}>
           <div className="listing-about">
-            {listing.thumbnail_url ? (
-              <img src={listing.thumbnail_url} alt={listing.title} style={{ width: '100%', height: '260px', objectFit: 'cover', borderRadius: '12px', marginBottom: '1.5rem' }} />
-            ) : (
-              <ListingPlaceholder height={260} style={{ marginBottom: '1rem' }} />
-            )}
+            <Cover listing={listing} big />
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <ListingBadges listing={listing} />
@@ -291,30 +253,15 @@ export default function ListingDetail() {
                 {listing.price === 0 ? 'FREE' : '$' + Number(listing.price).toFixed(2)}
               </div>
               <p className="muted" style={{ fontSize: '.85rem', marginBottom: '1.5rem' }}>
-                {listing.price === 0 ? 'Download for free.' : 'One-time purchase. Instant access.'}
+                {[fileKind(listing.file_name), listing.highlights?.pages > 0 && `${listing.highlights.pages} ${listing.highlights.pages === 1 ? 'page' : 'pages'}`, listing.price === 0 ? 'free to download' : 'pay once, keep it'].filter(Boolean).join(', ')}
               </p>
-
-              <div style={{ borderTop: '1px solid var(--border-on-cream)', paddingTop: '1.25rem', marginBottom: '1.25rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span className="muted" style={{ fontSize: '.85rem' }}>File</span>
-                  <span style={{ color: 'var(--navy)', fontSize: '.85rem' }}>{listing.file_name}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span className="muted" style={{ fontSize: '.85rem' }}>Sport</span>
-                  <span style={{ color: 'var(--navy)', fontSize: '.85rem' }}>{listing.sport}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="muted" style={{ fontSize: '.85rem' }}>Category</span>
-                  <span style={{ color: 'var(--navy)', fontSize: '.85rem' }}>{listing.category}</span>
-                </div>
-              </div>
 
               {isOwnListing ? (
                 <div style={{ background: 'var(--yellow-dim)', border: '1.5px solid var(--navy)', borderRadius: '8px', padding: '1rem', color: 'var(--navy)', fontWeight: 600, fontSize: '.85rem', textAlign: 'center' }}>
                   This is your listing.
                   {listing.price > 0 && !sellerReady && (
                     <div style={{ marginTop: '.75rem', fontWeight: 500 }}>
-                      Buyers can't see it yet. <a href="/seller" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>Connect Stripe</a> to put it on the marketplace.
+                      Buyers can't see it yet. <a href="/seller" style={{ color: 'var(--navy)', fontWeight: 700, textDecoration: 'underline' }}>Connect your bank</a> to put it on the marketplace.
                     </div>
                   )}
                 </div>
@@ -348,16 +295,8 @@ export default function ListingDetail() {
                     </>
                   )}
 
-                  <div style={{ background: 'rgba(55,109,127,0.08)', border: '1px solid rgba(55,109,127,0.3)', borderRadius: '8px', padding: '0.9rem 1rem', marginBottom: '1rem' }}>
-                    <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--teal)', marginBottom: '4px' }}>
-                      🔒 Seller Protected Marketplace
-                    </div>
-                    <p className="muted" style={{ fontSize: '.78rem', lineHeight: 1.5, margin: 0 }}>
-                      All sales are final. Digital files cannot be returned once delivered. Coaches on this platform have invested real time and expertise into their work.
-                    </p>
-                  </div>
-
                   <BuyPanel key={listing.id} listing={listing} />
+                  <BuyerPromise />
                 </>
               )}
 
@@ -374,11 +313,14 @@ export default function ListingDetail() {
               )}
 
               <p className="muted" style={{ fontSize: '.75rem', textAlign: 'center', marginTop: '1rem' }}>
-                {listing.price === 0 ? 'No charges.' : 'Secure checkout powered by Stripe.'}
+                {listing.price === 0 ? 'No charges.' : ''}
               </p>
             </div>
 
-            <ShareCard url={shareUrl} title={listing.title} onMakeGraphic={isOwnListing && (listing.price === 0 || sellerReady) ? () => setMakingGraphic(true) : null} />
+            <div className="listing-share">
+              {isOwnListing && (listing.price === 0 || sellerReady) && <button type="button" className="btn btn-green" onClick={() => setMakingGraphic(true)}>Make a Share Picture</button>}
+              <ShareButton url={shareUrl} title={listing.title} label="Share This" className="btn btn-ghost-dark" />
+            </div>
             {makingGraphic && <ShareGraphic listing={listing} sellerName={listing.profiles?.full_name} onClose={() => setMakingGraphic(false)} />}
           </div>
         </div>
@@ -386,33 +328,7 @@ export default function ListingDetail() {
         {related.length > 0 && (
           <div style={{ marginTop: '3rem', borderTop: '1px solid var(--border-on-cream)', paddingTop: '2.5rem' }}>
             <div className="section-label" style={{ marginBottom: '1.5rem' }}>More {listing.sport} Resources</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
-              {related.map(r => (
-                <Link key={r.id} className="cpc-card" style={{ padding: '1.25rem', display: 'block', textDecoration: 'none' }} to={'/listing/' + r.id}>
-                  {r.thumbnail_url ? (
-                    <img src={r.thumbnail_url} alt={r.title} style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} loading="lazy" decoding="async" />
-                  ) : (
-                    <ListingPlaceholder height={120} style={{ marginBottom: '1rem' }} />
-                  )}
-                  <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
-                    <span className="tag">{r.sport}</span>
-                    <span className="tag">{r.category}</span>
-                  </div>
-                  <div style={{ fontFamily: 'var(--font-sub)', fontWeight: 700, fontSize: '1rem', textTransform: 'uppercase', marginBottom: '4px', lineHeight: 1.2, color: 'var(--navy)' }}>{r.title}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                    {r.profiles?.full_name && (
-                      <div className="muted" style={{ fontSize: '.78rem' }}>by {r.profiles.full_name}</div>
-                    )}
-                    {r.profiles?.verified && (
-                      <span style={{ background: 'var(--yellow)', border: '1px solid var(--navy)', color: 'var(--navy)', fontSize: '9px', fontWeight: 700, padding: '1px 6px', borderRadius: '100px', letterSpacing: '.05em' }}>✓</span>
-                    )}
-                  </div>
-                  <div style={{ color: 'var(--navy)', background: 'var(--yellow)', display: 'inline-block', padding: '1px 8px', borderRadius: '4px', fontFamily: 'var(--font-sub)', fontWeight: 800, fontSize: '1rem' }}>
-                    {r.price === 0 ? 'FREE' : '$' + Number(r.price).toFixed(2)}
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <div className="rgrid">{related.map(r => <ResourceCard key={r.id} listing={r} />)}</div>
           </div>
         )}
       </div>
